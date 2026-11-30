@@ -97,7 +97,16 @@ export interface InvitationsResponse {
   templateChoices: { id: number; name: string }[]
   /** مجموع «المدفوع» للدعوات اللي في القايمة (بعد الفلتر) */
   totalPaid: string
+  settlement: SettlementInfo
   results: InvitationRow[]
+}
+
+/** خانة التصفية بين الشريكين — لكل الدعوات من غير الفلتر */
+export interface SettlementInfo {
+  pending: string
+  lastAmount: string | null
+  lastAt: string | null
+  lastLabel: string | null
 }
 
 export interface InvitationOptions {

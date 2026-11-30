@@ -11,8 +11,9 @@ import {
   useSetInvitationPaid,
   useSetInvitationPaidInFull,
   useSetInvitationStatus,
+  useSettle,
 } from '../api'
-import type { InvitationFilters, InvitationRow } from '../types'
+import type { InvitationFilters, InvitationRow, SettlementInfo } from '../types'
 import { useConfirm } from '../ui/ConfirmDialog'
 import { useLabels } from '../ui/labels'
 import { usePageTitle } from '../ui/page'
@@ -95,13 +96,16 @@ export function InvitationsPage() {
             {t('dashboard.common.newInvitation')}
           </Link>
         </div>
-        <div className="inv-hero__total">
-          <span>{t('dashboard.invitations.totalPaid')}</span>
-          <strong>
-            {data ? formatMoney(data.totalPaid) : '—'}
-            <small>{t('dashboard.invitations.currency')}</small>
-          </strong>
-          {data && <em>{t('dashboard.invitations.totalPaidFrom', { n: paidCount, total: data.results.length })}</em>}
+        <div className="inv-hero__money">
+          <div className="inv-hero__total">
+            <span>{t('dashboard.invitations.totalPaid')}</span>
+            <strong>
+              {data ? formatMoney(data.totalPaid) : '—'}
+              <small>{t('dashboard.invitations.currency')}</small>
+            </strong>
+            {data && <em>{t('dashboard.invitations.totalPaidFrom', { n: paidCount, total: data.results.length })}</em>}
+          </div>
+          <SettlementBox info={data?.settlement} />
         </div>
       </section>
 
@@ -248,6 +252,54 @@ export function InvitationsPage() {
 function formatMoney(value: string) {
   const n = Number(value)
   return Number.isFinite(n) ? n.toLocaleString('en-US') : value
+}
+
+/** خانة التصفية: اللي اتدفع ولسه متقسمش بين الشريكين؛ «تم التصفية» بيرجّعها صفر. */
+function SettlementBox({ info }: { info?: SettlementInfo }) {
+  const { t } = useTranslation()
+  const toast = useToast()
+  const confirm = useConfirm()
+  const settle = useSettle()
+  const pending = info ? Number(info.pending) : 0
+
+  async function onSettle() {
+    if (!info || pending <= 0) return
+    const amount = formatMoney(info.pending)
+    if (!(await confirm({ message: t('dashboard.invitations.settle.confirm', { amount }), confirmLabel: t('dashboard.invitations.settle.button') })))
+      return
+    settle.mutate(undefined, {
+      onSuccess: (res) => toast.success(t('dashboard.invitations.settle.done', { amount: formatMoney(res.settled) })),
+      onError: toast.fail,
+    })
+  }
+
+  return (
+    <div className="inv-hero__total inv-hero__settle">
+      <span>{t('dashboard.invitations.settle.title')}</span>
+      <strong>
+        {info ? formatMoney(info.pending) : '—'}
+        <small>{t('dashboard.invitations.currency')}</small>
+      </strong>
+      {info && (
+        <em title={info.lastAt ?? undefined}>
+          {info.lastLabel
+            ? t('dashboard.invitations.settle.since', { date: info.lastLabel, amount: formatMoney(info.lastAmount ?? '0') })
+            : t('dashboard.invitations.settle.never')}
+        </em>
+      )}
+      <button
+        type="button"
+        className="inv-settle-btn"
+        disabled={!info || pending <= 0 || settle.isPending}
+        onClick={() => void onSettle()}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m5 12.5 4.2 4.2L19 7" />
+        </svg>
+        {t('dashboard.invitations.settle.button')}
+      </button>
+    </div>
+  )
 }
 
 /** «الحساب»: زرار دفع بالكامل / لسه. لو لسه والدعوة منشورة بيعدّ الوقت الباقي قبل ما ترجع مسودة. */

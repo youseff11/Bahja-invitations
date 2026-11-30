@@ -15,7 +15,7 @@ from django.http import Http404
 from django.urls import path
 from django.utils import timezone
 
-from ..models import Customer, Invitation, Plan, Template
+from ..models import Customer, Invitation, Plan, Settlement, Template
 from ..services import _delete_invitation, _duplicate_invitation
 from .dashboard_common import (
     editor_url,
@@ -93,8 +93,30 @@ def invitations(request):
                           for value, label in Invitation.STATUS_CHOICES],
         "templateChoices": [{"id": pk, "name": name} for pk, name in template_choices],
         "totalPaid": money(qs.aggregate(t=Sum("paid_amount"))["t"] or 0),
+        "settlement": _settlement_info(),
         "results": [_invitation_row(inv) for inv in qs],
     }
+
+
+def _settlement_info() -> dict:
+    """خانة التصفية: اللي لسه متصفاش بين الشريكين (لكل الدعوات، من غير الفلتر) وآخر تصفية."""
+    last = Settlement.objects.first()
+    return {
+        "pending": money(Settlement.pending()),
+        "lastAmount": money(last.amount) if last else None,
+        "lastAt": iso(last.created_at) if last else None,
+        "lastLabel": fmt_dt(last.created_at, "j M Y") if last else None,
+    }
+
+
+@staff_api("POST")
+def invitations_settle(request):
+    """«تم التصفية»: بيسجّل اللي لسه متصفاش فالخانة ترجع صفر وتبدأ تعدّ من الأول."""
+    amount = Settlement.pending()
+    if amount <= 0:
+        raise ApiError(400, "nothing_to_settle", "مفيش حاجة لسه متصفتش.")
+    Settlement.objects.create(amount=amount)
+    return {"settled": money(amount), "settlement": _settlement_info()}
 
 
 @staff_api("PATCH", "DELETE")
@@ -247,6 +269,8 @@ def _create_invitation(request) -> dict:
 
 urlpatterns = [
     path("dashboard/invitations/", invitations, name="api_dashboard_invitations"),
+    path("dashboard/invitations/settle/", invitations_settle,
+         name="api_dashboard_invitations_settle"),
     path("dashboard/invitations/options/", invitation_options,
          name="api_dashboard_invitation_options"),
     path("dashboard/invitations/<int:pk>/", invitation_detail,

@@ -610,6 +610,29 @@ class Invitation(TimeStampedModel):
 
 
 # --------------------------------------------------------------------------
+class Settlement(models.Model):
+    """«تم التصفية» بين الشريكين: كل ضغطة بتسجّل اللي اتصفّى ساعتها.
+    اللي لسه متصفاش = مجموع «المدفوع» لكل الدعوات − مجموع التصفيات."""
+
+    amount = models.DecimalField("المبلغ المتصفّي", max_digits=12, decimal_places=2)
+    created_at = models.DateTimeField("وقت التصفية", auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+        verbose_name = "تصفية"
+        verbose_name_plural = "التصفيات"
+
+    def __str__(self):
+        return f"{self.amount} — {self.created_at:%Y-%m-%d}"
+
+    @classmethod
+    def pending(cls):
+        paid = Invitation.objects.aggregate(t=models.Sum("paid_amount"))["t"] or 0
+        settled = cls.objects.aggregate(t=models.Sum("amount"))["t"] or 0
+        return paid - settled
+
+
+# --------------------------------------------------------------------------
 class MusicTrack(TimeStampedModel):
     """مكتبة الموسيقى — تُرفع مرة وتُختار في أي دعوة جديدة.
 

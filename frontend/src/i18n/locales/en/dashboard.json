@@ -179,6 +179,14 @@
     "confirmGuests": "It has {{guests}} guests and {{rsvps}} replies.",
     "confirmPublished": "The invitation is published — its link will stop working.",
     "totalPaidFrom": "{{n}} of {{total}} invitations paid",
+    "settle": {
+      "title": "To settle",
+      "button": "Settled",
+      "since": "Since last settlement {{date}} (EGP {{amount}})",
+      "never": "Since we started",
+      "confirm": "A settlement of EGP {{amount}} will be recorded and this box resets to zero. Sure?",
+      "done": "Settled EGP {{amount}} — the box is back to zero."
+    },
     "heroSubtitle": "All your clients’ invitations in one place — status, replies and payments.",
     "stats": {
       "invitations": "Invitations",

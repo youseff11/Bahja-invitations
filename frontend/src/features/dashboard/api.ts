@@ -20,6 +20,7 @@ import type {
   PlanQuickBody,
   PlanRow,
   PlansResponse,
+  SettlementInfo,
   SiteResponse,
   SiteValues,
   TemplateImportResult,
@@ -149,6 +150,13 @@ export function useSetInvitationPaid() {
       method: 'PATCH',
       body: { paidAmount },
     }),
+  )
+}
+
+/** «تم التصفية»: اللي لسه متصفاش بين الشريكين يتسجّل ويرجع صفر. */
+export function useSettle() {
+  return useInvalidatingMutation(() =>
+    api<{ settled: string; settlement: SettlementInfo }>('/dashboard/invitations/settle/', { method: 'POST' }),
   )
 }
 
