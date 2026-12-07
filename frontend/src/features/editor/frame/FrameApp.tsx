@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 import { BlockView } from '@/features/invite/blocks'
+import { BrandFooter, hasOwnBranding } from '@/features/invite/BrandFooter'
 import { prefetchBlocks } from '@/features/invite/blocks/lazy'
 import { InviteContext } from '@/features/invite/context'
 import { syncHeadStyles } from '@/features/invite/head'
@@ -358,10 +359,8 @@ export function FrameApp() {
         {payload.blocks.map((block) => (
           <BlockView key={`${block.id}:${remount[block.id] ?? 0}`} block={block} />
         ))}
-        {payload.showBranding && (
-          <footer className="lb-footer">
-            {ctx.t('footer.designedBy')} <span>{payload.siteName}</span>
-          </footer>
+        {payload.showBranding && !hasOwnBranding(payload.blocks) && (
+          <BrandFooter label={ctx.t('footer.designedBy')} siteUrl={payload.siteUrl} />
         )}
       </div>
     </InviteContext.Provider>

@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRe
 
 import { fetchRender, type Source } from './api'
 import { BlockView } from './blocks'
+import { BrandFooter, hasOwnBranding } from './BrandFooter'
 import { prefetchBlocks } from './blocks/lazy'
 import { BackToSite, LangToggle, PreviewCtaBar, ShareTemplate } from './Chrome'
 import { InviteContext } from './context'
@@ -218,13 +219,8 @@ export function Viewer({ initial }: { initial: RenderPayload }) {
         {payload.blocks.map((block) => (
           <BlockView key={block.id} block={block} />
         ))}
-        {payload.showBranding && (
-          <footer className="lb-footer">
-            {t('footer.designedBy')}{' '}
-            <a href={payload.siteUrl || '/'} target="_blank" rel="noopener">
-              {payload.siteName}
-            </a>
-          </footer>
+        {payload.showBranding && !hasOwnBranding(payload.blocks) && (
+          <BrandFooter label={t('footer.designedBy')} siteUrl={payload.siteUrl} />
         )}
       </div>
       {payload.scroll.enabled && (

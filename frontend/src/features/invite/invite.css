@@ -1596,13 +1596,35 @@ a.lb-social:hover { transform: translateY(-2px); opacity: .85; }
 .lb-footer {
   position: relative;
   z-index: 1;
-  padding: 26px 20px 34px;
+  padding: 22px 20px 30px;
   text-align: center;
-  font-size: 0.74em;
-  color: var(--muted);
-  border-top: 1px solid var(--border);
+  line-height: 1.3;
+  background: transparent;
 }
-.lb-footer a { color: var(--accent); text-decoration: none; }
+.lb-footer__k { margin: 0; font-family: 'Cairo', 'Tajawal', sans-serif; font-size: 11.5px; color: #a8803f; opacity: .85; }
+.lb-footer__brand {
+  display: inline-block;
+  margin-top: 2px;
+  direction: ltr;
+  font-family: 'Great Vibes', 'Cormorant Garamond', serif;
+  font-size: 27px;
+  line-height: 1.25;
+  color: #b08a45;
+  text-decoration: none;
+}
+.lb-footer__row { display: flex; direction: ltr; justify-content: center; gap: 10px; margin-top: 8px; }
+.lb-footer__a {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(168, 128, 63, .55);
+  text-decoration: none;
+  transition: transform .25s ease, background-color .25s ease;
+}
+.lb-footer__a svg { width: 14px; height: 14px; fill: #b08a45; }
+.lb-footer__a:active { transform: scale(.92); background: rgba(168, 128, 63, .12); }
 
 /* ---------------------------------------------------------- الحركات */
 .lb-anim { opacity: 0; will-change: transform, opacity; }
