@@ -51,7 +51,8 @@ class CutoverTests(InviteBase):
     def test_models_still_build_the_shared_urls(self):
         self.assertEqual(self.inv.get_absolute_url(), f"/i/{self.inv.slug}/")
         self.assertEqual(self.inv.get_client_followup_url(),
-                         f"/i/{self.inv.slug}/responses/{self.inv.client_token[:12]}/")
+                         f"/i/{self.inv.slug}/responses/{self.inv.client_token[:12]}/"
+                         f"?v={self.inv.RESPONSES_SHARE_VERSION}")
         self.assertIn(f"/i/{self.inv.slug}/venue/", self.inv.get_venue_url())
 
     def test_pages_are_served_by_react(self):
@@ -84,7 +85,8 @@ class CutoverTests(InviteBase):
                 self.assertEqual(response.status_code, 200)
                 html = response.content.decode()
                 self.assertIn('<meta property="og:title" content="متابعة ردود الضيوف', html)
-                self.assertIn(f'content="http://testserver/i/{slug}/responses/{code}/"', html)
+                self.assertIn(f'content="http://testserver/i/{slug}/responses/{code}/'
+                              f'?v={self.inv.RESPONSES_SHARE_VERSION}"', html)
                 self.assertIn('images/responses-share-ar', html)
                 self.assertIn('<meta name="robots" content="noindex, nofollow">', html)
                 self.assertEqual(response["X-Robots-Tag"], "noindex, nofollow")

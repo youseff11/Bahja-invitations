@@ -63,12 +63,13 @@ def _client_head(request, invitation) -> dict:
         title = f"متابعة ردود الضيوف · {names}"
         description = ("رابط خاص بأصحاب الدعوة — تابع تأكيدات الحضور وعدد الضيوف "
                        "ورسائل التهنئة أولاً بأول.")
-    # صورة ثابتة فخمة خاصة بلوحة الردود (لوجو بهجة على قطيفة غامقة ودهبي) بدل غلاف
+    # صورة ثابتة فخمة خاصة بلوحة الردود (لوجو بهجة على قوس عاجي وبرواز دهبي) بدل غلاف
     # الدعوة — عشان اللي يستلم اللينك يفهم من أول نظرة إنها صفحة المتابعة مش الدعوة.
-    # ‎?v=‎ بيتغيّر لما الصورة تتغيّر عشان ميتا وواتساب مايفضلوش ماسكين القديمة.
+    # ‎?v=‎ هو ‎RESPONSES_SHARE_VERSION‎ (نفس اللي في آخر اللينك) — ارفعه لما الصورة تتغيّر.
     from django.templatetags.static import static
     image = {
-        "url": request.build_absolute_uri(static(f"images/responses-share-{'en' if en else 'ar'}.jpg")) + "?v=1",
+        "url": request.build_absolute_uri(static(f"images/responses-share-{'en' if en else 'ar'}.jpg"))
+        + f"?v={invitation.RESPONSES_SHARE_VERSION}",
         "width": 1200,
         "height": 630,
     }

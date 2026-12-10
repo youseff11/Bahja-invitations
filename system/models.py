@@ -539,6 +539,10 @@ class Invitation(TimeStampedModel):
     # طول الكود اللي بيظهر في رابط متابعة الردود. ‎12‎ حرف من ‎[A-Za-z0-9]‎ ≈ ‎71‎ بت —
     # مستحيل يتخمّن، والبحث دايماً متقيّد بالـslug فمفيش تصادم بين دعوتين.
     CLIENT_CODE_LENGTH = 12
+    # نسخة صورة معاينة لينك الردود. واتساب بيحفظ المعاينة لكل لينك لوحده، فلو اتبعت مرة
+    # ومعاينته فشلت بيفضل من غير صورة. الرقم ده بيتحط في آخر اللينك (‎?v=‎) وفي رابط الصورة،
+    # فلما الصورة تتغيّر ارفعه وكل اللينكات الجديدة تبقى جديدة على واتساب.
+    RESPONSES_SHARE_VERSION = 2
 
     @property
     def client_code(self) -> str:
@@ -557,10 +561,10 @@ class Invitation(TimeStampedModel):
         return invitation
 
     def get_client_followup_url(self) -> str:
-        """رابط متابعة الردود اللي بيتبعت لصاحب الدعوة: ‎/i/<slug>/responses/<code>/‎."""
+        """رابط متابعة الردود اللي بيتبعت لصاحب الدعوة: ‎/i/<slug>/responses/<code>/?v=N‎."""
         return reverse("invitation_client_responses", kwargs={
             "slug": self.slug, "token": self.client_code,
-        })
+        }) + f"?v={self.RESPONSES_SHARE_VERSION}"
 
     def get_venue_url(self) -> str:
         """رابط بوابة القاعة — ده اللي بيتبعت للقاعة/الاستقبال."""

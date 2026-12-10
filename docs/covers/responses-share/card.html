@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&display=block" rel="stylesheet">
+<style>
+@font-face { font-family: 'Ruqaa'; src: url('file:///D:/Progects/Bahga-invitations/docs/fonts/ArefRuqaa-Bold.ttf'); font-weight: 700; }
+@font-face { font-family: 'Messiri'; src: url('file:///D:/Progects/Bahga-invitations/docs/fonts/ElMessiri[wght].ttf'); font-weight: 400 700; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1200px; height: 630px; overflow: hidden; }
+body {
+  position: relative;
+  background:
+    radial-gradient(ellipse 60% 70% at 26% 50%, rgba(255,255,255,.95) 0%, rgba(255,255,255,0) 70%),
+    radial-gradient(ellipse 70% 80% at 80% 40%, #fbf5ea 0%, rgba(251,245,234,0) 75%),
+    linear-gradient(135deg, #f7efe2 0%, #f2e6d3 55%, #ecdcc4 100%);
+  font-family: 'Messiri', sans-serif;
+  color: #3b1a22;
+}
+/* ورق خفيف */
+.grain { position: absolute; inset: 0; opacity: .35; mix-blend-mode: multiply; }
+/* برواز دهبي مزدوج */
+.frame { position: absolute; inset: 24px; border: 1.5px solid #c9a46a; border-radius: 10px; }
+.frame::after { content: ''; position: absolute; inset: 7px; border: 1px solid rgba(185,146,86,.45); border-radius: 6px; }
+.corner { position: absolute; width: 54px; height: 54px; border-color: #b8904f; border-style: solid; }
+.c1 { top: 40px; left: 40px; border-width: 2px 0 0 2px; }
+.c2 { top: 40px; right: 40px; border-width: 2px 2px 0 0; }
+.c3 { bottom: 40px; left: 40px; border-width: 0 0 2px 2px; }
+.c4 { bottom: 40px; right: 40px; border-width: 0 2px 2px 0; }
+
+.layout { position: absolute; inset: 0; display: flex; align-items: center; padding: 0 70px 0 76px; gap: 40px; }
+body.ar .layout { flex-direction: row; }
+
+/* قوس اللوجو */
+.arch {
+  flex: 0 0 390px; height: 486px; position: relative;
+  border-radius: 195px 195px 18px 18px;
+  background: linear-gradient(180deg, #ffffff 0%, #fffdf9 60%, #fbf4e8 100%);
+  border: 1.5px solid #cfae74;
+  box-shadow: 0 30px 60px -28px rgba(90,40,30,.35), 0 8px 18px -10px rgba(120,80,40,.25), inset 0 0 0 8px rgba(255,255,255,.9), inset 0 0 0 9px rgba(201,164,106,.35);
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+}
+.arch::before { /* لمعة زجاج */
+  content: ''; position: absolute; top: -40%; left: -60%; width: 60%; height: 180%;
+  background: linear-gradient(100deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.75) 50%, rgba(255,255,255,0) 100%);
+  transform: rotate(18deg);
+}
+.arch img { width: 372px; position: relative; margin-top: 26px; filter: drop-shadow(0 10px 14px rgba(80,20,30,.18)); }
+
+.text { flex: 1; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.kicker { font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: 19px; letter-spacing: .42em; color: #a7803f; margin-right: -.42em; }
+.title-ar { font-family: 'Ruqaa'; font-weight: 700; font-size: 92px; line-height: 1.25; margin-top: 10px;
+  background: linear-gradient(180deg, #6e1a2c 0%, #4a0f1e 100%); -webkit-background-clip: text; color: transparent; }
+.title-en { font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 600; font-size: 88px; line-height: 1.15; margin-top: 14px;
+  background: linear-gradient(180deg, #6e1a2c 0%, #4a0f1e 100%); -webkit-background-clip: text; color: transparent; }
+.divider { display: flex; align-items: center; gap: 14px; margin: 18px 0 20px; }
+.divider i { width: 120px; height: 1.5px; background: linear-gradient(90deg, rgba(184,144,79,0), #b8904f); }
+.divider i:last-child { background: linear-gradient(90deg, #b8904f, rgba(184,144,79,0)); }
+.divider b { width: 11px; height: 11px; border: 1.5px solid #b8904f; transform: rotate(45deg); background: #f6ecd9; }
+.sub { font-size: 27px; line-height: 1.6; color: #3d2a2c; font-weight: 500; }
+body.en .sub { font-size: 25px; }
+.chips { display: flex; gap: 14px; margin-top: 30px; }
+body.ar .chips { flex-direction: row-reverse; }
+.chip { padding: 9px 22px 11px; border-radius: 999px; border: 1.5px solid #c9a46a; background: rgba(255,255,255,.7);
+  font-size: 19px; font-weight: 600; color: #5a1626; box-shadow: 0 4px 10px -6px rgba(120,80,40,.35); }
+</style>
+</head>
+<body>
+<svg class="grain" width="1200" height="630"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .55  0 0 0 0 .42  0 0 0 0 .3  0 0 0 .18 0"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>
+<div class="frame"></div>
+<div class="corner c1"></div><div class="corner c2"></div><div class="corner c3"></div><div class="corner c4"></div>
+<div class="layout">
+  <div class="arch"><img src="file:///D:/Progects/Bahga-invitations/static/images/logo-full-light.png" alt=""></div>
+  <div class="text" id="text"></div>
+</div>
+<script>
+const en = location.hash === '#en';
+document.body.className = en ? 'en' : 'ar';
+document.getElementById('text').innerHTML = en ? `
+  <div class="kicker">PRIVATE · RSVP</div>
+  <div class="title-en">RSVP Tracker</div>
+  <div class="divider"><i></i><b></b><i></i></div>
+  <div class="sub">Your private page to follow guest<br>confirmations and wishes as they arrive</div>
+  <div class="chips"><span class="chip">Confirmations</span><span class="chip">Headcount</span><span class="chip">Wishes</span></div>
+` : `
+  <div class="kicker">PRIVATE · RSVP</div>
+  <div class="title-ar" dir="rtl">متابعة الردود</div>
+  <div class="divider"><i></i><b></b><i></i></div>
+  <div class="sub" dir="rtl">صفحتكم الخاصة لمتابعة تأكيدات الحضور<br>ورسائل التهنئة أولاً بأول</div>
+  <div class="chips"><span class="chip">تأكيد الحضور</span><span class="chip">عدد الضيوف</span><span class="chip">رسائل التهنئة</span></div>
+`;
+</script>
+</body>
+</html>
