@@ -226,6 +226,8 @@ def client_followup(request, slug, token):
 
     # عمود الأسئلة بيظهر بس لو في أسئلة فعلاً — مافيش داعي لعمود فاضي
     has_answers = any(row["answers"] for row in rsvp_rows)
+    # سؤال المرافقين مقفول من المحرر → مفيش عمود «المرافقون» (الافتراضي في blocks.py مفعّل)
+    has_companions = bool(rsvp_props.get("ask_companions"))
 
     message_rows = [{
         "id": response.pk,
@@ -262,6 +264,7 @@ def client_followup(request, slug, token):
         "hasQr": has_qr,
         "hasGuestbook": has_guestbook,
         "hasAnswers": has_answers,
+        "hasCompanions": has_companions,
         "rsvpRows": rsvp_rows,
         "messageRows": message_rows,
         "qrRows": qr_rows,

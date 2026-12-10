@@ -590,6 +590,15 @@ class ClientFollowupApiTests(GuestsApiCase):
         self.assertEqual(data["qrRows"], [])
         self.assertEqual(data["stats"]["guests"], 0)
 
+    def test_companions_column_follows_the_editor_toggle(self):
+        RSVPResponse.objects.create(invitation=self.inv, name="س", status="attending", companions=0)
+        for ask, expected in ((False, False), (None, True), (True, True)):
+            props = {} if ask is None else {"ask_companions": ask}
+            self.inv.document = {"version": 1, "blocks": [
+                {"id": "r", "type": "rsvp", "visible": True, "props": props}]}
+            self.inv.save()
+            self.assertIs(self.client.get(self.url()).json()["hasCompanions"], expected)
+
     def test_empty_invitation_has_no_sections(self):
         empty = self._invitation("empty-one", "published")
         data = self.client.get(self.url(empty)).json()

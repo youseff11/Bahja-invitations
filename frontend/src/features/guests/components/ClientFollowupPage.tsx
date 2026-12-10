@@ -55,10 +55,10 @@ export function ClientFollowupPage() {
     )
   }
 
-  const { invitation, hasRsvp, hasQr, hasGuestbook, hasAnswers, rsvpRows, messageRows, qrRows, stats } = data
+  const { invitation, hasRsvp, hasQr, hasGuestbook, hasAnswers, hasCompanions, rsvpRows, messageRows, qrRows, stats } = data
   const venueLink = absoluteUrl(venuePath(invitation.slug, invitation.venueToken))
   const names = invitation.nameTwo ? `${invitation.nameOne} ${t('guests.client.and')}${invitation.nameTwo}` : invitation.nameOne
-  const answersColumns = hasAnswers ? 6 : 5
+  const answersColumns = 4 + (hasAnswers ? 1 : 0) + (hasCompanions ? 1 : 0)
   const fileNames = names || invitation.slug
   const canPrintRsvp = hasRsvp && rsvpRows.length > 0
   const canPrintWishes = hasGuestbook && messageRows.length > 0
@@ -196,7 +196,7 @@ export function ClientFollowupPage() {
                   <tr>
                     <th>{t('guests.rsvp.name')}</th>
                     <th>{t('guests.rsvp.status')}</th>
-                    <th>{t('guests.client.companions')}</th>
+                    {hasCompanions && <th>{t('guests.client.companions')}</th>}
                     <th>{t('guests.client.comment')}</th>
                     {hasAnswers && <th>{t('guests.client.answers')}</th>}
                     <th>{t('guests.rsvp.date')}</th>
@@ -213,7 +213,7 @@ export function ClientFollowupPage() {
                           {rsvpLabel(t, row.status)}
                         </span>
                       </td>
-                      <td data-label={t('guests.client.companions')}>{row.companions}</td>
+                      {hasCompanions && <td data-label={t('guests.client.companions')}>{row.companions}</td>}
                       <td className="client-followup-message" data-label={t('guests.client.comment')}>{row.message || '—'}</td>
                       {hasAnswers && (
                         <td className="client-followup-answers" data-label={t('guests.client.answers')}>

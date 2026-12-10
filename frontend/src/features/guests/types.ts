@@ -164,6 +164,7 @@ export interface ClientFollowup {
   hasQr: boolean
   hasGuestbook: boolean
   hasAnswers: boolean
+  hasCompanions: boolean
   rsvpRows: ClientRsvpRow[]
   messageRows: { id: number; name: string; message: string; status: RsvpStatus; createdAt: string }[]
   qrRows: {
