@@ -16,6 +16,7 @@
 from __future__ import annotations
 
 import re
+from functools import lru_cache
 
 # أي حاجة من دول في تصريح = نرميه. مش تجميل، دي منافذ تنفيذ كود فعلية
 # في متصفحات قديمة (expression) أو تحميل خارجي مش متحكّمين فيه.
@@ -141,9 +142,27 @@ def _split_top_level(css: str):
     return items
 
 
+# الحصر بيتعمل مع كل فتحة دعوة (حدود الأمان وقت العرض)، ونفس الـCSS بيتكرر
+# في كل طلب — النتيجة دالة في المدخلات بس، فبنحفظها في ذاكرة العملية.
+# قياس محلي (دعوة ٣١): ~١٧ms من ~٦٤ms في كل طلب كانت هنا.
+_SCOPE_CACHE_MAX_CSS = 300_000
+
+
+@lru_cache(maxsize=256)
+def _scope_cached(css: str, scope: str, url_items: tuple, allow_fixed: bool) -> str:
+    return _scope_css(css, scope, dict(url_items), allow_fixed=allow_fixed)
+
+
 def scope_css(css: str, scope: str, url_map: dict[str, str] | None = None,
               *, allow_fixed: bool = False, _depth: int = 0) -> str:
     """يرجّع CSS محصور داخل ``scope`` (زي ``#blk-3``)."""
+    if not css or _depth or len(css) > _SCOPE_CACHE_MAX_CSS:
+        return _scope_css(css, scope, url_map, allow_fixed=allow_fixed, _depth=_depth)
+    return _scope_cached(css, scope, tuple(sorted((url_map or {}).items())), bool(allow_fixed))
+
+
+def _scope_css(css: str, scope: str, url_map: dict[str, str] | None = None,
+               *, allow_fixed: bool = False, _depth: int = 0) -> str:
     if not css or _depth > 3:
         return ""
     url_map = url_map or {}
@@ -163,8 +182,8 @@ def scope_css(css: str, scope: str, url_map: dict[str, str] | None = None,
                 ) or _clean_declarations(body, url_map, allow_fixed)
                 out.append(f"{prelude}{{{inner}}}")
             elif _NESTED_AT.match(prelude):
-                inner = scope_css(body, scope, url_map,
-                                  allow_fixed=allow_fixed, _depth=_depth + 1)
+                inner = _scope_css(body, scope, url_map,
+                                   allow_fixed=allow_fixed, _depth=_depth + 1)
                 if inner:
                     out.append(f"{prelude}{{{inner}}}")
             # أي at-rule تانية (@import مثلاً) بتتشال

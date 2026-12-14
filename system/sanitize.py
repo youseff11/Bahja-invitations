@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import re
+from functools import lru_cache
 from html.parser import HTMLParser
 
 from . import maplinks
@@ -379,10 +380,16 @@ def clean_html(value: str, *, max_length: int | None = 20000) -> str:
     """
     if not value:
         return ""
-    parser = _Cleaner()
     source = value if max_length in (None, 0) else value[:max_length]
-    parser.feed(source)
+    return _clean_cached(source)
 
+
+# التنقية بتتعمل مع كل فتحة دعوة على نفس النصوص — النتيجة دالة في النص بس،
+# فبنحفظها في ذاكرة العملية (str مش بيتغيّر، فمفيش خطر مشاركة).
+@lru_cache(maxsize=512)
+def _clean_cached(source: str) -> str:
+    parser = _Cleaner()
+    parser.feed(source)
     parser.close()
     return parser.result()
 

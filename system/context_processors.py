@@ -65,6 +65,22 @@ def _cta():
 
 
 def site_settings(request):
+    # صفحة الدعوة بترندر كل قسم بـrender_to_string لوحده، فالمعالج ده كان بيشتغل
+    # (ومعاه استعلام SiteSetting) مرة لكل قسم — ١١ مرة في الطلب الواحد.
+    # النتيجة ثابتة طول الطلب، فبنحسبها مرة واحدة ونعلّقها على الطلب.
+    lang = get_language() or ""
+    cached = getattr(request, "_lb_site_ctx", None)
+    if cached is not None and cached[0] == lang:
+        return cached[1]
+    ctx = _site_settings(request)
+    try:
+        request._lb_site_ctx = (lang, ctx)
+    except AttributeError:
+        pass
+    return ctx
+
+
+def _site_settings(request):
     en = (get_language() or "").startswith("en")
     # النسختين مع بعض كمان: الصفحات ثنائية اللغة بتطبع الاتنين في نفس
     # الـHTML عشان التبديل يبقى فوري من غير رحلة للسيرفر.

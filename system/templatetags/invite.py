@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import re
+from functools import lru_cache
 from html import escape, unescape
 
 from django import template
@@ -401,7 +402,13 @@ def split_code(value):
     raw = str(value or "")
     if not raw.strip():
         return {"css": "", "html": "", "js": "", "fluid": False, "fit": False}
+    # نفس الكود بيتفصل مع كل فتحة دعوة — النتيجة دالة في النص بس فبتتحفظ،
+    # والمستدعي بياخد نسخة جديدة من القاموس كل مرة.
+    return dict(_split_code_cached(raw))
 
+
+@lru_cache(maxsize=256)
+def _split_code_cached(raw: str) -> tuple:
     scripts: list[str] = []
 
     def take_script(match: "re.Match[str]") -> str:
@@ -416,10 +423,10 @@ def split_code(value):
     html = _SCRIPT_BLOCK_RE.sub(take_script, strip_style(raw))
     html, events, names = _lift_inline_handlers(html)
 
-    return {"css": css, "html": html,
-            "js": wrap_js(_bind_event_date("\n".join(scripts)), events, names),
-            "fluid": fills_width(css, html),
-            "fit": scales_with_frame(css, html, "\n".join(scripts))}
+    return tuple({"css": css, "html": html,
+                  "js": wrap_js(_bind_event_date("\n".join(scripts)), events, names),
+                  "fluid": fills_width(css, html),
+                  "fit": scales_with_frame(css, html, "\n".join(scripts))}.items())
 
 
 # وحدات بتتقاس من الشاشة أو المسرح نفسه — الكود اللي بيستخدمها متظبط
