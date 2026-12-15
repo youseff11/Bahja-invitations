@@ -9,11 +9,11 @@ import {
   useDuplicateInvitation,
   useInvitations,
   useSetInvitationPaid,
-  useSetInvitationPaidInFull,
+  useSetInvitationPaymentStatus,
   useSetInvitationStatus,
   useSettle,
 } from '../api'
-import type { InvitationFilters, InvitationRow, SettlementInfo } from '../types'
+import type { InvitationFilters, InvitationRow, PaymentStatus, SettlementInfo } from '../types'
 import { useConfirm } from '../ui/ConfirmDialog'
 import { useLabels } from '../ui/labels'
 import { usePageTitle } from '../ui/page'
@@ -203,7 +203,7 @@ export function InvitationsPage() {
                 <PaidInput invitation={invitation} />
               </td>
               <td className="cell--account" data-label={t('dashboard.invitations.cols.account')}>
-                <AccountToggle invitation={invitation} />
+                <AccountSelect invitation={invitation} choices={data.paymentChoices} />
               </td>
               <td className="cell--created" data-label={t('dashboard.invitations.cols.created')}>
                 <time dateTime={invitation.createdAt ?? undefined} title={invitation.createdTitle}>
@@ -302,13 +302,13 @@ function SettlementBox({ info }: { info?: SettlementInfo }) {
   )
 }
 
-/** «الحساب»: زرار دفع بالكامل / لسه. لو لسه والدعوة منشورة بيعدّ الوقت الباقي قبل ما ترجع مسودة. */
-function AccountToggle({ invitation }: { invitation: InvitationRow }) {
+/** «الحساب»: قايمة لسه / عربون / دفع بالكامل / هدية. لو «لسه» والدعوة منشورة بيعدّ الوقت الباقي قبل ما ترجع مسودة. */
+function AccountSelect({ invitation, choices }: { invitation: InvitationRow; choices: PaymentStatus[] }) {
   const { t } = useTranslation()
   const toast = useToast()
-  const save = useSetInvitationPaidInFull()
-  const paid = save.isPending && save.variables ? save.variables.paidInFull : invitation.paidInFull
-  const left = useCountdown(paid ? null : invitation.unpaidDeadline)
+  const save = useSetInvitationPaymentStatus()
+  const value = save.isPending && save.variables ? save.variables.paymentStatus : invitation.paymentStatus
+  const left = useCountdown(value === 'unpaid' ? invitation.unpaidDeadline : null)
   const qc = useQueryClient()
   const expired = left === 0
   useEffect(() => {
@@ -320,29 +320,33 @@ function AccountToggle({ invitation }: { invitation: InvitationRow }) {
 
   return (
     <div className="account-cell">
-      <button
-        type="button"
-        className={paid ? 'account-toggle is-paid' : 'account-toggle'}
-        aria-pressed={paid}
-        disabled={save.isPending}
-        onClick={() =>
-          save.mutate(
-            { id: invitation.id, paidInFull: !paid },
-            {
-              onSuccess: (res) =>
-                toast.success(
-                  t(res.paidInFull ? 'dashboard.invitations.account.markedPaid' : 'dashboard.invitations.account.markedUnpaid', {
-                    title: invitation.title,
-                  }),
-                ),
-              onError: toast.fail,
-            },
-          )
-        }
-      >
-        <i aria-hidden="true">{paid ? '✓' : ''}</i>
-        {t(paid ? 'dashboard.invitations.account.paid' : 'dashboard.invitations.account.unpaid')}
-      </button>
+      <label className={`account-pick account-pick--${value}`} title={t('dashboard.invitations.account.change')}>
+        <i aria-hidden="true">{ACCOUNT_MARKS[value]}</i>
+        <select
+          value={value}
+          disabled={save.isPending}
+          aria-label={t('dashboard.invitations.account.change')}
+          onChange={(event) => {
+            const next = event.currentTarget.value as PaymentStatus
+            save.mutate(
+              { id: invitation.id, paymentStatus: next },
+              {
+                onSuccess: (res) =>
+                  toast.success(
+                    t(`dashboard.invitations.account.marked.${res.paymentStatus}`, { title: invitation.title }),
+                  ),
+                onError: toast.fail,
+              },
+            )
+          }}
+        >
+          {choices.map((choice) => (
+            <option key={choice} value={choice}>
+              {t(`dashboard.invitations.account.${choice}`)}
+            </option>
+          ))}
+        </select>
+      </label>
       {left !== null && (
         <small className="account-left" title={t('dashboard.invitations.account.draftHint')}>
           {left > 0 ? t('dashboard.invitations.account.draftIn', { time: formatLeft(left) }) : t('dashboard.invitations.account.drafting')}
@@ -351,6 +355,8 @@ function AccountToggle({ invitation }: { invitation: InvitationRow }) {
     </div>
   )
 }
+
+const ACCOUNT_MARKS: Record<PaymentStatus, string> = { unpaid: '', deposit: '½', paid: '✓', gift: '♥' }
 
 /** ثواني باقية لحد موعد (بتتحدّث كل ثانية)، ‎null‎ لو مفيش موعد. */
 function useCountdown(deadline: string | null) {

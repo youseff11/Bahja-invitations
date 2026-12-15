@@ -467,9 +467,18 @@ class Invitation(TimeStampedModel):
     # اللي العميل دفعه فعلاً (بالجنيه) — بيتكتب يدوي من جدول الدعوات في اللوحة،
     # ومالوش علاقة بسعر الباقة. إجماليه بيظهر فوق الجدول.
     paid_amount = models.DecimalField("المدفوع", max_digits=10, decimal_places=2, default=0)
-    # «الحساب»: الأدمن بيعلّم إن العميل دفع بالكامل. الدعوة المنشورة اللي مش متعلّمة
-    # بترجع مسودة بعد ‎UNPAID_GRACE‎ بالظبط من آخر مرة اتنشرت (‎live_since‎).
-    paid_in_full = models.BooleanField("دفع بالكامل", default=False)
+    # «الحساب»: لسه / عربون / دفع بالكامل / هدية. الدعوة المنشورة اللي حسابها «لسه»
+    # بترجع مسودة بعد ‎UNPAID_GRACE‎ بالظبط من آخر مرة اتنشرت (‎live_since‎)؛ أي اختيار
+    # تاني بيوقّف العدّاد.
+    PAYMENT_UNPAID = "unpaid"
+    PAYMENT_CHOICES = [
+        (PAYMENT_UNPAID, "لسه"),
+        ("deposit", "عربون"),
+        ("paid", "دفع بالكامل"),
+        ("gift", "هدية"),
+    ]
+    payment_status = models.CharField("الحساب", max_length=10, choices=PAYMENT_CHOICES,
+                                      default=PAYMENT_UNPAID)
     live_since = models.DateTimeField("منشورة من", null=True, blank=True)
 
     UNPAID_GRACE = timedelta(hours=1)
@@ -497,7 +506,7 @@ class Invitation(TimeStampedModel):
         if self.status == "published" and not self.published_at:
             self.published_at = timezone.now()
             touched.append("published_at")
-        # كل مرة الدعوة تتحوّل لمنشورة تاخد ساعة جديدة لحد ما الحساب يتعلّم «دفع بالكامل»
+        # كل مرة الدعوة تتحوّل لمنشورة تاخد ساعة جديدة لحد ما الحساب يتعلّم (عربون/دفع/هدية)
         if self.status == "published" and (
                 self.live_since is None or getattr(self, "_db_status", None) != "published"):
             self.live_since = timezone.now()
@@ -516,7 +525,8 @@ class Invitation(TimeStampedModel):
     @property
     def unpaid_deadline(self):
         """امتى الدعوة المنشورة هترجع مسودة لو الحساب ماتعلّمش — ‎None‎ لو مفيش عدّاد."""
-        if self.status != "published" or self.paid_in_full or not self.live_since:
+        if (self.status != "published" or self.payment_status != self.PAYMENT_UNPAID
+                or not self.live_since):
             return None
         return self.live_since + self.UNPAID_GRACE
 
@@ -527,9 +537,9 @@ class Invitation(TimeStampedModel):
 
     @classmethod
     def draft_unpaid_overdue(cls) -> int:
-        """يرجّع كل دعوة منشورة عدّت ساعتها من غير «دفع بالكامل» لمسودة (‎UPDATE‎ واحد)."""
+        """يرجّع كل دعوة منشورة عدّت ساعتها وحسابها لسه «لسه» لمسودة (‎UPDATE‎ واحد)."""
         return cls.objects.filter(
-            status="published", paid_in_full=False,
+            status="published", payment_status=cls.PAYMENT_UNPAID,
             live_since__lte=timezone.now() - cls.UNPAID_GRACE,
         ).update(status="draft", updated_at=timezone.now())
 

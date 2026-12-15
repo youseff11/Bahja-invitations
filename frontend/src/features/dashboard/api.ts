@@ -17,6 +17,7 @@ import type {
   InvitationsResponse,
   OrdersResponse,
   OverviewResponse,
+  PaymentStatus,
   PlanQuickBody,
   PlanRow,
   PlansResponse,
@@ -170,12 +171,12 @@ export function useSetInvitationStatus() {
   )
 }
 
-/** «الحساب»: دفع بالكامل ولا لأ — من غيرها الدعوة المنشورة بترجع مسودة بعد ساعة. */
-export function useSetInvitationPaidInFull() {
-  return useInvalidatingMutation(({ id, paidInFull }: { id: number; paidInFull: boolean }) =>
-    api<{ id: number; paidInFull: boolean; unpaidDeadline: string | null }>(`/dashboard/invitations/${id}/`, {
+/** «الحساب»: لسه / عربون / دفع بالكامل / هدية — «لسه» بس بترجّع الدعوة المنشورة مسودة بعد ساعة. */
+export function useSetInvitationPaymentStatus() {
+  return useInvalidatingMutation(({ id, paymentStatus }: { id: number; paymentStatus: PaymentStatus }) =>
+    api<{ id: number; paymentStatus: PaymentStatus; unpaidDeadline: string | null }>(`/dashboard/invitations/${id}/`, {
       method: 'PATCH',
-      body: { paidInFull },
+      body: { paymentStatus },
     }),
   )
 }

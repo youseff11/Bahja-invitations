@@ -306,7 +306,7 @@ class InvitationTests(DashboardApiCase):
         inv = self.invitation
         self.assertIsNotNone(inv.live_since)
         row = self.get(f"{BASE}/invitations/").json()["results"][0]
-        self.assertFalse(row["paidInFull"])
+        self.assertEqual(row["paymentStatus"], "unpaid")
         self.assertIsNotNone(row["unpaidDeadline"])
         # لسه جوّه الساعة: منشورة وشغّالة
         Invitation.objects.filter(pk=inv.pk).update(
@@ -326,21 +326,26 @@ class InvitationTests(DashboardApiCase):
         self.assertTrue(inv.is_live)
         self.assertLess(timezone.now() - inv.live_since, timedelta(seconds=30))
 
-    def test_paid_in_full_stops_the_clock(self):
+    def test_payment_status_stops_the_clock(self):
         url = f"{BASE}/invitations/{self.invitation.pk}/"
-        response = self.send("PATCH", url, {"paidInFull": True})
-        self.assertEqual(response.json()["paidInFull"], True)
-        self.assertIsNone(response.json()["unpaidDeadline"])
-        Invitation.objects.filter(pk=self.invitation.pk).update(
-            live_since=timezone.now() - timedelta(days=3))
-        self.assertEqual(Invitation.draft_unpaid_overdue(), 0)
+        self.assertEqual(self.get(f"{BASE}/invitations/").json()["paymentChoices"],
+                         ["unpaid", "deposit", "paid", "gift"])
+        for value in ("paid", "deposit", "gift"):
+            response = self.send("PATCH", url, {"paymentStatus": value})
+            self.assertEqual(response.json()["paymentStatus"], value)
+            self.assertIsNone(response.json()["unpaidDeadline"])
+            Invitation.objects.filter(pk=self.invitation.pk).update(
+                live_since=timezone.now() - timedelta(days=3))
+            self.assertEqual(Invitation.draft_unpaid_overdue(), 0)
+            self.invitation.refresh_from_db()
+            self.assertTrue(self.invitation.is_live)
+        # الرجوع لـ«لسه» = ساعة جديدة من دلوقتي، مش رجوع فوري لمسودة
+        response = self.send("PATCH", url, {"paymentStatus": "unpaid"})
+        self.assertIsNotNone(response.json()["unpaidDeadline"])
         self.invitation.refresh_from_db()
         self.assertTrue(self.invitation.is_live)
-        # شيل العلامة = ساعة جديدة من دلوقتي، مش رجوع فوري لمسودة
-        self.send("PATCH", url, {"paidInFull": False})
-        self.invitation.refresh_from_db()
-        self.assertTrue(self.invitation.is_live)
-        self.assertFalse(self.invitation.paid_in_full)
+        self.assertEqual(self.invitation.payment_status, "unpaid")
+        self.assertEqual(self.send("PATCH", url, {"paymentStatus": "bogus"}).status_code, 400)
 
     def test_delete(self):
         response = self.send("DELETE", f"{BASE}/invitations/{self.invitation.pk}/")

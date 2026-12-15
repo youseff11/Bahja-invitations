@@ -43,7 +43,7 @@ def _invitation_row(inv) -> dict:
         "rsvps": inv.rsvp_total,
         "views": inv.public_views,
         "paidAmount": money(inv.paid_amount),
-        "paidInFull": inv.paid_in_full,
+        "paymentStatus": inv.payment_status,
         "unpaidDeadline": iso(inv.unpaid_deadline),
         "createdAt": iso(inv.created_at),
         "createdLabel": fmt_dt(inv.created_at, "j M Y"),
@@ -60,7 +60,7 @@ def invitations(request):
     if request.method == "POST":
         return _create_invitation(request)
 
-    Invitation.draft_unpaid_overdue()  # اللي عدّت ساعتها من غير «دفع بالكامل» تظهر مسودة
+    Invitation.draft_unpaid_overdue()  # اللي عدّت ساعتها وحسابها «لسه» تظهر مسودة
     q = (request.GET.get("q") or "").strip()
     status = request.GET.get("status", "")
     template_id = (request.GET.get("template") or "").strip()
@@ -91,6 +91,7 @@ def invitations(request):
         "filters": {"q": q, "status": status, "template": template_id},
         "statusChoices": [{"value": value, "label": label}
                           for value, label in Invitation.STATUS_CHOICES],
+        "paymentChoices": [value for value, _ in Invitation.PAYMENT_CHOICES],
         "templateChoices": [{"id": pk, "name": name} for pk, name in template_choices],
         "totalPaid": money(qs.aggregate(t=Sum("paid_amount"))["t"] or 0),
         "settlement": _settlement_info(),
@@ -126,8 +127,8 @@ def invitation_detail(request, pk):
         data = json_body(request)
         if "status" in data:
             return _update_status(inv, data)
-        if "paidInFull" in data:
-            return _update_paid_in_full(inv, data)
+        if "paymentStatus" in data:
+            return _update_payment_status(inv, data)
         return _update_paid_amount(inv, data)
     title = inv.title
     _delete_invitation(inv)
@@ -163,17 +164,22 @@ def _update_status(inv, data) -> dict:
     return {"id": inv.pk, "status": inv.status, "unpaidDeadline": iso(inv.unpaid_deadline)}
 
 
-def _update_paid_in_full(inv, data) -> dict:
-    """«الحساب»: دفع بالكامل ولا لأ. شيل العلامة عن دعوة منشورة = ساعة جديدة من دلوقتي."""
-    paid = data.get("paidInFull") is True
-    if paid != inv.paid_in_full:
-        inv.paid_in_full = paid
-        fields = ["paid_in_full", "updated_at"]
-        if not paid and inv.status == "published":
+def _update_payment_status(inv, data) -> dict:
+    """«الحساب»: لسه / عربون / دفع بالكامل / هدية. الرجوع لـ«لسه» في دعوة منشورة = ساعة
+    جديدة من دلوقتي، مش رجوع فوري لمسودة."""
+    value = str(data.get("paymentStatus") or "").strip()
+    if value not in dict(Invitation.PAYMENT_CHOICES):
+        message = "حالة حساب غير معروفة."
+        raise ApiError(400, "validation_error", message, fields={"paymentStatus": message})
+    if value != inv.payment_status:
+        was_unpaid = inv.payment_status == Invitation.PAYMENT_UNPAID
+        inv.payment_status = value
+        fields = ["payment_status", "updated_at"]
+        if value == Invitation.PAYMENT_UNPAID and not was_unpaid and inv.status == "published":
             inv.live_since = timezone.now()
             fields.append("live_since")
         inv.save(update_fields=fields)
-    return {"id": inv.pk, "paidInFull": inv.paid_in_full,
+    return {"id": inv.pk, "paymentStatus": inv.payment_status,
             "unpaidDeadline": iso(inv.unpaid_deadline)}
 
 

@@ -62,6 +62,8 @@ export interface OrdersResponse {
   results: OrderRow[]
 }
 
+export type PaymentStatus = 'unpaid' | 'deposit' | 'paid' | 'gift'
+
 export interface InvitationRow {
   id: number
   title: string
@@ -73,8 +75,8 @@ export interface InvitationRow {
   rsvps: number
   views: number
   paidAmount: string
-  /** «الحساب»: العميل دفع بالكامل — من غيرها الدعوة المنشورة بترجع مسودة عند ‎unpaidDeadline‎. */
-  paidInFull: boolean
+  /** «الحساب»: لسه / عربون / دفع بالكامل / هدية — «لسه» بس بترجّع الدعوة المنشورة مسودة عند ‎unpaidDeadline‎. */
+  paymentStatus: PaymentStatus
   unpaidDeadline: string | null
   createdAt: string | null
   createdLabel: string
@@ -93,6 +95,7 @@ export interface InvitationFilters {
 
 export interface InvitationsResponse {
   filters: InvitationFilters
+  paymentChoices: PaymentStatus[]
   statusChoices: Choice[]
   templateChoices: { id: number; name: string }[]
   /** مجموع «المدفوع» للدعوات اللي في القايمة (بعد الفلتر) */
