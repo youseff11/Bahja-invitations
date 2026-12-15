@@ -302,7 +302,7 @@ function SettlementBox({ info }: { info?: SettlementInfo }) {
   )
 }
 
-/** «الحساب»: قايمة لسه / عربون / دفع بالكامل / هدية. لو «لسه» والدعوة منشورة بيعدّ الوقت الباقي قبل ما ترجع مسودة. */
+/** «الحساب»: حبّة بتفتح قايمة لسه / عربون / دفع بالكامل / هدية (نفس قايمة الروابط، عشان متتقصّش جوه الجدول). لو «لسه» والدعوة منشورة بيعدّ الوقت الباقي قبل ما ترجع مسودة. */
 function AccountSelect({ invitation, choices }: { invitation: InvitationRow; choices: PaymentStatus[] }) {
   const { t } = useTranslation()
   const toast = useToast()
@@ -318,35 +318,53 @@ function AccountSelect({ invitation, choices }: { invitation: InvitationRow; cho
     return () => window.clearTimeout(id)
   }, [expired, qc])
 
+  function choose(next: PaymentStatus) {
+    if (next === value) return
+    save.mutate(
+      { id: invitation.id, paymentStatus: next },
+      {
+        onSuccess: (res) =>
+          toast.success(t(`dashboard.invitations.account.marked.${res.paymentStatus}`, { title: invitation.title })),
+        onError: toast.fail,
+      },
+    )
+  }
+
   return (
     <div className="account-cell">
-      <label className={`account-pick account-pick--${value}`} title={t('dashboard.invitations.account.change')}>
-        <i aria-hidden="true">{ACCOUNT_MARKS[value]}</i>
-        <select
-          value={value}
-          disabled={save.isPending}
-          aria-label={t('dashboard.invitations.account.change')}
-          onChange={(event) => {
-            const next = event.currentTarget.value as PaymentStatus
-            save.mutate(
-              { id: invitation.id, paymentStatus: next },
-              {
-                onSuccess: (res) =>
-                  toast.success(
-                    t(`dashboard.invitations.account.marked.${res.paymentStatus}`, { title: invitation.title }),
-                  ),
-                onError: toast.fail,
-              },
-            )
-          }}
-        >
-          {choices.map((choice) => (
-            <option key={choice} value={choice}>
+      <RowMenu
+        label={
+          <>
+            <i aria-hidden="true">{ACCOUNT_MARKS[value]}</i>
+            {t(`dashboard.invitations.account.${value}`)}
+          </>
+        }
+        buttonClassName={`account-pick account-pick--${value}`}
+        caret={null}
+        popClassName="account-pop"
+        disabled={save.isPending}
+      >
+        <RowMenuTitle>{t('dashboard.invitations.account.change')}</RowMenuTitle>
+        {choices.map((choice) => (
+          <button
+            key={choice}
+            type="button"
+            className={`rowmenu-item account-opt account-opt--${choice}${choice === value ? ' is-current' : ''}`}
+            aria-pressed={choice === value}
+            onClick={() => choose(choice)}
+          >
+            <span className="account-opt-label">
+              <i aria-hidden="true">{ACCOUNT_MARKS[choice]}</i>
               {t(`dashboard.invitations.account.${choice}`)}
-            </option>
-          ))}
-        </select>
-      </label>
+            </span>
+            {choice === value && (
+              <svg className="account-opt-check" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m5 12.5 4.2 4.2L19 7" />
+              </svg>
+            )}
+          </button>
+        ))}
+      </RowMenu>
       {left !== null && (
         <small className="account-left" title={t('dashboard.invitations.account.draftHint')}>
           {left > 0 ? t('dashboard.invitations.account.draftIn', { time: formatLeft(left) }) : t('dashboard.invitations.account.drafting')}

@@ -10,13 +10,26 @@ const CLOSE_AFTER_COPY_MS = 1100
 interface RowMenuProps {
   label: ReactNode
   children: ReactNode
+  /** بيحلّ محل شكل الزرار الافتراضي (زي حبّة «الحساب»). */
+  buttonClassName?: string
+  /** ‎null‎ = من غير السهم ▾ (لو الزرار عنده سهمه في الـCSS). */
+  caret?: ReactNode
+  popClassName?: string
+  disabled?: boolean
 }
 
 /**
  * قائمة روابط الصف. القائمة ‎position: fixed‎ ومكانها بيتحسب بالجافاسكربت: جدول اللوحة
  * جوه حاوية بتمرير أفقي، وأي قائمة ‎absolute‎ جواها بتتقص عند حافة الحاوية.
  */
-export function RowMenu({ label, children }: RowMenuProps) {
+export function RowMenu({
+  label,
+  children,
+  buttonClassName = 'btn btn--ghost btn--sm rowmenu-btn',
+  caret = <span className="rowmenu-caret" aria-hidden="true">▾</span>,
+  popClassName,
+  disabled,
+}: RowMenuProps) {
   const [open, setOpen] = useState(false)
   const [sheet, setSheet] = useState(false)
   const button = useRef<HTMLButtonElement>(null)
@@ -106,19 +119,21 @@ export function RowMenu({ label, children }: RowMenuProps) {
       <div className="rowmenu">
         <button
           ref={button}
-          className="btn btn--ghost btn--sm rowmenu-btn"
+          className={buttonClassName}
           type="button"
+          disabled={disabled}
           aria-expanded={open}
           aria-haspopup="true"
           aria-controls={popId}
           onClick={() => (open ? close() : setOpen(true))}
         >
-          {label} <span className="rowmenu-caret" aria-hidden="true">▾</span>
+          {label}
+          {caret && <> {caret}</>}
         </button>
         <div
           ref={pop}
           id={popId}
-          className={sheet && open ? 'rowmenu-pop is-sheet' : 'rowmenu-pop'}
+          className={['rowmenu-pop', popClassName, sheet && open && 'is-sheet'].filter(Boolean).join(' ')}
           hidden={!open}
           onClick={onPopClick}
         >
