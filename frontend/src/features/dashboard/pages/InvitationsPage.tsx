@@ -394,7 +394,7 @@ function formatLeft(seconds: number) {
   return `${m}:${String(s).padStart(2, '0')}`
 }
 
-/** حبّة الحالة كقايمة: اختيار مسودة/منشورة/… بيتحفظ على طول من غير فتح المحرر. */
+/** حبّة الحالة بتفتح قايمة (نفس قايمة «الحساب»): اختيار مسودة/منشورة/… بيتحفظ على طول من غير فتح المحرر. */
 function StatusSelect({ invitation, choices }: { invitation: InvitationRow; choices: string[] }) {
   const { t } = useTranslation()
   const labels = useLabels()
@@ -402,31 +402,47 @@ function StatusSelect({ invitation, choices }: { invitation: InvitationRow; choi
   const save = useSetInvitationStatus()
   const status = save.isPending && save.variables ? save.variables.status : invitation.status
 
+  function choose(next: string) {
+    if (next === status) return
+    save.mutate(
+      { id: invitation.id, status: next },
+      {
+        onSuccess: () =>
+          toast.success(t('dashboard.invitations.statusSaved', { title: invitation.title, status: labels.status(next) })),
+        onError: toast.fail,
+      },
+    )
+  }
+
   return (
-    <label className={`pill pill--${status} status-pick`} title={t('dashboard.invitations.changeStatus')}>
-      <select
-        value={status}
-        disabled={save.isPending}
-        aria-label={t('dashboard.invitations.changeStatus')}
-        onChange={(event) => {
-          const next = event.currentTarget.value
-          save.mutate(
-            { id: invitation.id, status: next },
-            {
-              onSuccess: () =>
-                toast.success(t('dashboard.invitations.statusSaved', { title: invitation.title, status: labels.status(next) })),
-              onError: toast.fail,
-            },
-          )
-        }}
-      >
-        {choices.map((value) => (
-          <option key={value} value={value}>
+    <RowMenu
+      label={labels.status(status)}
+      buttonClassName={`pill pill--${status} status-pick`}
+      caret={null}
+      popClassName="account-pop"
+      disabled={save.isPending}
+    >
+      <RowMenuTitle>{t('dashboard.invitations.changeStatus')}</RowMenuTitle>
+      {choices.map((value) => (
+        <button
+          key={value}
+          type="button"
+          className={`rowmenu-item account-opt status-opt status-opt--${value}${value === status ? ' is-current' : ''}`}
+          aria-pressed={value === status}
+          onClick={() => choose(value)}
+        >
+          <span className="account-opt-label">
+            <i aria-hidden="true" />
             {labels.status(value)}
-          </option>
-        ))}
-      </select>
-    </label>
+          </span>
+          {value === status && (
+            <svg className="account-opt-check" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m5 12.5 4.2 4.2L19 7" />
+            </svg>
+          )}
+        </button>
+      ))}
+    </RowMenu>
   )
 }
 
