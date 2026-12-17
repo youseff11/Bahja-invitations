@@ -643,3 +643,33 @@ class RsvpApiTests(InviteBase):
         data = self.client.get(f"/api/v1/invitations/{self.inv.slug}/render/").json()
         rsvp = next(b for b in data["blocks"] if b["type"] == "rsvp")["rsvp"]
         self.assertEqual([w["name"] for w in rsvp["wishes"]], ["أ"])
+
+
+class InviteFramingTests(InviteBase):
+    """دعوة بعينها تتعرض جوه موقع العروسين (iframe)، والباقي لأ؛ والرد من غير كوكي CSRF."""
+
+    def test_allowed_slug_can_be_framed_by_its_site_only(self):
+        with override_settings(INVITE_FRAME_ANCESTORS={self.inv.slug: ["https://couple.example"]}):
+            response = self.client.get(f"/app/i/{self.inv.slug}/")
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn("X-Frame-Options", response)
+        self.assertEqual(response["Content-Security-Policy"], "frame-ancestors 'self' https://couple.example")
+
+    def test_other_invitations_stay_same_origin(self):
+        with override_settings(INVITE_FRAME_ANCESTORS={"someone-else": ["https://couple.example"]}):
+            response = self.client.get(f"/app/i/{self.inv.slug}/")
+        self.assertEqual(response["X-Frame-Options"], "SAMEORIGIN")
+        self.assertNotIn("Content-Security-Policy", response)
+
+    def test_framed_invitation_rsvp_works_without_csrf_cookie(self):
+        with override_settings(INVITE_FRAME_ANCESTORS={self.inv.slug: ["https://couple.example"]}):
+            response = post_json(Client(enforce_csrf_checks=True), f"/api/v1/invitations/{self.inv.slug}/rsvp/",
+                                 {"name": "ضيف من الإطار", "status": "attending"})
+        self.assertNotEqual(response.status_code, 403)
+        self.assertTrue(RSVPResponse.objects.filter(invitation=self.inv, name="ضيف من الإطار").exists())
+
+    def test_other_invitations_still_require_csrf(self):
+        with override_settings(INVITE_FRAME_ANCESTORS={"someone-else": ["https://couple.example"]}):
+            response = post_json(Client(enforce_csrf_checks=True), f"/api/v1/invitations/{self.inv.slug}/rsvp/",
+                                 {"name": "ضيف", "status": "attending"})
+        self.assertEqual(response.status_code, 403)

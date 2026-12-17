@@ -229,6 +229,10 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # ---------------------------------------------------------------- security
 # قيم صارمة افتراضياً، وتُخفَّف تلقائياً في وضع التطوير فقط.
 X_FRAME_OPTIONS = "SAMEORIGIN"  # المحرر يعرض المعاينة داخل iframe من نفس الأصل
+# دعوات بعينها مسموح تتعرض جوه موقع العروسين (iframe): slug → الدومينات
+INVITE_FRAME_ANCESTORS = {
+    "shaimaa-amin": ["https://alshaimaa-amin.vercel.app"],
+}
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "same-origin"
 SESSION_COOKIE_HTTPONLY = True

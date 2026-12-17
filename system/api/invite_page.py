@@ -89,6 +89,15 @@ def _count_view(request, invitation: Invitation) -> None:
             public_views=F("public_views") + 1)
 
 
+def _allow_framing(response, slug):
+    """الدعوة تتعرض جوه موقع العروسين بس لو الـslug في ‎INVITE_FRAME_ANCESTORS‎."""
+    origins = getattr(settings, "INVITE_FRAME_ANCESTORS", {}).get(slug)
+    if origins:
+        response.xframe_options_exempt = True
+        response["Content-Security-Policy"] = "frame-ancestors 'self' " + " ".join(origins)
+    return response
+
+
 @require_safe
 @ensure_csrf_cookie        # أول POST (التأكيد/كلمة السر) محتاج كوكي csrftoken
 @never_cache
@@ -99,14 +108,14 @@ def invitation_page(request, slug, token=None):
     if token is not None:
         guest = invite.get_guest(invitation, token)
     elif not invite.is_unlocked(request, invitation):
-        return _locked_response(request, invitation)
+        return _allow_framing(_locked_response(request, invitation), slug)
 
     browser = protection.is_browser(request)
     if browser:
         _count_view(request, invitation)
     payload = invite.invitation_response(
         request, invitation, guest=guest, lang=services._lang(request))  # noqa: SLF001
-    return _response(request, payload, lite=not browser)
+    return _allow_framing(_response(request, payload, lite=not browser), slug)
 
 
 @require_safe

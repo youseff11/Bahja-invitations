@@ -26,6 +26,7 @@ from django.shortcuts import get_object_or_404
 from django.urls import path
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
+from django.views.decorators.csrf import csrf_exempt, csrf_protect
 
 from .. import audioclip
 from .. import blocks as blocks_engine
@@ -300,7 +301,7 @@ def _pass_payload(guest) -> dict:
 
 @never_cache
 @api_view("POST")
-def invitation_rsvp(request, slug):
+def _invitation_rsvp(request, slug):
     invitation = get_object_or_404(Invitation, slug=slug)
     body = json_body(request)
     lang = "en" if str(body.get("lang") or "").lower().startswith("en") else "ar"
@@ -430,6 +431,19 @@ def invitation_rsvp(request, slug):
     if pass_info:
         result["pass"] = pass_info
     return result
+
+
+_invitation_rsvp_protected = csrf_protect(_invitation_rsvp)
+
+
+@csrf_exempt
+def invitation_rsvp(request, slug):
+    """CSRF عادي، إلا الدعوات اللي بتتعرض جوه موقع العروسين (‎INVITE_FRAME_ANCESTORS‎):
+    هناك كوكي csrftoken مش بيتبعت جوه الـiframe، والرد علني ومن غير تسجيل دخول
+    (عليه مصيدة روبوتات وحد للمحاولات)."""
+    if slug in getattr(settings, "INVITE_FRAME_ANCESTORS", {}):
+        return _invitation_rsvp(request, slug)
+    return _invitation_rsvp_protected(request, slug)
 
 
 urlpatterns = [
