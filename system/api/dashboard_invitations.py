@@ -1,4 +1,7 @@
-"""الدعوات في لوحة التحكم: القائمة، النسخ، الحذف، والإنشاء.
+"""الدعوات في لوحة التحكم: القائمة، النسخ، الحذف وسلة المحذوفات، والإنشاء.
+
+«حذف» بيودّي الدعوة لسلة المحذوفات (‎deleted_at‎ + مسودة) — من السلة تترجع
+أو تتمسح نهائي بـ‎_delete_invitation‎ (الدعوة وضيوفها وردودها وملفاتها).
 
 السلوك مطابق لـ‎dashboard_invitations‎ و‎invitation_create‎ في ‎views.py‎ القديم —
 وبنعيد استخدام ‎_duplicate_invitation‎ و‎_delete_invitation‎ بدل نسخهم (فيهم منطق
@@ -96,6 +99,7 @@ def invitations(request):
         "totalPaid": money(qs.aggregate(t=Sum("paid_amount"))["t"] or 0),
         "settlement": _settlement_info(),
         "results": [_invitation_row(inv) for inv in qs],
+        "trashCount": Invitation.all_objects.filter(deleted_at__isnull=False).count(),
     }
 
 
@@ -130,9 +134,15 @@ def invitation_detail(request, pk):
         if "paymentStatus" in data:
             return _update_payment_status(inv, data)
         return _update_paid_amount(inv, data)
-    title = inv.title
-    _delete_invitation(inv)
-    return {"deleted": True, "title": title}
+    return _move_to_trash(inv)
+
+
+def _move_to_trash(inv) -> dict:
+    """الحذف من الجدول: الدعوة بتبقى مسودة (اللينك يقف) وتروح السلة بكل حاجتها."""
+    inv.deleted_at = timezone.now()
+    inv.status = "draft"
+    inv.save(update_fields=["deleted_at", "status", "updated_at"])
+    return {"deleted": True, "trashed": True, "title": inv.title}
 
 
 def _update_paid_amount(inv, data) -> dict:
@@ -189,6 +199,61 @@ def invitation_duplicate(request, pk):
         pk, Invitation.objects.select_related("customer", "template", "plan"))
     dup = _duplicate_invitation(src)
     return {"id": dup.pk, "title": dup.title, "sourceTitle": src.title}
+
+
+# ---------------------------------------------------------------- سلة المحذوفات
+def _trash_queryset():
+    return with_guest_rsvp_counts(
+        Invitation.all_objects.filter(deleted_at__isnull=False)
+        .select_related("customer", "template")
+        .defer("document", *(f"template__{field}" for field in TEMPLATE_HEAVY_FIELDS))
+    ).order_by("-deleted_at", "-id")
+
+
+def _trash_row(inv) -> dict:
+    return {
+        "id": inv.pk,
+        "title": inv.title,
+        "slug": inv.slug,
+        "customerName": inv.customer.name,
+        "templateName": inv.template.name,
+        "guests": inv.guest_total,
+        "rsvps": inv.rsvp_total,
+        "paidAmount": money(inv.paid_amount),
+        "deletedAt": iso(inv.deleted_at),
+        "deletedLabel": fmt_dt(inv.deleted_at, "j M Y — g:i A"),
+        "createdLabel": fmt_dt(inv.created_at, "j M Y"),
+    }
+
+
+@staff_api("GET")
+def invitations_trash(request):
+    return {"results": [_trash_row(inv) for inv in _trash_queryset()]}
+
+
+def _get_trashed_or_404(pk):
+    try:
+        return Invitation.all_objects.get(pk=pk, deleted_at__isnull=False)
+    except Invitation.DoesNotExist:
+        raise Http404("الدعوة مش في سلة المحذوفات.")
+
+
+@staff_api("POST")
+def invitation_restore(request, pk):
+    """ترجع لقايمة الدعوات زي ما كانت — مسودة، وتتنشر تاني من الجدول وقت ما تحب."""
+    inv = _get_trashed_or_404(pk)
+    inv.deleted_at = None
+    inv.save(update_fields=["deleted_at", "updated_at"])
+    return {"id": inv.pk, "title": inv.title, "status": inv.status}
+
+
+@staff_api("DELETE")
+def invitation_purge(request, pk):
+    """مسح نهائي من السلة بس: الدعوة وضيوفها وردودها وملفاتها اللي مش مستخدمة في حتة تانية."""
+    inv = _get_trashed_or_404(pk)
+    title = inv.title
+    _delete_invitation(inv)
+    return {"deleted": True, "title": title}
 
 
 def _get_or_404(pk, queryset=None):
@@ -283,4 +348,10 @@ urlpatterns = [
          name="api_dashboard_invitation"),
     path("dashboard/invitations/<int:pk>/duplicate/", invitation_duplicate,
          name="api_dashboard_invitation_duplicate"),
+    path("dashboard/invitations/trash/", invitations_trash,
+         name="api_dashboard_invitations_trash"),
+    path("dashboard/invitations/<int:pk>/restore/", invitation_restore,
+         name="api_dashboard_invitation_restore"),
+    path("dashboard/invitations/<int:pk>/purge/", invitation_purge,
+         name="api_dashboard_invitation_purge"),
 ]

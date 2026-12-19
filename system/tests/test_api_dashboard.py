@@ -37,6 +37,9 @@ def _endpoints(ids):
         ("GET", f"{BASE}/invitations/options/"),
         ("DELETE", f"{BASE}/invitations/{ids['invitation']}/"),
         ("POST", f"{BASE}/invitations/{ids['invitation']}/duplicate/"),
+        ("GET", f"{BASE}/invitations/trash/"),
+        ("POST", f"{BASE}/invitations/{ids['invitation']}/restore/"),
+        ("DELETE", f"{BASE}/invitations/{ids['invitation']}/purge/"),
         ("GET", f"{BASE}/templates/"),
         ("POST", f"{BASE}/templates/"),
         ("POST", f"{BASE}/templates/import/"),
@@ -347,10 +350,63 @@ class InvitationTests(DashboardApiCase):
         self.assertEqual(self.invitation.payment_status, "unpaid")
         self.assertEqual(self.send("PATCH", url, {"paymentStatus": "bogus"}).status_code, 400)
 
-    def test_delete(self):
+    def test_delete_moves_to_trash_as_draft(self):
+        Guest.objects.create(invitation=self.invitation, name="ضيف")
+        RSVPResponse.objects.create(invitation=self.invitation, name="ضيف")
         response = self.send("DELETE", f"{BASE}/invitations/{self.invitation.pk}/")
         self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json()["trashed"])
+        # مختفية من كل حتة، بس موجودة بضيوفها وردودها وصورها
         self.assertFalse(Invitation.objects.filter(pk=self.invitation.pk).exists())
+        inv = Invitation.all_objects.get(pk=self.invitation.pk)
+        self.assertIsNotNone(inv.deleted_at)
+        self.assertEqual(inv.status, "draft")
+        self.assertEqual(Guest.objects.filter(invitation_id=inv.pk).count(), 1)
+        self.assertEqual(RSVPResponse.objects.filter(invitation_id=inv.pk).count(), 1)
+        self.assertTrue(Asset.objects.filter(pk=self.video.pk).exists())
+        data = self.get(f"{BASE}/invitations/").json()
+        self.assertEqual(data["results"], [])
+        self.assertEqual(data["trashCount"], 1)
+        # الصفحة العامة والمحرر مايفتحوش
+        self.assertEqual(self.client.get(f"/i/{inv.slug}/").status_code, 404)
+        self.assertEqual(self.get(f"/api/v1/editor/invitations/{inv.pk}/").status_code, 404)
+        # ومش هتتحذف تاني
+        self.assertEqual(self.send("DELETE", f"{BASE}/invitations/{inv.pk}/").status_code, 404)
+
+    def test_trash_list_restore_and_purge(self):
+        self.send("DELETE", f"{BASE}/invitations/{self.invitation.pk}/")
+        rows = self.get(f"{BASE}/invitations/trash/").json()["results"]
+        self.assertEqual([r["id"] for r in rows], [self.invitation.pk])
+        self.assertEqual(rows[0]["slug"], self.invitation.slug)
+        self.assertTrue(rows[0]["deletedLabel"])
+
+        response = self.post(f"{BASE}/invitations/{self.invitation.pk}/restore/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["status"], "draft")   # بترجع مسودة
+        self.assertTrue(Invitation.objects.filter(pk=self.invitation.pk).exists())
+        self.assertEqual(self.get(f"{BASE}/invitations/trash/").json()["results"], [])
+        # المسح النهائي والاسترجاع للي في السلة بس
+        self.assertEqual(self.post(f"{BASE}/invitations/{self.invitation.pk}/restore/").status_code, 404)
+        self.assertEqual(self.send("DELETE", f"{BASE}/invitations/{self.invitation.pk}/purge/").status_code, 404)
+
+        self.send("DELETE", f"{BASE}/invitations/{self.invitation.pk}/")
+        response = self.send("DELETE", f"{BASE}/invitations/{self.invitation.pk}/purge/")
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(Invitation.all_objects.filter(pk=self.invitation.pk).exists())
+        self.assertFalse(Asset.objects.filter(pk=self.video.pk).exists())
+
+    def test_trashed_invitation_keeps_its_slug_and_template(self):
+        self.send("DELETE", f"{BASE}/invitations/{self.invitation.pk}/")
+        from system.forms import InvitationSettingsForm
+        other = Invitation.objects.create(customer=self.customer, template=self.template, name_one="س")
+        form = InvitationSettingsForm({"slug": self.invitation.slug, "event_type": "زفاف",
+                                       "status": "draft", "name_one": "س"}, instance=other)
+        self.assertFalse(form.is_valid())
+        self.assertIn("سلة المحذوفات", str(form.errors.get("slug")))
+        other.delete()
+        # القالب لسه عليه دعوة (في السلة) فمايتحذفش (‎PROTECT‎)
+        response = self.send("DELETE", f"{BASE}/templates/{self.template.pk}/")
+        self.assertError(response, 409, "template_in_use")
 
     def test_options_include_hidden_templates(self):
         hidden = Template.objects.create(name="مخفي", slug="hidden", is_active=False)

@@ -410,6 +410,18 @@ class DocumentMediaKey(models.Model):
 
 
 # --------------------------------------------------------------------------
+class LiveInvitationManager(models.Manager):
+    """المدير الافتراضي: الدعوات اللي مش في سلة المحذوفات بس.
+
+    كل مكان في الموقع (اللوحة، المحرر، الصفحة العامة، الضيوف، الإحصائيات) بيستخدم
+    ‎Invitation.objects‎ فالمحذوفة بتختفي منه كله لوحدها. اللي محتاج يشوفها (السلة،
+    الاسترجاع، فحص تكرار الرابط، فهرس الوسائط) بيستخدم ‎Invitation.all_objects‎.
+    """
+
+    def get_queryset(self):
+        return super().get_queryset().filter(deleted_at__isnull=True)
+
+
 class Invitation(TimeStampedModel):
     STATUS_CHOICES = [
         ("draft", "مسودة"),
@@ -480,6 +492,12 @@ class Invitation(TimeStampedModel):
     payment_status = models.CharField("الحساب", max_length=10, choices=PAYMENT_CHOICES,
                                       default=PAYMENT_UNPAID)
     live_since = models.DateTimeField("منشورة من", null=True, blank=True)
+    # سلة المحذوفات: «حذف» من اللوحة بيحط الوقت هنا ويرجّعها مسودة بدل ما يمسحها،
+    # فضيوفها وردودها وصورها بيفضلوا زي ما هم لحد ما تترجع أو تتمسح نهائي من السلة.
+    deleted_at = models.DateTimeField("اتحذفت في", null=True, blank=True, db_index=True)
+
+    objects = LiveInvitationManager()
+    all_objects = models.Manager()
 
     UNPAID_GRACE = timedelta(hours=1)
 
@@ -488,6 +506,8 @@ class Invitation(TimeStampedModel):
         verbose_name = "دعوة"
         verbose_name_plural = "الدعوات"
         indexes = [models.Index(fields=["status", "-created_at"])]
+        # ‎_base_manager‎ (الوصول من FK زي ‎guest.invitation‎) يفضل شايف كل الصفوف
+        base_manager_name = "all_objects"
 
     def __str__(self) -> str:
         return self.title or self.slug

@@ -1755,6 +1755,67 @@ html[lang='en'] .dash-root .tpl-meta {
   padding-inline-start: 40px;
 }
 
+/* زرار «المحذوفات» في شريط الفلاتر + رأس صفحة السلة */
+.dash-root .inv-toolbar .inv-trash-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding-inline: 18px;
+  margin-inline-start: auto;
+}
+.dash-root .inv-trash-ico {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.dash-root .inv-trash-count {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 20px;
+  text-align: center;
+  color: #fff;
+  background: color-mix(in srgb, var(--lux-gold) 75%, var(--accent));
+}
+.dash-root .inv-trash-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.dash-root .inv-trash-head h1 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 4px;
+}
+.dash-root .inv-trash-head h1 .inv-trash-ico {
+  width: 24px;
+  height: 24px;
+  color: color-mix(in srgb, var(--lux-gold) 70%, var(--muted));
+}
+.dash-root .inv-trash-head p {
+  margin: 0;
+  max-width: 640px;
+}
+@media (max-width: 640px) {
+  .dash-root .inv-toolbar .inv-trash-link {
+    margin-inline-start: 0;
+  }
+  .dash-root .inv-trash-head {
+    flex-direction: column;
+    gap: 10px;
+  }
+}
+
 /* الجدول */
 .dash-root .inv-lux {
   border-radius: 20px;

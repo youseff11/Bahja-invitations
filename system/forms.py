@@ -132,7 +132,11 @@ class InvitationSettingsForm(forms.ModelForm):
                 "الرابط لازم يكون ٣ حروف إنجليزي أو أرقام على الأقل.")
         if value in self.SLUG_RESERVED:
             raise forms.ValidationError("الرابط ده محجوز، اختار غيره.")
-        if Invitation.objects.filter(slug=value).exclude(pk=self.instance.pk).exists():
+        # ‎all_objects‎: اللي في سلة المحذوفات لسه حاجزة رابطها (عشان لو اترجعت)
+        taken = Invitation.all_objects.filter(slug=value).exclude(pk=self.instance.pk)
+        if taken.filter(deleted_at__isnull=False).exists():
+            raise forms.ValidationError("الرابط ده بتاع دعوة في سلة المحذوفات — رجّعها أو امسحها نهائي الأول.")
+        if taken.exists():
             raise forms.ValidationError("الرابط ده مستخدم في دعوة تانية.")
         return value
 

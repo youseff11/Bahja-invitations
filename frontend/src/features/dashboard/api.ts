@@ -25,6 +25,7 @@ import type {
   SiteResponse,
   SiteValues,
   TemplateImportResult,
+  TrashRow,
   TemplatesResponse,
   TrackRow,
   VideoRow,
@@ -40,6 +41,7 @@ export const dashKeys = {
   orders: (status: string) => [...ROOT, 'orders', status] as const,
   invitations: (filters: InvitationFilters) => [...ROOT, 'invitations', filters] as const,
   invitationOptions: [...ROOT, 'invitation-options'] as const,
+  invitationsTrash: [...ROOT, 'invitations-trash'] as const,
   templates: [...ROOT, 'templates'] as const,
   library: (kind: LibraryKind) => [...ROOT, 'library', kind] as const,
   videos: [...ROOT, 'videos'] as const,
@@ -138,9 +140,31 @@ export function useDuplicateInvitation() {
   )
 }
 
+/** «حذف» من الجدول = نقل لسلة المحذوفات (مسودة ومخفية) — مش مسح. */
 export function useDeleteInvitation() {
   return useInvalidatingMutation((id: number) =>
-    api<{ deleted: boolean; title: string }>(`/dashboard/invitations/${id}/`, { method: 'DELETE' }),
+    api<{ deleted: boolean; trashed: boolean; title: string }>(`/dashboard/invitations/${id}/`, { method: 'DELETE' }),
+  )
+}
+
+export function useInvitationsTrash() {
+  return useQuery({
+    queryKey: dashKeys.invitationsTrash,
+    queryFn: () => api<{ results: TrashRow[] }>('/dashboard/invitations/trash/'),
+  })
+}
+
+/** ترجّع الدعوة من السلة لقايمة الدعوات (مسودة). */
+export function useRestoreInvitation() {
+  return useInvalidatingMutation((id: number) =>
+    api<{ id: number; title: string; status: string }>(`/dashboard/invitations/${id}/restore/`, { method: 'POST' }),
+  )
+}
+
+/** مسح نهائي من السلة: الدعوة وضيوفها وردودها وملفاتها. */
+export function usePurgeInvitation() {
+  return useInvalidatingMutation((id: number) =>
+    api<{ deleted: boolean; title: string }>(`/dashboard/invitations/${id}/purge/`, { method: 'DELETE' }),
   )
 }
 

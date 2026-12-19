@@ -8,12 +8,15 @@ import {
   useDeleteInvitation,
   useDuplicateInvitation,
   useInvitations,
+  useInvitationsTrash,
+  usePurgeInvitation,
+  useRestoreInvitation,
   useSetInvitationPaid,
   useSetInvitationPaymentStatus,
   useSetInvitationStatus,
   useSettle,
 } from '../api'
-import type { InvitationFilters, InvitationRow, PaymentStatus, SettlementInfo } from '../types'
+import type { InvitationFilters, InvitationRow, PaymentStatus, SettlementInfo, TrashRow } from '../types'
 import { useConfirm } from '../ui/ConfirmDialog'
 import { useLabels } from '../ui/labels'
 import { usePageTitle } from '../ui/page'
@@ -21,8 +24,14 @@ import { RowMenu, RowMenuButton, RowMenuCopy, RowMenuLink, RowMenuTitle } from '
 import { QueryState, Table } from '../ui/table'
 import { useToast } from '../ui/Toast'
 
-/** الدعوات: بحث + فلتر الحالة والقالب + قايمة الروابط والإجراءات (‎templates/dashboard/invitations.html‎). */
+/** الدعوات: بحث + فلتر الحالة والقالب + قايمة الروابط والإجراءات (‎templates/dashboard/invitations.html‎).
+ *  ‎?view=trash‎ بيعرض سلة المحذوفات بدل الجدول. */
 export function InvitationsPage() {
+  const [params] = useSearchParams()
+  return params.get('view') === 'trash' ? <TrashView /> : <InvitationsList />
+}
+
+function InvitationsList() {
   const { t } = useTranslation()
   const labels = useLabels()
   const toast = useToast()
@@ -73,6 +82,7 @@ export function InvitationsPage() {
       message += `\n${t('dashboard.invitations.confirmGuests', { guests: invitation.guests, rsvps: invitation.rsvps })}`
     }
     if (invitation.status === 'published') message += `\n${t('dashboard.invitations.confirmPublished')}`
+    message += `\n${t('dashboard.invitations.confirmTrashNote')}`
     if (!(await confirm({ message, danger: true, confirmLabel: t('dashboard.common.delete') }))) return
     remove.mutate(invitation.id, {
       onSuccess: () => toast.success(t('dashboard.invitations.deleted', { title: invitation.title })),
@@ -158,6 +168,11 @@ export function InvitationsPage() {
         <button className="btn btn--ghost btn--sm" type="submit">
           {t('dashboard.invitations.search')}
         </button>
+        <Link className="btn btn--ghost btn--sm inv-trash-link" to="/dashboard/invitations?view=trash">
+          <TrashIcon />
+          {t('dashboard.invitations.trash.open')}
+          {data && data.trashCount > 0 && <b className="inv-trash-count">{data.trashCount}</b>}
+        </Link>
       </form>
 
       <QueryState loading={isPending} error={isError} />
@@ -239,6 +254,121 @@ export function InvitationsPage() {
                       {t('dashboard.invitations.menu.delete')}
                     </RowMenuButton>
                   </RowMenu>
+                </div>
+              </td>
+            </tr>
+          ))}
+        </Table>
+      )}
+    </>
+  )
+}
+
+function TrashIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="inv-trash-ico">
+      <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" />
+    </svg>
+  )
+}
+
+/** سلة المحذوفات: الدعوات اللي اتحذفت من الجدول — مسودات ومخفية من الموقع بكل ضيوفها وردودها وصورها. */
+function TrashView() {
+  const { t } = useTranslation()
+  const toast = useToast()
+  const confirm = useConfirm()
+  const { data, isPending, isError } = useInvitationsTrash()
+  const restore = useRestoreInvitation()
+  const purge = usePurgeInvitation()
+  usePageTitle(t('dashboard.invitations.trash.title'))
+  const rows = data?.results ?? []
+
+  function onRestore(row: TrashRow) {
+    restore.mutate(row.id, {
+      onSuccess: () => toast.success(t('dashboard.invitations.trash.restored', { title: row.title })),
+      onError: toast.fail,
+    })
+  }
+
+  async function onPurge(row: TrashRow) {
+    let message = t('dashboard.invitations.trash.confirmPurge', { title: row.title })
+    if (row.guests || row.rsvps) {
+      message += `\n${t('dashboard.invitations.confirmGuests', { guests: row.guests, rsvps: row.rsvps })}`
+    }
+    if (!(await confirm({ message, danger: true, confirmLabel: t('dashboard.invitations.trash.purge') }))) return
+    purge.mutate(row.id, {
+      onSuccess: () => toast.success(t('dashboard.invitations.trash.purged', { title: row.title })),
+      onError: toast.fail,
+    })
+  }
+
+  return (
+    <>
+      <section className="inv-trash-head">
+        <Link className="btn btn--ghost btn--sm" to="/dashboard/invitations">
+          {t('dashboard.common.backToInvitations')}
+        </Link>
+        <div>
+          <h1>
+            <TrashIcon />
+            {t('dashboard.invitations.trash.title')}
+          </h1>
+          <p className="muted">{t('dashboard.invitations.trash.subtitle')}</p>
+        </div>
+      </section>
+
+      <QueryState loading={isPending} error={isError} />
+      {data && (
+        <Table
+          cards="lg"
+          className="inv-table inv-lux inv-trash"
+          head={[
+            t('dashboard.invitations.cols.invitation'),
+            t('dashboard.invitations.cols.customer'),
+            t('dashboard.invitations.cols.template'),
+            t('dashboard.invitations.cols.guests'),
+            t('dashboard.invitations.cols.rsvps'),
+            t('dashboard.invitations.trash.deletedAt'),
+            t('dashboard.invitations.cols.actions'),
+          ]}
+          empty={t('dashboard.invitations.trash.empty')}
+          isEmpty={rows.length === 0}
+        >
+          {rows.map((row) => (
+            <tr key={row.id}>
+              <td className="cell--title">
+                <strong>{row.title}</strong>
+                <small className="muted">/i/{row.slug}/</small>
+              </td>
+              <td className="cell--text cell--customer" data-label={t('dashboard.invitations.cols.customer')}>
+                {row.customerName}
+              </td>
+              <td className="cell--text cell--template" data-label={t('dashboard.invitations.cols.template')}>
+                {row.templateName}
+              </td>
+              <td className="cell--stat" data-label={t('dashboard.invitations.cols.guests')}>{row.guests}</td>
+              <td className="cell--stat" data-label={t('dashboard.invitations.cols.rsvps')}>{row.rsvps}</td>
+              <td className="cell--created" data-label={t('dashboard.invitations.trash.deletedAt')}>
+                <time dateTime={row.deletedAt ?? undefined}>{row.deletedLabel}</time>
+              </td>
+              <td className="cell--actions">
+                <div className="row-actions">
+                  <button
+                    className="btn btn--gold btn--sm"
+                    type="button"
+                    disabled={restore.isPending}
+                    onClick={() => onRestore(row)}
+                  >
+                    {t('dashboard.invitations.trash.restore')}
+                  </button>
+                  <button
+                    className="btn btn--danger btn--sm"
+                    type="button"
+                    disabled={purge.isPending}
+                    onClick={() => void onPurge(row)}
+                  >
+                    {t('dashboard.invitations.trash.purge')}
+                  </button>
                 </div>
               </td>
             </tr>

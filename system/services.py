@@ -706,7 +706,8 @@ def _asset_usage_scan(assets):
         for needle in sorted(needle_to_assets, key=len, reverse=True)
     ))
     documents = list(Template.objects.values_list("document", flat=True))
-    documents += list(Invitation.objects.values_list("document", flat=True))
+    # المحذوفة (في السلة) لسه بتستخدم صورها — لو اترجعت لازم تلاقيها
+    documents += list(Invitation.all_objects.values_list("document", flat=True))
     remaining = set(usage)
     for document in documents:
         text = json.dumps(document, ensure_ascii=False, default=str)

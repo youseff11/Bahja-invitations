@@ -18,7 +18,7 @@ from .. import blocks as blocks_engine
 from .. import templateimport
 from ..forms import TemplateForm
 from .. import compose
-from ..models import NO_CATEGORY, Template, category_choices
+from ..models import NO_CATEGORY, Invitation, Template, category_choices
 from .dashboard_common import (
     editor_url,
     check_upload,
@@ -119,7 +119,7 @@ def template_detail(request, pk):
         return _quick_edit(request, tpl)
     # الدعوات بتاخد نسخة مستقلة من المستند وقت الإنشاء، فحذف القالب مابيأثرش عليها —
     # بس اللي اتستخدم بنسيبه عشان الإحصائيات تفضل صح
-    used = tpl.invitations.count()
+    used = Invitation.all_objects.filter(template=tpl).count()  # ومعاها اللي في السلة (‎PROTECT‎)
     if used:
         raise ApiError(
             409, "template_in_use",

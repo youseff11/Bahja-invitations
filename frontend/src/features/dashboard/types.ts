@@ -102,6 +102,23 @@ export interface InvitationsResponse {
   totalPaid: string
   settlement: SettlementInfo
   results: InvitationRow[]
+  /** عدد الدعوات اللي في سلة المحذوفات */
+  trashCount: number
+}
+
+/** دعوة في سلة المحذوفات: مسودة ومخفية من الموقع لحد ما تترجع أو تتمسح نهائي. */
+export interface TrashRow {
+  id: number
+  title: string
+  slug: string
+  customerName: string
+  templateName: string
+  guests: number
+  rsvps: number
+  paidAmount: string
+  deletedAt: string | null
+  deletedLabel: string
+  createdLabel: string
 }
 
 /** خانة التصفية بين الشريكين — لكل الدعوات من غير الفلتر */

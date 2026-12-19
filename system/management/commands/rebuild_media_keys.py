@@ -44,7 +44,7 @@ class Command(BaseCommand):
     def _check(self):
         problems = 0
         for model, field in ((Template, "template"), (Invitation, "invitation")):
-            for pk, document in model.objects.values_list("pk", "document"):
+            for pk, document in model._base_manager.values_list("pk", "document"):
                 expected = mediakeys.keys_in_document(document)
                 stored = set(
                     DocumentMediaKey.objects

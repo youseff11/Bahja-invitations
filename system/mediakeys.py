@@ -85,7 +85,7 @@ def document_of(instance):
     """
     if "document" not in instance.get_deferred_fields():
         return instance.document
-    return (type(instance).objects
+    return (type(instance)._base_manager
             .filter(pk=instance.pk)
             .values_list("document", flat=True)
             .first())
@@ -159,7 +159,7 @@ def rebuild_all(*, template_model=None, invitation_model=None, media_key_model=N
             counts["templates"] += 1
             for key in sorted(keys_in_document(document)):
                 rows.append(media_key_model(key=key, template_id=pk))
-        for pk, document in invitation_model.objects.values_list("pk", "document"):
+        for pk, document in invitation_model._base_manager.values_list("pk", "document"):
             counts["invitations"] += 1
             for key in sorted(keys_in_document(document)):
                 rows.append(media_key_model(key=key, invitation_id=pk))
