@@ -17,7 +17,9 @@ from PIL import Image
 
 from system.data import golden_classic
 from system.forms import CustomFontForm
-from system.models import Asset, Customer, CustomFont, FavoriteBlock, FavoriteCategory, Invitation, Plan, Template
+from system.models import (
+    Asset, Customer, CustomFont, FavoriteBlock, FavoriteCategory, Invitation, MusicTrack, Plan, Template,
+)
 
 BASE = "/api/v1/editor"
 
@@ -244,6 +246,45 @@ class UploadTests(AssetsApiCase):
         audio = SimpleUploadedFile("song.mp3", b"ID3" + b"\0" * 64, content_type="audio/mpeg")
         response = self.upload(self.url, file=audio)
         self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json()["asset"]["kind"], "audio")
+
+    def test_audio_upload_joins_the_music_library_once(self):
+        body = b"ID3" + b"\1" * 96
+        response = self.upload(self.url, file=SimpleUploadedFile(
+            "Amr_Diab_-_Tamally_Maak.mp3", body, content_type="audio/mpeg"))
+        self.assertEqual(response.status_code, 201, response.content[:300])
+        row = response.json()["musicTrack"]
+        track = MusicTrack.objects.get(pk=row["id"])
+        self.assertEqual(track.name, "Amr Diab - Tamally Maak")
+        self.assertTrue(track.is_active)
+        self.assertIn(self.inv.title, track.note)
+        self.assertEqual(row["url"], track.url)
+        # نسخة مستقلة: ملف المقطوعة غير ملف الأصل، وبنفس المحتوى
+        asset = Asset.objects.get(pk=response.json()["asset"]["id"])
+        self.assertNotEqual(track.file.name, asset.file.name)
+        with track.file.open("rb") as handle:
+            self.assertEqual(handle.read(), body)
+        # نفس الأغنية تاني (حتى باسم تاني) = نفس المقطوعة، من غير تكرار
+        again = self.upload(self.url, file=SimpleUploadedFile("copy.mp3", body, content_type="audio/mpeg"))
+        self.assertEqual(again.json()["musicTrack"]["id"], track.pk)
+        self.assertEqual(MusicTrack.objects.count(), 1)
+        # أغنية مختلفة = مقطوعة جديدة
+        other = self.upload(self.url, file=SimpleUploadedFile(
+            "other.mp3", b"ID3" + b"\2" * 96, content_type="audio/mpeg"))
+        self.assertNotEqual(other.json()["musicTrack"]["id"], track.pk)
+        self.assertEqual(MusicTrack.objects.count(), 2)
+
+    def test_images_do_not_touch_the_music_library(self):
+        response = self.upload(self.url, file=image_file())
+        self.assertNotIn("musicTrack", response.json())
+        self.assertFalse(MusicTrack.objects.exists())
+
+    def test_music_library_failure_does_not_block_the_upload(self):
+        with mock.patch("system.services.MusicTrack.save", side_effect=OSError("disk")):
+            response = self.upload(self.url, file=SimpleUploadedFile(
+                "song.mp3", b"ID3" + b"\3" * 64, content_type="audio/mpeg"))
+        self.assertEqual(response.status_code, 201)
+        self.assertNotIn("musicTrack", response.json())
         self.assertEqual(response.json()["asset"]["kind"], "audio")
 
     def test_missing_file_is_a_validation_error(self):

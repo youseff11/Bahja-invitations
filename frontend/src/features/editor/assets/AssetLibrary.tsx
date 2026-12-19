@@ -205,6 +205,7 @@ export function AssetLibrary({ kind, onPick, onClose }: Props) {
   const id = useEditor((s) => s.id)
   const all = useEditor((s) => s.lib.assets)
   const addAsset = useEditor((s) => s.addAsset)
+  const addMusic = useEditor((s) => s.addMusic)
   const removeAssets = useEditor((s) => s.removeAssets)
   const setAssets = useEditor((s) => s.setAssets)
 
@@ -249,8 +250,9 @@ export function AssetLibrary({ kind, onPick, onClose }: Props) {
         const thumb = await makeClientVideoThumbnail(file)
         const asset = await uploadAsset(mode, id, file, thumb, (progress) => patch({ progress }))
         addAsset(asset)
+        if (asset.musicTrack) addMusic(asset.musicTrack)
         setUploads((list) => list.filter((u) => u.key !== key))
-        ui.toast(t('editorAssets.toast.uploaded', { name: asset.name }), 'ok')
+        ui.toast(t(asset.musicTrack ? 'editorAssets.toast.uploadedToMusic' : 'editorAssets.toast.uploaded', { name: asset.name }), 'ok')
         if (onPick && !picked && asset.kind === kind) {
           picked = true
           finish(asset.url, { poster: realThumb(asset), thumb: realThumb(asset) })

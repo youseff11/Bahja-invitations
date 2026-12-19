@@ -171,6 +171,8 @@ export interface AssetRow {
   width?: number
   height?: number
   seconds?: number
+  /** رفع أغنية: المقطوعة اللي اتضافت (أو كانت موجودة) في مكتبة الموسيقى */
+  musicTrack?: MusicRow
 }
 
 /** قسم محفوظ في مكتبة المفضلة (مشتركة بين الدعوات والقوالب). */

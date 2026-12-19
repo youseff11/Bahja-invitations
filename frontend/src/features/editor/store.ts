@@ -167,6 +167,8 @@ interface Actions {
   addAsset: (asset: AssetRow) => void
   removeAssets: (ids: number[]) => void
   addFont: (font: FontRow) => void
+  /** أغنية اترفعت من «الملفات» واتضافت لمكتبة الموسيقى */
+  addMusic: (track: MusicRow) => void
 
   undo: () => void
   redo: () => void
@@ -561,6 +563,8 @@ export const useEditor = create<EditorState>()((set, get) => ({
     set((state) => ({ lib: { ...state.lib, assets: state.lib.assets.filter((a) => !ids.includes(a.id)) } })),
   addFont: (font) =>
     set((state) => ({ lib: { ...state.lib, fonts: [...state.lib.fonts.filter((f) => f.id !== font.id), font] } })),
+  addMusic: (track) =>
+    set((state) => ({ lib: { ...state.lib, music: [...state.lib.music.filter((m) => m.id !== track.id), track] } })),
 
   undo: () =>
     set((state) => {

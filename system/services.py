@@ -23,7 +23,9 @@ from django.http import JsonResponse
 from django.urls import reverse
 from django.utils import timezone
 from . import blocks as blocks_engine
-from .models import Asset, CustomFont, FavoriteBlock, FavoriteCategory, Invitation, SiteSetting, Template
+from .models import (
+    Asset, CustomFont, FavoriteBlock, FavoriteCategory, Invitation, MusicTrack, SiteSetting, Template,
+)
 from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
 from django.db.models.fields.files import FieldFile
@@ -559,13 +561,70 @@ def _upload_asset_for_editor(request, *, invitation=None, template=None):
             "ok": False,
             "error": "تعذّر حفظ الملف على السيرفر. راجع صلاحيات مجلد media وسجل أخطاء التطبيق.",
         }, status=500)
-    return JsonResponse({
+    payload = {
         "ok": True,
         "asset": {"id": asset.pk, "url": asset.url, "thumb": asset.thumb_url,
                   "source": asset.source_url,
                   "name": asset.original_name, "kind": asset.kind,
                   "width": width, "height": height, "seconds": seconds},
-    })
+    }
+    if kind == "audio":
+        track = _add_upload_to_music_library(asset, invitation=invitation, template=template)
+        if track is not None:
+            payload["musicTrack"] = {"id": track.pk, "name": track.name,
+                                     "url": track.url, "note": track.note}
+    return JsonResponse(payload)
+
+
+def _music_name_from_file(filename: str) -> str:
+    """اسم المقطوعة من اسم الملف: من غير الامتداد، و«_» بتبقى مسافات."""
+    stem = Path(filename or "").stem.replace("_", " ")
+    stem = " ".join(stem.split()).strip(" -")
+    return (stem or "أغنية")[:120]
+
+
+def _file_digest(field_file) -> str:
+    digest = hashlib.sha256()
+    with field_file.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _add_upload_to_music_library(asset, *, invitation=None, template=None):
+    """أي أغنية بتترفع من «الملفات» في المحرر بتتضاف لمكتبة الموسيقى لوحدها.
+
+    المقطوعة بتاخد **نسخة** من الملف (‎music/…‎) مش نفس ملف الأصل: مسح الأصل من
+    مكتبة الدعوة أو مسح المقطوعة من المكتبة مايبوّظش التاني. ولو نفس الأغنية
+    (نفس الحجم ونفس البصمة) موجودة في المكتبة قبل كده بنرجّعها من غير نسخة جديدة.
+    أي فشل هنا مايمنعش الرفع نفسه — بنسجّله وبس.
+    """
+    try:
+        size = asset.file.size
+        digest = None
+        for track in MusicTrack.objects.exclude(file=""):
+            try:
+                if track.file.size != size:
+                    continue
+                digest = digest or _file_digest(asset.file)
+                if _file_digest(track.file) == digest:
+                    return track
+            except Exception:  # ملف مقطوعة قديمة مش موجود على القرص
+                continue
+        owner = invitation if invitation is not None else template
+        where = "دعوة" if invitation is not None else "قالب"
+        title = getattr(owner, "title", "") or getattr(owner, "name", "") or ""
+        track = MusicTrack(
+            name=_music_name_from_file(asset.original_name),
+            note=f"اترفعت من {where} «{title}»"[:200] if title else f"اترفعت من {where}",
+        )
+        with asset.file.open("rb") as handle:
+            track.file.save(Path(asset.file.name).name, ContentFile(handle.read()), save=False)
+        track.save()
+        return track
+    except Exception:
+        logger.exception("Adding uploaded audio asset %s to the music library failed", asset.pk)
+        return None
 
 
 def _crop_asset_for_editor(request, *, invitation=None, template=None):

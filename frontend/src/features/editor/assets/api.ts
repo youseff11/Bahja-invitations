@@ -128,7 +128,8 @@ export async function uploadAsset(
     xhr.onload = () => {
       if (xhr.status < 200 || xhr.status >= 300) return reject(toError(xhr))
       try {
-        resolve((JSON.parse(xhr.responseText) as { asset: AssetRow }).asset)
+        const data = JSON.parse(xhr.responseText) as { asset: AssetRow; musicTrack?: AssetRow['musicTrack'] }
+        resolve(data.musicTrack ? { ...data.asset, musicTrack: data.musicTrack } : data.asset)
       } catch {
         reject(new ApiError(xhr.status, 'bad_response', ''))
       }
