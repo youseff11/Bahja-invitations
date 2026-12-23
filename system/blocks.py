@@ -1171,6 +1171,11 @@ register(
         # الضيف بيأكّد بس، وصاحب الدعوة هو اللي يبعتله التصريح من صفحة المتابعة
         field("pass_by_host", "العريس هو اللي يسلّم التصريح (الضيف يأكّد حضوره بس)", "toggle", False,
               group=RSVP_SETTINGS),
+        # مكان بيظهر في صفحة التصريح بس (مش كل المدعوين رايحين القاعة). الخانات
+        # دي مش في ‎invite_render._PROP_KEYS‎ عن قصد: ماتوصلش لصفحة الدعوة العامة.
+        field("pass_venue", "مكان الحفل (يظهر مع التصريح بس)", "text", "", group=RSVP_SETTINGS),
+        field("pass_details", "العنوان والساعة (مع التصريح بس)", "text", "", group=RSVP_SETTINGS),
+        field("pass_map", "رابط خريطة الحفل (مع التصريح بس)", "url", "", group=RSVP_SETTINGS),
         # رسائل التهنئة اللي وصلت مع التأكيدات — تتعرض للكل تحت الفورم
         field("show_wishes", "إظهار رسائل التهنئة للجميع", "toggle", False,
               group=RSVP_SETTINGS, feature="guestbook"),

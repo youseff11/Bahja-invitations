@@ -810,6 +810,23 @@ class GuestPassApiTests(GuestsApiCase):
         self.assertEqual(data["pngUrl"], f"/i/pub-one/g/{self.ali.token}/qr.png")
         self.assertEqual(data["invitation"]["nameTwo"], "أحمد")
 
+    def test_party_place_shows_on_the_pass_only(self):
+        self.assertIsNone(self.client.get(self.url()).json()["place"])
+        self.inv.document = {"version": 1, "blocks": [
+            {"id": "r", "type": "rsvp", "visible": True, "props": {
+                "pass_venue": "قاعة سرية", "pass_details": "مصر الجديدة",
+                "pass_map": "https://maps.app.goo.gl/abc"}}]}
+        self.inv.save()
+        self.assertEqual(self.client.get(self.url()).json()["place"], {
+            "venue": "قاعة سرية", "details": "مصر الجديدة",
+            "mapUrl": "https://maps.app.goo.gl/abc"})
+        public = self.client.get(f"/api/v1/invitations/{self.inv.slug}/render/")
+        self.assertEqual(public.status_code, 200)
+        self.assertNotIn("قاعة سرية", json.dumps(public.json(), ensure_ascii=False))
+        self.assertNotIn("goo.gl/abc", public.content.decode())
+        self.ali.grant_entries(0)
+        self.assertIsNone(self.client.get(self.url()).json()["place"])
+
     def test_pass_status_reflects_usage(self):
         self.ali.entries_used = 2
         self.ali.save()

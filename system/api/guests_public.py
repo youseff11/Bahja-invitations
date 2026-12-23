@@ -423,6 +423,20 @@ def client_pass(request, slug, token, pk):
 
 
 # ================================================================ تصريح الضيف
+def _pass_place(invitation) -> dict | None:
+    """مكان الحفل اللي بيظهر مع التصريح بس (خانات ‎pass_*‎ في بلوك RSVP)."""
+    for block in invitation.get_document().get("blocks", []):
+        if block.get("type") == "rsvp" and block.get("visible", True):
+            props = block.get("props") or {}
+            place = {
+                "venue": str(props.get("pass_venue") or "").strip(),
+                "details": str(props.get("pass_details") or "").strip(),
+                "mapUrl": str(props.get("pass_map") or "").strip(),
+            }
+            return place if any(place.values()) else None
+    return None
+
+
 @never_cache
 @noindex
 @api_view("GET")
@@ -453,6 +467,8 @@ def guest_pass(request, slug, token):
             "entriesLeft": guest.entries_left,
             "passStatus": guest.pass_status,
         },
+        # اللي مالوش تصريح (اعتذر مثلاً) مايعرفش المكان من هنا
+        "place": _pass_place(invitation) if guest.entries_allowed > 0 else None,
         "qrSvg": qrcodes.svg_for(url, box_size=8, border=2),
         "pngUrl": reverse("guest_qr_png", kwargs={"slug": slug, "token": guest.token}),
         "siteName": settings.SITE_NAME,

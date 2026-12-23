@@ -31,7 +31,7 @@ export function GuestPassPage() {
     )
   }
 
-  const { invitation, guest, qrSvg, pngUrl, siteName } = data
+  const { invitation, guest, place, qrSvg, pngUrl, siteName } = data
   const title = invitation.nameOne
     ? invitation.nameTwo
       ? `${invitation.nameOne} & ${invitation.nameTwo}`
@@ -68,6 +68,18 @@ export function GuestPassPage() {
               <span>{t('guests.pass.left')}</span>
             </div>
           </div>
+
+          {place && (
+            <div className="place">
+              {place.venue && <b>{place.venue}</b>}
+              {place.details && <p>{place.details}</p>}
+              {place.mapUrl && (
+                <a href={place.mapUrl} target="_blank" rel="noopener noreferrer">
+                  {t('guests.pass.map')}
+                </a>
+              )}
+            </div>
+          )}
 
           <a className="pass-btn" href={pngUrl} download>
             {t('guests.pass.download')}

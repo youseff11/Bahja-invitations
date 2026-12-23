@@ -221,6 +221,7 @@
     "used": "Entered",
     "left": "Left",
     "download": "Download the code as an image",
+    "map": "Directions",
     "openInvitation": "Open the invitation",
     "hintUsed": "This pass has been fully used.",
     "hintNone": "No entry pass — confirm your attendance from the invitation first.",
@@ -238,7 +239,7 @@
   "handout": {
     "title": "Hand out entry passes",
     "progress": "{{sent}} of {{total}} handed out",
-    "note": "Everyone who confirmed is listed here. Copy the pass link or download the QR and send it to each guest — guests don't see the pass in the invitation itself.",
+    "note": "Everyone who confirmed is listed here. Send the pass link only to the guests coming to the party: it holds the QR and the party location. Guests don't see the pass in the invitation itself.",
     "notLive": "Pass links appear as soon as the invitation is published.",
     "unsentOnly": "Not handed out yet",
     "copy": "Copy pass link",

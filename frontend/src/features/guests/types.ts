@@ -218,6 +218,8 @@ export interface GuestPass {
     entriesLeft: number
     passStatus: PassStatus
   }
+  /** مكان الحفل — بيظهر مع التصريح بس. */
+  place: { venue: string; details: string; mapUrl: string } | null
   qrSvg: string
   pngUrl: string
   siteName: string
