@@ -428,7 +428,8 @@ def _invitation_rsvp(request, slug):
                     ).order_by("-created_at").update(guest=guest)
             else:
                 guest.grant_entries(max(1 + companions, guest.entries_used))
-            if rsvp_props.get("show_pass") is not False:
+            # ‎pass_by_host‎: التصريح اتعمل، بس بيوصل للضيف من صاحب الدعوة مش من هنا
+            if rsvp_props.get("show_pass") is not False and not rsvp_props.get("pass_by_host"):
                 pass_info = _pass_payload(guest)
         elif guest is not None and guest.entries_used == 0:
             guest.grant_entries(0)

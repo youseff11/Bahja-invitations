@@ -33,10 +33,12 @@
 .guest-manager-who { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-width: 0; flex: 1 1 180px; overflow-wrap: anywhere; }
 .guest-manager-who strong { font-size: 15.5px; color: var(--text); }
 .guest-manager-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.pass-handout-who { flex-direction: column; align-items: flex-start; font-size: 13px; }
 .guest-manager-ask { font-size: 13.5px; color: var(--danger); }
 .gw .guest-manager-sent { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 50%, var(--line)); }
 @media (max-width: 680px) {
   .guest-manager-body { padding: 16px; }
   .guest-manager-who { flex-basis: 100%; }
+  .pass-handout-who { flex-basis: 160px; }
   .guest-manager-form > .guest-manager-buttons .btn { min-height: 44px; }
 }

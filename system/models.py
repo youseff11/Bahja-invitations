@@ -855,6 +855,8 @@ class Guest(TimeStampedModel):
     note = models.CharField("ملاحظة", max_length=250, blank=True)
     # صاحب الدعوة نسخ رابط المعزوم عشان يبعته — مش تأكيد إنه وصل.
     invite_sent_at = models.DateTimeField("الدعوة اتبعتت في", null=True, blank=True)
+    # نفس الفكرة لتصريح الدخول، لما صاحب الدعوة هو اللي بيسلّمه (‎pass_by_host‎).
+    pass_sent_at = models.DateTimeField("التصريح اتسلّم في", null=True, blank=True)
 
     class Meta:
         ordering = ["name"]

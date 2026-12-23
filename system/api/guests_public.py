@@ -211,7 +211,14 @@ def client_followup(request, slug, token):
         ("qr" in visible_types and "qr" in allowed)
         or invitation.guests.exists()
     )
-    guests = list(invitation.guests.all()) if has_qr else []
+    all_guests = list(invitation.guests.all()) if has_qr else []
+    guests = all_guests
+    # صاحب الدعوة هو اللي بيسلّم التصاريح؟ يبقى القايمة للي أكّد حضوره بس.
+    pass_by_host = has_qr and bool(rsvp_props.get("pass_by_host"))
+    if pass_by_host:
+        latest = latest_rsvp_map(invitation)
+        guests = [g for g in all_guests
+                  if g.pk in latest and latest[g.pk].status == "attending"]
 
     def _answers(response) -> list:
         rows = response.answers
@@ -249,13 +256,14 @@ def client_followup(request, slug, token):
         "token": guest.token,
         "entriesUsed": guest.entries_used,
         "entriesAllowed": guest.entries_allowed,
+        "sent": guest.pass_sent_at is not None,
     } for guest in guests]
 
     attending = sum(1 for response in rsvps if response.status == "attending")
     declined = sum(1 for response in rsvps if response.status == "declined")
     maybe = sum(1 for response in rsvps if response.status == "maybe")
     companions = sum(int(response.companions or 0) for response in rsvps)
-    checked_in = sum(1 for guest in guests if guest.checked_in)
+    checked_in = sum(1 for guest in all_guests if guest.checked_in)
 
     return {
         "invitation": {
@@ -267,6 +275,9 @@ def client_followup(request, slug, token):
         },
         "hasRsvp": has_rsvp,
         "hasQr": has_qr,
+        "passByHost": pass_by_host,
+        # صفحة التصريح مش بتفتح للضيف غير والدعوة منشورة
+        "canSendPasses": invitation.is_live,
         "hasGuestbook": has_guestbook,
         "hasAnswers": has_answers,
         "hasCompanions": has_companions,
@@ -394,6 +405,23 @@ def client_guest_detail(request, slug, token, pk):
     return {"guest": _client_guest_row(guest, guest.latest_rsvp)}
 
 
+@never_cache
+@noindex
+@api_view("PATCH")
+def client_pass(request, slug, token, pk):
+    """صاحب الدعوة سلّم التصريح للضيف (أو رجع في العلامة)."""
+    invitation = Invitation.by_client_code(slug, token)
+    if invitation is None:
+        raise Http404("رابط المتابعة غير صالح.")
+    guest = get_object_or_404(Guest, invitation=invitation, pk=pk)
+    sent = json_body(request).get("sent")
+    if not isinstance(sent, bool):
+        raise ApiError(400, "invalid_value", "القيمة لازم تكون تم التسليم أو لأ.")
+    guest.pass_sent_at = timezone.now() if sent else None
+    guest.save(update_fields=["pass_sent_at", "updated_at"])
+    return {"sent": sent}
+
+
 # ================================================================ تصريح الضيف
 @never_cache
 @noindex
@@ -439,5 +467,6 @@ urlpatterns = [
     path("client/<slug:slug>/<str:token>/guests/", client_guests, name="api_client_guests"),
     path("client/<slug:slug>/<str:token>/guests/<int:pk>/", client_guest_detail,
          name="api_client_guest_detail"),
+    path("client/<slug:slug>/<str:token>/passes/<int:pk>/", client_pass, name="api_client_pass"),
     path("guest-pass/<slug:slug>/<str:token>/", guest_pass, name="api_guest_pass"),
 ]

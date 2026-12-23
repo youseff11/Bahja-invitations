@@ -235,6 +235,19 @@
     "on": "Turned on. Send the client their link and they'll find “My guests” there.",
     "off": "Turned off. The guests section is hidden from the client's page."
   },
+  "handout": {
+    "title": "Hand out entry passes",
+    "progress": "{{sent}} of {{total}} handed out",
+    "note": "Everyone who confirmed is listed here. Copy the pass link or download the QR and send it to each guest — guests don't see the pass in the invitation itself.",
+    "notLive": "Pass links appear as soon as the invitation is published.",
+    "unsentOnly": "Not handed out yet",
+    "copy": "Copy pass link",
+    "copyAgain": "Copy again",
+    "download": "Download QR",
+    "undo": "Not handed out",
+    "markFailed": "The pass is ready, but the “handed out” mark wasn't saved. Try again.",
+    "empty": "Nobody has confirmed yet."
+  },
   "manager": {
     "kicker": "Personal invitations",
     "title": "My guests",

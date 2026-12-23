@@ -10,6 +10,7 @@ import { useNoIndex } from '../useNoIndex'
 import { CopyButton } from './CopyButton'
 import { GuestManager } from './GuestManager'
 import { InvalidLink } from './PageStatus'
+import { PassHandout } from './PassHandout'
 import '../styles/base.css'
 import '../styles/client.css'
 import '../styles/manager.css'
@@ -57,7 +58,7 @@ export function ClientFollowupPage() {
     )
   }
 
-  const { invitation, hasRsvp, hasQr, hasGuestbook, hasAnswers, hasCompanions, guestManager, rsvpRows, messageRows, qrRows, stats } = data
+  const { invitation, hasRsvp, hasQr, passByHost, canSendPasses, hasGuestbook, hasAnswers, hasCompanions, guestManager, rsvpRows, messageRows, qrRows, stats } = data
   const venueLink = absoluteUrl(venuePath(invitation.slug, invitation.venueToken))
   const names = invitation.nameTwo ? `${invitation.nameOne} ${t('guests.client.and')}${invitation.nameTwo}` : invitation.nameOne
   const answersColumns = 4 + (hasAnswers ? 1 : 0) + (hasCompanions ? 1 : 0)
@@ -247,7 +248,9 @@ export function ClientFollowupPage() {
           </section>
         )}
 
-        {hasQr && (
+        {passByHost && <PassHandout slug={slug} token={token} rows={qrRows} canSend={canSendPasses} />}
+
+        {hasQr && !passByHost && (
           <section className="client-followup-section" aria-labelledby="qr-title">
             <div className="client-followup-section-head">
               <div>

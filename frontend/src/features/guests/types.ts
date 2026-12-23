@@ -174,6 +174,9 @@ export interface ClientFollowup {
   invitation: { slug: string; nameOne: string; nameTwo: string; venueToken: string }
   hasRsvp: boolean
   hasQr: boolean
+  /** الضيف بيأكّد بس، وصاحب الدعوة هو اللي بيسلّم التصريح. */
+  passByHost: boolean
+  canSendPasses: boolean
   hasGuestbook: boolean
   hasAnswers: boolean
   hasCompanions: boolean
@@ -188,6 +191,8 @@ export interface ClientFollowup {
     token: string
     entriesUsed: number
     entriesAllowed: number
+    /** صاحب الدعوة نسخ رابط التصريح أو نزّله. */
+    sent: boolean
   }[]
   stats: {
     rsvpTotal: number

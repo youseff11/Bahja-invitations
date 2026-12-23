@@ -1168,6 +1168,9 @@ register(
         # المحفوظة من قبل الحقل ده تفضل زي ما هي.
         field("show_pass", "إظهار تصريح الدخول (QR)", "toggle", True,
               group=RSVP_SETTINGS),
+        # الضيف بيأكّد بس، وصاحب الدعوة هو اللي يبعتله التصريح من صفحة المتابعة
+        field("pass_by_host", "العريس هو اللي يسلّم التصريح (الضيف يأكّد حضوره بس)", "toggle", False,
+              group=RSVP_SETTINGS),
         # رسائل التهنئة اللي وصلت مع التأكيدات — تتعرض للكل تحت الفورم
         field("show_wishes", "إظهار رسائل التهنئة للجميع", "toggle", False,
               group=RSVP_SETTINGS, feature="guestbook"),

@@ -597,6 +597,13 @@ class RsvpApiTests(InviteBase):
         self.assertNotIn("pass", data)
         self.assertTrue(Guest.objects.filter(invitation=self.inv, name="منى").exists())
 
+    def test_pass_by_host_keeps_the_pass_away_from_the_guest(self):
+        self.set_rsvp_props(show_pass=True, pass_by_host=True)
+        data = self.rsvp({"name": "منى"}).json()
+        self.assertTrue(data["ok"])
+        self.assertNotIn("pass", data)
+        self.assertEqual(Guest.objects.get(invitation=self.inv, name="منى").entries_allowed, 1)
+
     def test_duplicate_anonymous_reply_within_ten_minutes(self):
         self.rsvp({"name": "منى"})
         data = self.rsvp({"name": "منى"}).json()

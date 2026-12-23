@@ -596,6 +596,40 @@ class ClientFollowupApiTests(GuestsApiCase):
         self.assertEqual(data["qrRows"], [])
         self.assertEqual(data["stats"]["guests"], 0)
 
+    def _pass_by_host(self):
+        self.inv.document = {"version": 1, "blocks": [
+            {"id": "r", "type": "rsvp", "visible": True, "props": {"pass_by_host": True}}]}
+        self.inv.save()
+
+    def test_pass_by_host_lists_only_confirmed_guests(self):
+        data = self.client.get(self.url()).json()
+        self.assertFalse(data["passByHost"])
+        self._pass_by_host()
+        RSVPResponse.objects.create(invitation=self.inv, guest=self.ali, name="علي", status="attending")
+        data = self.client.get(self.url()).json()
+        self.assertTrue(data["passByHost"])
+        self.assertEqual([(r["name"], r["sent"]) for r in data["qrRows"]], [("علي", False)])
+        RSVPResponse.objects.create(invitation=self.inv, guest=self.ali, name="علي", status="declined")
+        self.assertEqual(self.client.get(self.url()).json()["qrRows"], [])
+
+    def test_host_marks_a_pass_as_handed_out(self):
+        self._pass_by_host()
+        RSVPResponse.objects.create(invitation=self.inv, guest=self.ali, name="علي", status="attending")
+        url = f"{self.url()}passes/{self.ali.pk}/"
+
+        def patch(target, body):
+            return _json(self.client, target, body, method="patch", **self.csrf())
+
+        self.assertEqual(patch(url, {"sent": True}).status_code, 200)
+        self.assertTrue(self.client.get(self.url()).json()["qrRows"][0]["sent"])
+        self.assertEqual(patch(url, {"sent": "yes"}).status_code, 400)
+        self.assertEqual(patch(url, {"sent": False}).status_code, 200)
+        self.assertFalse(self.client.get(self.url()).json()["qrRows"][0]["sent"])
+        wrong = f"{self.url(token='z' * 40)}passes/{self.ali.pk}/"
+        self.assertEqual(patch(wrong, {"sent": True}).status_code, 404)
+        foreign = f"{self.url(self.other)}passes/{self.ali.pk}/"
+        self.assertEqual(patch(foreign, {"sent": True}).status_code, 404)
+
     def test_companions_column_follows_the_editor_toggle(self):
         RSVPResponse.objects.create(invitation=self.inv, name="س", status="attending", companions=0)
         for ask, expected in ((False, False), (None, True), (True, True)):

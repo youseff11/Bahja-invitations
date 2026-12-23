@@ -150,6 +150,16 @@ export function useClientFollowup(slug: string, token: string) {
   })
 }
 
+/** علامة «التصريح اتسلّم» من صفحة صاحب الدعوة. */
+export function useMarkPassSent(slug: string, token: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, sent }: { id: number; sent: boolean }) =>
+      api<{ sent: boolean }>(`/client/${slug}/${token}/passes/${id}/`, { method: 'PATCH', body: { sent } }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: guestKeys.client(slug, token) }),
+  })
+}
+
 /** معازيم صاحب الدعوة من صفحته هو (الرمز هو الصلاحية). */
 export function useClientGuests(slug: string, token: string) {
   const qc = useQueryClient()
