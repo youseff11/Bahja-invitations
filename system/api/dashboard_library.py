@@ -134,9 +134,18 @@ def music(request):
     }
 
 
-@staff_api("DELETE")
+@staff_api("PATCH", "DELETE")
 def track_detail(request, pk):
     track = _get_or_404(MusicTrack, pk)
+    if request.method == "PATCH":
+        # الاسم بس: رابط الملف ثابت، فالدعوات اللي مستخدمة الأغنية ما بتتأثرش
+        new_name = str(json_body(request).get("name") or "").strip()
+        if not new_name:
+            raise ApiError(400, "validation_error", "اكتب اسماً للأغنية.",
+                           fields={"name": "اكتب اسماً للأغنية."})
+        track.name = new_name[:120]
+        track.save(update_fields=["name", "updated_at"])
+        return _track_row(track)
     name = track.name
     track.delete()
     return {"deleted": True, "name": name}

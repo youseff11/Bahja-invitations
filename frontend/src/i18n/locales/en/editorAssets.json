@@ -1,6 +1,7 @@
 {
   "close": "Close",
   "cancel": "Cancel",
+  "save": "Save",
   "retry": "Try again",
   "dismiss": "Dismiss",
   "upload": "Upload files",
@@ -46,7 +47,10 @@
     "title": "Music library",
     "hint": "Upload MP3 or M4A, up to 8 MB.",
     "empty": "No tracks uploaded yet.",
-    "shared": "Music library — available to every invitation"
+    "shared": "Music library — available to every invitation",
+    "rename": "Rename",
+    "renameOne": "Rename “{{name}}”",
+    "name": "Track name"
   },
   "filter": {
     "label": "Filter images",
@@ -55,6 +59,7 @@
     "unused": "Not used"
   },
   "toast": {
+    "renamed": "Renamed to “{{name}}”.",
     "uploaded": "Uploaded “{{name}}”.",
     "uploadedToMusic": "Uploaded “{{name}}” and added it to the music library.",
     "deleted": "File deleted from the library.",
@@ -127,6 +132,7 @@
     "added": "Font added to the library and applied to the text."
   },
   "errors": {
+    "rename": "Couldn't rename the track. Try again.",
     "session": "Your session has expired. Sign in and reopen the editor.",
     "tooLarge": "The server rejected the file because it is too large. Try a smaller file.",
     "network": "Couldn't reach the server.",

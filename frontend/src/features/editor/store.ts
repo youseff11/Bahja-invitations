@@ -169,6 +169,7 @@ interface Actions {
   addFont: (font: FontRow) => void
   /** أغنية اترفعت من «الملفات» واتضافت لمكتبة الموسيقى */
   addMusic: (track: MusicRow) => void
+  renameMusic: (id: number, name: string) => void
 
   undo: () => void
   redo: () => void
@@ -565,6 +566,9 @@ export const useEditor = create<EditorState>()((set, get) => ({
     set((state) => ({ lib: { ...state.lib, fonts: [...state.lib.fonts.filter((f) => f.id !== font.id), font] } })),
   addMusic: (track) =>
     set((state) => ({ lib: { ...state.lib, music: [...state.lib.music.filter((m) => m.id !== track.id), track] } })),
+
+  renameMusic: (id, name) =>
+    set((state) => ({ lib: { ...state.lib, music: state.lib.music.map((m) => (m.id === id ? { ...m, name } : m)) } })),
 
   undo: () =>
     set((state) => {

@@ -13,6 +13,7 @@ import { answerConfirm, asset, boot, deferred, mount } from './testkit'
 vi.mock('./api', async (original) => ({
   ...(await original<typeof import('./api')>()),
   uploadAsset: vi.fn(),
+  renameTrack: vi.fn(),
   deleteAsset: vi.fn(),
   bulkDeleteAssets: vi.fn(),
   fetchAssets: vi.fn(),
@@ -288,6 +289,27 @@ describe('AssetLibrary — shared libraries', () => {
     fireEvent.click(screen.getByRole('button', { name: 'نغمة الفرح' }))
     expect(onPick).toHaveBeenCalledWith('/media/music/farah.mp3', {})
     expect(onClose).toHaveBeenCalled()
+  })
+
+  it('audio: renames a track in place, and Escape cancels without closing the library', async () => {
+    const onPick = vi.fn()
+    const onClose = vi.fn()
+    vi.mocked(api.renameTrack).mockResolvedValue({ id: 1, name: 'زفة' })
+    mount(<AssetLibrary kind="audio" onPick={onPick} onClose={onClose} />)
+    const edit = () => fireEvent.click(screen.getByRole('button', { name: 'تعديل اسم «نغمة الفرح»' }))
+
+    edit()
+    fireEvent.keyDown(screen.getByLabelText('اسم الأغنية'), { key: 'Escape' })
+    expect(screen.queryByLabelText('اسم الأغنية')).toBeNull()
+    expect(onClose).not.toHaveBeenCalled()
+
+    edit()
+    fireEvent.change(screen.getByLabelText('اسم الأغنية'), { target: { value: ' زفة ' } })
+    fireEvent.click(screen.getByRole('button', { name: 'حفظ' }))
+    expect(await screen.findByRole('button', { name: 'زفة' })).toBeInTheDocument()
+    expect(api.renameTrack).toHaveBeenCalledWith(1, 'زفة')
+    expect(useEditor.getState().lib.music[0]).toMatchObject({ name: 'زفة', url: '/media/music/farah.mp3' })
+    expect(onPick).not.toHaveBeenCalled()
   })
 
   it('video: asks for the source first, without listing anything yet', () => {

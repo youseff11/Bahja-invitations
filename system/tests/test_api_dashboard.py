@@ -54,6 +54,7 @@ def _endpoints(ids):
         ("POST", f"{BASE}/fonts/{ids['font']}/toggle/"),
         ("GET", f"{BASE}/music/"),
         ("POST", f"{BASE}/music/"),
+        ("PATCH", f"{BASE}/music/{ids['track']}/"),
         ("DELETE", f"{BASE}/music/{ids['track']}/"),
         ("POST", f"{BASE}/music/{ids['track']}/toggle/"),
         ("GET", f"{BASE}/intros/"),
@@ -774,6 +775,16 @@ class MusicTests(DashboardApiCase):
         response = self.upload(f"{BASE}/music/", self.valid())
         self.assertIn("__all__", response.json()["error"]["fields"])
         self.assertIn("name", self.upload(f"{BASE}/music/", self.valid(name="")).json()["error"]["fields"])
+
+    def test_rename(self):
+        url = self.track.url
+        response = self.send("PATCH", f"{BASE}/music/{self.track.pk}/", {"name": "  زفة  "})
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertEqual((response.json()["name"], response.json()["url"]), ("زفة", url))
+        self.track.refresh_from_db()
+        self.assertEqual(self.track.name, "زفة")
+        blank = self.send("PATCH", f"{BASE}/music/{self.track.pk}/", {"name": " "})
+        self.assertIn("name", blank.json()["error"]["fields"])
 
     def test_toggle_and_delete(self):
         self.assertFalse(self.post(f"{BASE}/music/{self.track.pk}/toggle/").json()["isActive"])

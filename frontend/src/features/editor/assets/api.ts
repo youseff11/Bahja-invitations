@@ -26,6 +26,10 @@ export const deleteAsset = (mode: EditorMode, id: number, asset: number, kind: D
 export const bulkDeleteAssets = (mode: EditorMode, id: number, assets: number[], kind: DeletableKind) =>
   api<{ deleted: number[] }>(`${library(mode, id)}/bulk-delete/`, { method: 'POST', body: { assets, kind } })
 
+/** تغيير اسم أغنية في مكتبة الموسيقى المشتركة (الرابط ما بيتغيّرش). */
+export const renameTrack = (id: number, name: string) =>
+  api<{ id: number; name: string }>(`/dashboard/music/${id}/`, { method: 'PATCH', body: { name } })
+
 // ---------------------------------------------------------------- المفضلة
 export interface FavoritesResponse {
   favorites: FavoriteRow[]

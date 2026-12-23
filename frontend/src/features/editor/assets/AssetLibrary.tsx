@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties } from 'react'
+import { useRef, useState, type CSSProperties, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ApiError } from '@/api/client'
@@ -6,7 +6,7 @@ import { ApiError } from '@/api/client'
 import { useEditor } from '../store'
 import type { AssetKind, AssetRow, IntroRow, MusicRow } from '../types'
 import { useEditorUi } from '../ui'
-import { bulkDeleteAssets, deleteAsset, fetchAssets, uploadAsset, type DeletableKind } from './api'
+import { bulkDeleteAssets, deleteAsset, fetchAssets, renameTrack, uploadAsset, type DeletableKind } from './api'
 import { errorText } from './errors'
 import { Modal } from './Modal'
 import { cssUrl, realThumb } from './util'
@@ -37,9 +37,64 @@ interface Upload {
 // ---------------------------------------------------------------- مكتبة مشتركة (موسيقى / افتتاحيات)
 type LibraryItem = (MusicRow | IntroRow) & { poster?: string; seconds?: number }
 
+/** خانة تعديل اسم الأغنية مكان صفها: Enter أو «حفظ» بيحفظ، وEsc بيلغي من غير ما يقفل النافذة. */
+function TrackNameForm({ track, onDone }: { track: LibraryItem; onDone: () => void }) {
+  const { t } = useTranslation()
+  const ui = useEditorUi()
+  const renameMusic = useEditor((s) => s.renameMusic)
+  const [name, setName] = useState(track.name)
+  const [saving, setSaving] = useState(false)
+  const clean = name.trim()
+
+  const save = async (event: FormEvent) => {
+    event.preventDefault()
+    if (!clean || saving) return
+    if (clean === track.name) return onDone()
+    setSaving(true)
+    try {
+      const saved = await renameTrack(track.id, clean)
+      renameMusic(track.id, saved.name)
+      ui.toast(t('editorAssets.toast.renamed', { name: saved.name }), 'ok')
+      onDone()
+    } catch (error) {
+      ui.toast(errorText(error, t, 'editorAssets.errors.rename'), 'error')
+      setSaving(false)
+    }
+  }
+
+  return (
+    <form className="ed-track" onSubmit={(event) => void save(event)}>
+      <input
+        className="ed-input ed-track-name"
+        dir="auto"
+        autoFocus
+        maxLength={120}
+        value={name}
+        aria-label={t('editorAssets.audio.name')}
+        onFocus={(event) => event.target.select()}
+        onChange={(event) => setName(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key !== 'Escape') return
+          event.stopPropagation()
+          event.nativeEvent.stopImmediatePropagation()
+          onDone()
+        }}
+      />
+      <button type="submit" className="ed-btn ed-btn--primary ed-btn--sm" disabled={!clean || saving}>
+        {t('editorAssets.save')}
+      </button>
+      <button type="button" className="ed-btn ed-btn--sm" disabled={saving} onClick={onDone}>
+        {t('editorAssets.cancel')}
+      </button>
+    </form>
+  )
+}
+
 function LibraryRow({ item, kind, onPick }: { item: LibraryItem; kind: 'audio' | 'video'; onPick: PickHandler }) {
+  const { t } = useTranslation()
   const video = useRef<HTMLVideoElement>(null)
   const [busy, setBusy] = useState(false)
+  const [editing, setEditing] = useState(false)
 
   const choose = async () => {
     if (kind === 'audio') return onPick(item.url, {})
@@ -50,6 +105,7 @@ function LibraryRow({ item, kind, onPick }: { item: LibraryItem; kind: 'audio' |
     onPick(item.url, { poster, thumb: poster })
   }
 
+  if (editing) return <TrackNameForm track={item} onDone={() => setEditing(false)} />
   return (
     <div className="ed-track">
       <button type="button" className="ed-track-pick" title={item.note || item.name} disabled={busy} onClick={() => void choose()}>
@@ -57,7 +113,18 @@ function LibraryRow({ item, kind, onPick }: { item: LibraryItem; kind: 'audio' |
         {item.seconds ? ` · ${Math.round(item.seconds)}s` : ''}
       </button>
       {kind === 'audio' ? (
-        <audio src={item.url} controls preload="none" />
+        <>
+          <button
+            type="button"
+            className="ed-btn ed-btn--icon"
+            title={t('editorAssets.audio.rename')}
+            aria-label={t('editorAssets.audio.renameOne', { name: item.name })}
+            onClick={() => setEditing(true)}
+          >
+            ✎
+          </button>
+          <audio src={item.url} controls preload="none" />
+        </>
       ) : (
         <video
           ref={video}
