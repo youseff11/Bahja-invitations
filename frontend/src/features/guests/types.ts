@@ -56,6 +56,7 @@ export interface GuestsPage {
     views: number
   }
   passEnabled: boolean
+  clientGuestsEnabled: boolean
   guests: GuestRow[]
   rsvps: RsvpRow[]
 }
@@ -158,6 +159,19 @@ export interface ClientRsvpRow {
   createdAt: string
 }
 
+export interface ClientGuestInput {
+  name: string
+  phone: string
+  plusOnesAllowed: number
+}
+
+export interface ClientGuestRow extends ClientGuestInput {
+  id: number
+  token: string
+  sent: boolean
+  rsvpStatus: RsvpStatus | ''
+}
+
 export interface ClientFollowup {
   invitation: { slug: string; nameOne: string; nameTwo: string; venueToken: string }
   hasRsvp: boolean
@@ -167,6 +181,8 @@ export interface ClientFollowup {
   hasCompanions: boolean
   rsvpRows: ClientRsvpRow[]
   messageRows: { id: number; name: string; message: string; status: RsvpStatus; createdAt: string }[]
+  /** ‎null‎ = الخاصية مقفولة للدعوة دي. */
+  guestManager: { canSend: boolean; rows: ClientGuestRow[] } | null
   qrRows: {
     id: number
     name: string

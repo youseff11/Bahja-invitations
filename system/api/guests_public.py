@@ -10,6 +10,7 @@ from __future__ import annotations
 from functools import wraps
 
 from django.conf import settings
+from django.db import transaction
 from django.http import Http404
 from django.shortcuts import get_object_or_404
 from django.urls import path, reverse
@@ -17,9 +18,12 @@ from django.utils import timezone
 from django.views.decorators.cache import never_cache
 
 from .. import qrcodes
+from ..forms import GuestForm
 from ..models import Guest, Invitation
-from .guests_common import fmt_datetime, scan_response, token_guest_or_404
-from .http import ApiError, api_view, json_body
+from .guests_common import (
+    fmt_datetime, form_errors, guest_form_data, latest_rsvp_map, scan_response, token_guest_or_404,
+)
+from .http import ApiError, api_view, json_body, json_response
 
 NO_INDEX = "noindex, nofollow"
 
@@ -165,7 +169,8 @@ def venue_mark(request, slug, token):
 def client_followup(request, slug, token):
     """لوحة متابعة خاصة بصاحب الدعوة عبر رمز سري غير قابل للتخمين.
 
-    للقراءة فقط، وتعرض الوحدة التي أضيفت فعلاً إلى مستند الدعوة:
+    الردود للقراءة فقط (الكتابة الوحيدة: المعازيم، لو الخاصية متفعّلة للدعوة —
+    شوف ‎client_guests‎)، وتعرض الوحدة التي أضيفت فعلاً إلى مستند الدعوة:
     الحضور، رموز QR، ورسائل التهنئة.
     """
     invitation = Invitation.by_client_code(
@@ -267,6 +272,7 @@ def client_followup(request, slug, token):
         "hasCompanions": has_companions,
         "rsvpRows": rsvp_rows,
         "messageRows": message_rows,
+        "guestManager": _client_guests_payload(invitation),
         "qrRows": qr_rows,
         "stats": {
             "rsvpTotal": len(rsvps) if has_rsvp else 0,
@@ -279,6 +285,118 @@ def client_followup(request, slug, token):
             "messages": len(message_rows) if has_guestbook else 0,
         },
     }
+
+
+# ================================================================ معازيم العميل
+# صاحب الدعوة بيضيف معازيمه ويبعت لكل واحد رابطه. اختيارية لكل دعوة
+# (‎client_guests_enabled‎) ورمز المتابعة هو بيانات الاعتماد.
+CLIENT_GUESTS_MAX = 2000        # في الدعوة كلها — نفس حد ملف الاستيراد
+CLIENT_GUESTS_BATCH = 500       # في الطلب الواحد (لصق كشف)
+
+
+def _client_guest_row(guest, rsvp=None) -> dict:
+    return {
+        "id": guest.pk,
+        "name": guest.name,
+        "phone": guest.phone,
+        "plusOnesAllowed": guest.plus_ones_allowed,
+        "token": guest.token,
+        "sent": guest.invite_sent_at is not None,
+        "rsvpStatus": rsvp.status if rsvp else "",
+    }
+
+
+def _client_guests(invitation):
+    """المعازيم المسمّيين بس: اللي سجّل نفسه من الدعوة وصلته خلاص."""
+    return invitation.guests.filter(source="manual")
+
+
+def _client_guests_payload(invitation) -> dict | None:
+    if not invitation.client_guests_enabled:
+        return None
+    latest = latest_rsvp_map(invitation)
+    return {
+        # الروابط مش بتفتح غير والدعوة منشورة، فالإرسال بيستنى النشر
+        "canSend": invitation.is_live,
+        "rows": [_client_guest_row(g, latest.get(g.pk)) for g in _client_guests(invitation)],
+    }
+
+
+def _client_manager_or_404(slug, token) -> Invitation:
+    invitation = Invitation.by_client_code(slug, token)
+    if invitation is None:
+        raise Http404("رابط المتابعة غير صالح.")
+    if not invitation.client_guests_enabled:
+        raise ApiError(403, "client_guests_disabled", "إدارة المعازيم مش متاحة للدعوة دي.")
+    return invitation
+
+
+def _client_guest_form(data, guest=None):
+    """حقول العميل بس — الملاحظة والمجموعة بتوع فريق العمل مابيتلمسوش."""
+    fields = {key: data[key] for key in ("name", "phone", "plusOnesAllowed") if key in data}
+    form = GuestForm(guest_form_data(fields, partial=guest), instance=guest)
+    if not form.is_valid():
+        raise ApiError(400, "invalid_guest", "راجع بيانات الضيف.", form_errors(form))
+    if form.cleaned_data["plus_ones_allowed"] > 20:
+        raise ApiError(400, "invalid_guest", "راجع بيانات الضيف.",
+                       {"plus_ones_allowed": "أقصى عدد مرافقين ٢٠."})
+    return form
+
+
+@never_cache
+@noindex
+@api_view("POST")
+def client_guests(request, slug, token):
+    """إضافة معزوم أو كشف كامل: ‎{"guests": [{name, phone, plusOnesAllowed}]}‎.
+
+    الكل أو لا شيء، واللي متسجل بنفس الاسم والرقم بيتعدّى (لصق نفس الكشف مرتين).
+    """
+    invitation = _client_manager_or_404(slug, token)
+    rows = json_body(request).get("guests")
+    if not isinstance(rows, list) or not rows or not all(isinstance(r, dict) for r in rows):
+        raise ApiError(400, "invalid_guests", "اكتب اسم واحد على الأقل.")
+    if len(rows) > CLIENT_GUESTS_BATCH:
+        raise ApiError(400, "too_many_guests", f"أقصى عدد في المرة الواحدة {CLIENT_GUESTS_BATCH}.")
+
+    forms = [_client_guest_form(row) for row in rows]
+    seen = set(_client_guests(invitation).values_list("name", "phone"))
+    created = 0
+    with transaction.atomic():
+        total = invitation.guests.count()
+        for form in forms:
+            guest = form.save(commit=False)
+            if (guest.name, guest.phone) in seen:
+                continue
+            if total + created >= CLIENT_GUESTS_MAX:
+                raise ApiError(400, "too_many_guests", f"أقصى عدد معازيم للدعوة {CLIENT_GUESTS_MAX}.")
+            seen.add((guest.name, guest.phone))
+            guest.invitation = invitation
+            guest.save()
+            created += 1
+    return json_response({"created": created, "skipped": len(forms) - created}, status=201)
+
+
+@never_cache
+@noindex
+@api_view("PATCH", "DELETE")
+def client_guest_detail(request, slug, token, pk):
+    invitation = _client_manager_or_404(slug, token)
+    guest = get_object_or_404(_client_guests(invitation), pk=pk)
+    if request.method == "DELETE":
+        if guest.entries_used:
+            raise ApiError(409, "guest_checked_in", "الضيف ده دخل القاعة بالفعل، فمينفعش يتمسح.")
+        guest.delete()
+        return {"deleted": True}
+
+    data = json_body(request)
+    if "sent" in data:
+        if not isinstance(data["sent"], bool):
+            raise ApiError(400, "invalid_value", "القيمة لازم تكون تم الإرسال أو لأ.")
+        guest.invite_sent_at = timezone.now() if data["sent"] else None
+        guest.save(update_fields=["invite_sent_at", "updated_at"])
+    if {"name", "phone", "plusOnesAllowed"} & data.keys():
+        guest = _client_guest_form(data, guest).save()
+    return {"guest": _client_guest_row(guest, guest.latest_rsvp)}
 
 
 # ================================================================ تصريح الضيف
@@ -323,5 +441,8 @@ urlpatterns = [
     path("venue/<slug:slug>/<str:token>/scan/", venue_scan, name="api_venue_scan"),
     path("venue/<slug:slug>/<str:token>/mark/", venue_mark, name="api_venue_mark"),
     path("client/<slug:slug>/<str:token>/", client_followup, name="api_client_followup"),
+    path("client/<slug:slug>/<str:token>/guests/", client_guests, name="api_client_guests"),
+    path("client/<slug:slug>/<str:token>/guests/<int:pk>/", client_guest_detail,
+         name="api_client_guest_detail"),
     path("guest-pass/<slug:slug>/<str:token>/", guest_pass, name="api_guest_pass"),
 ]

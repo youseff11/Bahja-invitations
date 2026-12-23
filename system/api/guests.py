@@ -28,7 +28,7 @@ from ..models import Guest
 from ..services import _rsvp_pass_enabled
 from . import guests_public
 from .guests_common import (
-    guest_row, invitation_basic, invitation_or_404, latest_rsvp_map, rsvp_row,
+    form_errors, guest_form_data, guest_row, invitation_basic, invitation_or_404, latest_rsvp_map, rsvp_row,
     scan_response,
 )
 from .http import ApiError, api_view, json_body, json_response, require_staff
@@ -61,34 +61,10 @@ def _guests_payload(invitation) -> dict:
         # تصريح الدخول مقفول من محرر الدعوة؟ يبقى مفيش أعمدة ولا أزرار
         # QR هنا كمان — الكشف نفسه بيفضل شغال عادي.
         "passEnabled": _rsvp_pass_enabled(invitation),
+        "clientGuestsEnabled": invitation.client_guests_enabled,
         "guests": [guest_row(g, latest.get(g.pk)) for g in guests],
         "rsvps": [rsvp_row(r) for r in rsvps],
     }
-
-
-def _guest_form_data(data: dict, *, partial: Guest | None = None) -> dict:
-    """حقول ‎GuestForm‎ من جسم JSON.
-
-    الحقول الناقصة بتاخد القيمة الحالية (تعديل) أو الافتراضية (إضافة) —
-    الفورم القديم كان بيبعتها كلها، والواجهة هنا ممكن تبعت جزء منها.
-    """
-    base = {
-        "name": partial.name if partial else "",
-        "phone": partial.phone if partial else "",
-        "group_name": partial.group_name if partial else "",
-        "plus_ones_allowed": partial.plus_ones_allowed if partial else 0,
-        "note": partial.note if partial else "",
-    }
-    aliases = {"groupName": "group_name", "plusOnesAllowed": "plus_ones_allowed"}
-    for key, value in data.items():
-        key = aliases.get(key, key)
-        if key in base:
-            base[key] = value
-    return base
-
-
-def _form_errors(form) -> dict:
-    return {name: " ".join(errors) for name, errors in form.errors.items()}
 
 
 @never_cache
@@ -99,13 +75,27 @@ def invitation_guests(request, pk):
     if request.method == "GET":
         return _guests_payload(invitation)
 
-    form = GuestForm(_guest_form_data(json_body(request)))
+    form = GuestForm(guest_form_data(json_body(request)))
     if not form.is_valid():
-        raise ApiError(400, "invalid_guest", "راجع بيانات الضيف.", _form_errors(form))
+        raise ApiError(400, "invalid_guest", "راجع بيانات الضيف.", form_errors(form))
     guest = form.save(commit=False)
     guest.invitation = invitation
     guest.save()
     return json_response({"guest": guest_row(guest)}, status=201)
+
+
+@never_cache
+@api_view("PATCH")
+def client_guests_toggle(request, pk):
+    """تشغيل/قفل إدارة المعازيم لصاحب الدعوة من صفحة المتابعة بتاعته."""
+    require_staff(request)
+    invitation = invitation_or_404(pk)
+    enabled = json_body(request).get("enabled")
+    if not isinstance(enabled, bool):
+        raise ApiError(400, "invalid_value", "القيمة لازم تكون تشغيل أو إيقاف.")
+    invitation.client_guests_enabled = enabled
+    invitation.save(update_fields=["client_guests_enabled", "updated_at"])
+    return {"clientGuestsEnabled": enabled}
 
 
 @never_cache
@@ -117,9 +107,9 @@ def guest_detail(request, pk):
         guest.delete()
         return {"deleted": True}
 
-    form = GuestForm(_guest_form_data(json_body(request), partial=guest), instance=guest)
+    form = GuestForm(guest_form_data(json_body(request), partial=guest), instance=guest)
     if not form.is_valid():
-        raise ApiError(400, "invalid_guest", "راجع بيانات الضيف.", _form_errors(form))
+        raise ApiError(400, "invalid_guest", "راجع بيانات الضيف.", form_errors(form))
     guest = form.save()
     return {"guest": guest_row(guest)}
 
@@ -273,6 +263,8 @@ def checkin_scan(request, pk):
 
 urlpatterns = [
     path("invitations/<int:pk>/guests/", invitation_guests, name="api_guests"),
+    path("invitations/<int:pk>/guests/client-access/", client_guests_toggle,
+         name="api_client_guests_toggle"),
     path("invitations/<int:pk>/guests/import/", guests_import, name="api_guests_import"),
     path("invitations/<int:pk>/guests/export.xlsx", guests_export, name="api_guests_export"),
     path("invitations/<int:pk>/guests/qr-sheet/", guests_qr_sheet, name="api_guests_qr_sheet"),

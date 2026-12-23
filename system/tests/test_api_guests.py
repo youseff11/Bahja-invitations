@@ -6,6 +6,7 @@
 
 import io
 import json
+from unittest.mock import patch
 
 from django.contrib.auth.models import User
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -68,6 +69,7 @@ class StaffPermissionTests(GuestsApiCase):
             ("get", f"/api/v1/invitations/{pk}/guests/"),
             ("post", f"/api/v1/invitations/{pk}/guests/"),
             ("post", f"/api/v1/invitations/{pk}/guests/import/"),
+            ("patch", f"/api/v1/invitations/{pk}/guests/client-access/"),
             ("get", f"/api/v1/invitations/{pk}/guests/export.xlsx"),
             ("get", f"/api/v1/invitations/{pk}/guests/qr-sheet/"),
             ("get", f"/api/v1/invitations/{pk}/checkin/"),
@@ -648,6 +650,109 @@ class ClientFollowupApiTests(GuestsApiCase):
 # ======================================================================
 # تصريح الضيف
 # ======================================================================
+class ClientGuestsApiTests(GuestsApiCase):
+    """إدارة المعازيم من صفحة العميل — مقفولة لحد ما الفريق يفعّلها."""
+
+    def setUp(self):
+        super().setUp()
+        self.inv.client_guests_enabled = True
+        self.inv.save()
+
+    def url(self, inv=None, token=None, pk=None):
+        inv = inv or self.inv
+        base = f"/api/v1/client/{inv.slug}/{token or inv.client_code}/guests/"
+        return f"{base}{pk}/" if pk else base
+
+    def followup(self, inv=None):
+        inv = inv or self.inv
+        return self.client.get(f"/api/v1/client/{inv.slug}/{inv.client_code}/").json()
+
+    def send(self, method, url, data=None):
+        return _json(self.client, url, data, method=method, **self.csrf())
+
+    def test_off_by_default_and_writes_are_refused(self):
+        self.assertIsNone(self.followup(self.other)["guestManager"])
+        for method, url in [("post", self.url(self.other)),
+                            ("patch", self.url(self.other, pk=self.stranger.pk)),
+                            ("delete", self.url(self.other, pk=self.stranger.pk))]:
+            res = self.send(method, url, {"guests": [{"name": "x"}], "name": "x"})
+            self.assertEqual(res.status_code, 403, method)
+        self.stranger.refresh_from_db()
+        self.assertEqual(self.stranger.name, "غريب")
+        self.assertEqual(self.other.guests.count(), 1)
+
+    def test_staff_switch_turns_it_on_and_off_keeping_guests(self):
+        self.staff_login()
+        url = f"/api/v1/invitations/{self.other.pk}/guests/client-access/"
+        self.assertEqual(self.send("patch", url, {"enabled": True}).json(),
+                         {"clientGuestsEnabled": True})
+        self.assertEqual(len(self.followup(self.other)["guestManager"]["rows"]), 1)
+        self.send("patch", url, {"enabled": False})
+        self.assertIsNone(self.followup(self.other)["guestManager"])
+        self.assertEqual(self.other.guests.count(), 1)
+        self.assertEqual(self.send("patch", url, {"enabled": "no"}).status_code, 400)
+
+    def test_add_list_skips_repeats(self):
+        rows = [{"name": "سارة", "phone": "01012345678", "plusOnesAllowed": 2}, {"name": "كريم"}]
+        res = self.send("post", self.url(), {"guests": rows})
+        self.assertEqual((res.status_code, res.json()), (201, {"created": 2, "skipped": 0}))
+        self.assertEqual(self.send("post", self.url(), {"guests": rows}).json(),
+                         {"created": 0, "skipped": 2})
+        sara = self.inv.guests.get(name="سارة")
+        self.assertEqual((sara.plus_ones_allowed, sara.source), (2, "manual"))
+
+    def test_add_is_all_or_nothing(self):
+        for bad in ({"name": " "}, {"name": "x", "plusOnesAllowed": 21}):
+            res = self.send("post", self.url(), {"guests": [{"name": "سليم"}, bad]})
+            self.assertEqual(res.status_code, 400)
+        for bad in (None, [], ["x"], [{"name": "x"}] * 501):
+            self.assertEqual(self.send("post", self.url(), {"guests": bad}).status_code, 400)
+        self.assertEqual(self.inv.guests.count(), 2)
+
+    def test_total_is_capped(self):
+        with patch("system.api.guests_public.CLIENT_GUESTS_MAX", 3):
+            res = self.send("post", self.url(), {"guests": [{"name": "a"}, {"name": "b"}]})
+        self.assertEqual(res.status_code, 400)
+        self.assertEqual(self.inv.guests.count(), 2)
+
+    def test_edit_keeps_staff_fields_and_marks_sent(self):
+        self.ali.note = "VIP"
+        self.ali.save()
+        url = self.url(pk=self.ali.pk)
+        self.assertTrue(self.send("patch", url, {"sent": True}).json()["guest"]["sent"])
+        self.send("patch", url, {"name": "علي حسن", "note": "x", "entriesAllowed": 9})
+        self.ali.refresh_from_db()
+        self.assertEqual((self.ali.name, self.ali.note, self.ali.entries_allowed),
+                         ("علي حسن", "VIP", 2))
+        self.assertIsNotNone(self.ali.invite_sent_at)
+        self.assertFalse(self.send("patch", url, {"sent": False}).json()["guest"]["sent"])
+
+    def test_delete_refused_after_entry(self):
+        self.assertEqual(self.send("delete", self.url(pk=self.mona.pk)).status_code, 200)
+        self.ali.consume_entry()
+        self.assertEqual(self.send("delete", self.url(pk=self.ali.pk)).status_code, 409)
+        self.assertEqual(list(self.inv.guests.all()), [self.ali])
+
+    def test_cannot_reach_other_guests(self):
+        self_registered = Guest.objects.create(invitation=self.inv, name="ذاتي", source="rsvp")
+        for guest in (self.stranger, self_registered):
+            self.assertEqual(self.send("delete", self.url(pk=guest.pk)).status_code, 404)
+        self.assertNotIn("ذاتي", [r["name"] for r in self.followup()["guestManager"]["rows"]])
+
+    def test_wrong_token_and_csrf(self):
+        for token in (self.other.client_code, self.inv.venue_token, "x" * 12):
+            self.assertEqual(self.send("post", self.url(token=token),
+                                       {"guests": [{"name": "x"}]}).status_code, 404)
+        self.assertEqual(_json(Client(enforce_csrf_checks=True), self.url(),
+                               {"guests": [{"name": "x"}]}).status_code, 403)
+
+    def test_sending_waits_for_publishing(self):
+        self.assertTrue(self.followup()["guestManager"]["canSend"])
+        self.draft.client_guests_enabled = True
+        self.draft.save()
+        self.assertFalse(self.followup(self.draft)["guestManager"]["canSend"])
+
+
 class GuestPassApiTests(GuestsApiCase):
     def url(self, inv=None, token=None):
         return f"/api/v1/guest-pass/{(inv or self.inv).slug}/{token or self.ali.token}/"

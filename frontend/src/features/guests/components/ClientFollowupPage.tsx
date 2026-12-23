@@ -8,9 +8,11 @@ import { absoluteUrl, passPath, qrPngUrl, qrSvgUrl, venuePath } from '../links'
 import { rsvpLabel } from '../scanner/useScanFlow'
 import { useNoIndex } from '../useNoIndex'
 import { CopyButton } from './CopyButton'
+import { GuestManager } from './GuestManager'
 import { InvalidLink } from './PageStatus'
 import '../styles/base.css'
 import '../styles/client.css'
+import '../styles/manager.css'
 
 /**
  * طباعة قسم لوحده (الردود أو رسائل التهنئة): الـCSS بيخفي الباقي لما ‎body.print-rsvp‎ أو ‎body.print-wishes‎
@@ -31,7 +33,7 @@ function printSection(mode: 'rsvp' | 'wishes', fileTitle: string) {
 }
 
 /**
- * ‎/i/:slug/client/:token‎ — لوحة متابعة خاصة بصاحب الدعوة (للقراءة فقط):
+ * ‎/i/:slug/client/:token‎ — لوحة متابعة خاصة بصاحب الدعوة (للقراءة، إلا المعازيم لو متفعّلين):
  * الحضور، رموز QR، ورسائل التهنئة. بتعرض الوحدات اللي اتجمّع فيها بيانات فعلاً.
  */
 export function ClientFollowupPage() {
@@ -55,7 +57,7 @@ export function ClientFollowupPage() {
     )
   }
 
-  const { invitation, hasRsvp, hasQr, hasGuestbook, hasAnswers, hasCompanions, rsvpRows, messageRows, qrRows, stats } = data
+  const { invitation, hasRsvp, hasQr, hasGuestbook, hasAnswers, hasCompanions, guestManager, rsvpRows, messageRows, qrRows, stats } = data
   const venueLink = absoluteUrl(venuePath(invitation.slug, invitation.venueToken))
   const names = invitation.nameTwo ? `${invitation.nameOne} ${t('guests.client.and')}${invitation.nameTwo}` : invitation.nameOne
   const answersColumns = 4 + (hasAnswers ? 1 : 0) + (hasCompanions ? 1 : 0)
@@ -137,6 +139,8 @@ export function ClientFollowupPage() {
             </article>
           )}
         </section>
+
+        {guestManager && <GuestManager slug={slug} token={token} names={names} manager={guestManager} />}
 
         {hasQr && (
           <section className="client-followup-section client-followup-venue" aria-labelledby="venue-title">
@@ -331,7 +335,7 @@ export function ClientFollowupPage() {
           </section>
         )}
 
-        {!hasRsvp && !hasQr && !hasGuestbook && (
+        {!hasRsvp && !hasQr && !hasGuestbook && !guestManager && (
           <section className="client-followup-empty-state">
             <span>◇</span>
             <h2>{t('guests.client.emptyTitle')}</h2>

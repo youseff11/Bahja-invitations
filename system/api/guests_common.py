@@ -74,6 +74,31 @@ def guest_row(guest: Guest, rsvp=None) -> dict:
     }
 
 
+def guest_form_data(data: dict, *, partial: Guest | None = None) -> dict:
+    """حقول ‎GuestForm‎ من جسم JSON.
+
+    الحقول الناقصة بتاخد القيمة الحالية (تعديل) أو الافتراضية (إضافة) —
+    الفورم القديم كان بيبعتها كلها، والواجهة هنا ممكن تبعت جزء منها.
+    """
+    base = {
+        "name": partial.name if partial else "",
+        "phone": partial.phone if partial else "",
+        "group_name": partial.group_name if partial else "",
+        "plus_ones_allowed": partial.plus_ones_allowed if partial else 0,
+        "note": partial.note if partial else "",
+    }
+    aliases = {"groupName": "group_name", "plusOnesAllowed": "plus_ones_allowed"}
+    for key, value in data.items():
+        key = aliases.get(key, key)
+        if key in base:
+            base[key] = value
+    return base
+
+
+def form_errors(form) -> dict:
+    return {name: " ".join(errors) for name, errors in form.errors.items()}
+
+
 def rsvp_answers(response) -> list[dict]:
     """الإجابات الصالحة بس: ‎{q, a}‎ بنص السؤال (الباقي بيتشال)."""
     rows = response.answers

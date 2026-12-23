@@ -496,6 +496,10 @@ class Invitation(TimeStampedModel):
     # فضيوفها وردودها وصورها بيفضلوا زي ما هم لحد ما تترجع أو تتمسح نهائي من السلة.
     deleted_at = models.DateTimeField("اتحذفت في", null=True, blank=True, db_index=True)
 
+    # اختياري لكل دعوة: صاحبها يضيف معازيمه ويبعت لكل واحد رابطه من صفحة المتابعة.
+    # مقفول = الصفحة للقراءة بس زي ما كانت، والأسامي اللي اتضافت بتفضل محفوظة.
+    client_guests_enabled = models.BooleanField("العميل يدير المعازيم", default=False)
+
     objects = LiveInvitationManager()
     all_objects = models.Manager()
 
@@ -849,6 +853,8 @@ class Guest(TimeStampedModel):
     checked_in = models.BooleanField("دخل القاعة", default=False)
     checked_in_at = models.DateTimeField(null=True, blank=True)
     note = models.CharField("ملاحظة", max_length=250, blank=True)
+    # صاحب الدعوة داس «واتساب» أو علّم إنه بعت — مش تأكيد إن الرسالة وصلت.
+    invite_sent_at = models.DateTimeField("الدعوة اتبعتت في", null=True, blank=True)
 
     class Meta:
         ordering = ["name"]

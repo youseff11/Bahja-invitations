@@ -4,6 +4,8 @@ import { api } from '@/api/client'
 import type {
   CheckinInfo,
   ClientFollowup,
+  ClientGuestInput,
+  ClientGuestRow,
   GuestInput,
   GuestPass,
   GuestRow,
@@ -90,6 +92,16 @@ export function useImportGuests(invitationId: string) {
   })
 }
 
+/** تشغيل/إيقاف إدارة المعازيم لصاحب الدعوة. */
+export function useClientAccess(invitationId: string) {
+  const refresh = useInvalidatePage(invitationId)
+  return useMutation({
+    mutationFn: (enabled: boolean) =>
+      api(`/invitations/${invitationId}/guests/client-access/`, { method: 'PATCH', body: { enabled } }),
+    onSuccess: refresh,
+  })
+}
+
 export function useQrSheet(invitationId: string) {
   return useQuery({
     queryKey: guestKeys.qrSheet(invitationId),
@@ -136,6 +148,29 @@ export function useClientFollowup(slug: string, token: string) {
     queryFn: () => api<ClientFollowup>(`/client/${slug}/${token}/`),
     ...PRIVATE,
   })
+}
+
+/** معازيم صاحب الدعوة من صفحته هو (الرمز هو الصلاحية). */
+export function useClientGuests(slug: string, token: string) {
+  const qc = useQueryClient()
+  const base = `/client/${slug}/${token}/guests/`
+  const onSuccess = () => qc.invalidateQueries({ queryKey: guestKeys.client(slug, token) })
+  return {
+    add: useMutation({
+      mutationFn: (guests: ClientGuestInput[]) =>
+        api<{ created: number; skipped: number }>(base, { method: 'POST', body: { guests } }),
+      onSuccess,
+    }),
+    update: useMutation({
+      mutationFn: ({ id, input }: { id: number; input: Partial<ClientGuestInput> & { sent?: boolean } }) =>
+        api<{ guest: ClientGuestRow }>(`${base}${id}/`, { method: 'PATCH', body: input }),
+      onSuccess,
+    }),
+    remove: useMutation({
+      mutationFn: (id: number) => api<{ deleted: boolean }>(`${base}${id}/`, { method: 'DELETE' }),
+      onSuccess,
+    }),
+  }
 }
 
 export function useGuestPass(slug: string, token: string) {

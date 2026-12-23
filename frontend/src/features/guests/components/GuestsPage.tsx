@@ -16,6 +16,7 @@ import {
   venuePath,
 } from '../links'
 import type { GuestRow } from '../types'
+import { ClientAccessCard } from './ClientAccessCard'
 import { CopyButton } from './CopyButton'
 import { GuestForm } from './GuestForm'
 import { GuestsTable } from './GuestsTable'
@@ -47,7 +48,7 @@ export function GuestsPage() {
     )
   }
 
-  const { invitation, stats, passEnabled, guests, rsvps } = data
+  const { invitation, stats, passEnabled, clientGuestsEnabled, guests, rsvps } = data
   const notify = (kind: Flash['kind'], text: string) => setFlashes([{ kind, text }])
 
   function edit(guest: GuestRow) {
@@ -135,6 +136,8 @@ export function GuestsPage() {
           </div>
         ))}
       </div>
+
+      <ClientAccessCard invitationId={id} enabled={clientGuestsEnabled} onNotify={notify} />
 
       <ImportCard invitationId={id} onResult={setFlashes} />
 
