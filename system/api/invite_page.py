@@ -28,6 +28,15 @@ def _boot(payload: dict) -> dict:
     return {"mode": "view", **{k: v for k, v in payload.items() if k != "css"}}
 
 
+def _pixel_mode(payload: dict) -> str:
+    """البكسل الكامل لمعاينة القوالب بس (زباين). ‎fbevents.js‎ بيشغّل المعالج ثواني
+    والافتتاحية ظاهرة وبيعطّل الضغطة اللي بتفتحها، فالدعوة بتسجّل الزيارة بصورة.
+    والرابط الشخصي من غير بكسل خالص: عنوانه فيه اسم الضيف ورمزه."""
+    if payload["kind"] == "template":
+        return "full"
+    return "" if payload.get("guest") else "beacon"
+
+
 def _response(request, payload: dict, *, lite: bool = False) -> "HttpResponse":
     """‎lite‎: طلب مش شبه متصفح (أداة نسخ/زاحف) — الميتا بس، من غير محتوى ولا أكواد ولا وسائط."""
     head = payload["head"]
@@ -44,7 +53,7 @@ def _response(request, payload: dict, *, lite: bool = False) -> "HttpResponse":
         "body_style": payload["bodyStyle"],
         "font_preloads": payload["fontPreloads"],
         "runtime_scripts": payload["runtimeScripts"],
-        "pixel": True,
+        "pixel": _pixel_mode(payload),
         "boot": _boot(payload),
         "domain_lock": protection.domain_lock(request),
     }
@@ -52,7 +61,7 @@ def _response(request, payload: dict, *, lite: bool = False) -> "HttpResponse":
         context.update({
             "css": {"font": "", "layout": "", "shared": "", "zero": ""},
             "body_style": "", "font_preloads": [], "runtime_scripts": [],
-            "pixel": False, "boot": {}, "lite": True,
+            "pixel": "", "boot": {}, "lite": True,
         })
     response = render(request, "spa/invite.html", context)
     response["X-Robots-Tag"] = "noindex, nofollow"
@@ -74,7 +83,7 @@ def _locked_response(request, invitation: Invitation) -> "HttpResponse":
         "body_style": "",
         "font_preloads": [],
         "runtime_scripts": [],
-        "pixel": False,
+        "pixel": "",
         "boot": {"mode": "locked", "slug": invitation.slug,
                  "siteName": settings.SITE_NAME},
     })

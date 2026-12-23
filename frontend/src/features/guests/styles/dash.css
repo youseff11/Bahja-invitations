@@ -408,3 +408,82 @@
   font-size: 13px;
   line-height: 1.7;
 }
+
+/* ---------------------------------------------------------- كشف الضيوف على الشاشات الصغيرة
+   عمود واحد، وفورم
+   الإضافة قبل القايمة عشان مايبقاش تحت كشف طويل. */
+.gw .toolbar input[type='file'] {
+  min-width: 0;
+  max-width: 100%;
+}
+/* أضيق من 1180px عمود الإجراءات بيتقص جنب الفورم */
+@media (max-width: 1180px) {
+  .gw .gw-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gw .gw-split > .gw-split-form {
+    order: -1;
+  }
+}
+@media (max-width: 920px) {
+  .gw .table-cards td {
+    overflow-wrap: anywhere;
+  }
+  .gw .table-cards .cell--message {
+    max-width: none;
+  }
+}
+@media (max-width: 620px) {
+  .gw .gw-card {
+    padding: 18px 16px;
+  }
+  /* أقل من 16px الآيفون بيعمل زووم أول ما تدوس على الخانة */
+  .gw .gw-field input,
+  .gw .toolbar input {
+    font-size: 16px;
+  }
+  .gw .toolbar input[type='file'] {
+    width: 100%;
+    font-size: 14px;
+  }
+  .gw .guests-page-head .toolbar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+  .gw .guests-page-head .btn {
+    justify-content: center;
+    min-height: 44px;
+    padding: 8px 10px;
+    font-size: 13.5px;
+    text-align: center;
+    white-space: normal;
+  }
+  .gw .guests-page-head .btn:first-child,
+  .gw .guests-page-head .btn:last-child:nth-child(even) {
+    grid-column: 1 / -1;
+  }
+  .gw .guests-page-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .gw .guests-page-stats .stat {
+    padding: 12px 8px;
+    text-align: center;
+  }
+  .gw .guests-page-stats .stat b {
+    font-size: 26px;
+  }
+  .gw .guests-page-stats .stat span {
+    font-size: 12px;
+  }
+  .gw .guests-table .guest-link .btn {
+    flex: 1 1 auto;
+    justify-content: center;
+    min-height: 42px;
+  }
+  .gw .guests-table .guest-link {
+    width: 100%;
+  }
+}

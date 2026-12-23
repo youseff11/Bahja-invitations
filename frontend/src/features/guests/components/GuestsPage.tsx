@@ -86,7 +86,7 @@ export function GuestsPage() {
         </div>
       ))}
 
-      <div className="dash-head">
+      <div className="dash-head guests-page-head">
         <h1>{t('guests.title', { title: invitation.title })}</h1>
         <div className="toolbar toolbar--flush">
           <Link className="btn btn--gold" to={checkinRoute(invitation.id)}>
@@ -128,7 +128,7 @@ export function GuestsPage() {
         </div>
       </div>
 
-      <div className="stats">
+      <div className="stats guests-page-stats">
         {statCards.map(([value, label]) => (
           <div className="stat" key={label}>
             <b>{value}</b>
@@ -158,7 +158,7 @@ export function GuestsPage() {
           <RsvpTable rsvps={rsvps} />
         </div>
 
-        <div ref={formRef}>
+        <div className="gw-split-form" ref={formRef}>
           <GuestForm
             key={editing?.id ?? 'new'}
             invitationId={id}

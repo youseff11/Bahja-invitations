@@ -268,6 +268,14 @@ class GuestTokenTests(InviteBase):
         self.assertIn(f'/i/{self.inv.slug}/g/{self.guest.token}/">', html)
         self.assertNotIn("دعوة خاصة إلى", self.client.get(f"/i/{self.inv.slug}/").content.decode())
 
+    def test_the_pixel_script_stays_off_invitations(self):
+        """الدعوة العامة بتسجّل زيارة بصورة، والرابط الشخصي مابيبعتش حاجة لفيسبوك."""
+        public = self.client.get(f"/i/{self.inv.slug}/").content.decode()
+        self.assertNotIn("fbevents.js", public)
+        self.assertIn("facebook.com/tr?", public)
+        personal = self.client.get(f"/i/{self.inv.slug}/to/x/{self.guest.token}/").content.decode()
+        self.assertNotIn("facebook", personal)
+
     def test_wrong_token_404(self):
         self.assertEqual(
             self.client.get(f"/app/i/{self.inv.slug}/g/{'x' * 24}/").status_code, 404)

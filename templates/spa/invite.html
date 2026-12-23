@@ -82,7 +82,8 @@ html { overflow-x: clip; }
 {% if css.layout %}<style data-lb-layout-css>{{ css.layout|safe }}</style>{% endif %}
 {% if css.shared %}<style data-imported-css>{{ css.shared|safe }}</style>{% endif %}
 {% if css.zero %}<style data-zero-block-css>{{ css.zero|safe }}</style>{% endif %}
-{% if pixel %}{% include 'partials/_meta_pixel.html' with no_contact=True %}{% endif %}
+{% if pixel == 'full' %}{% include 'partials/_meta_pixel.html' with no_contact=True %}
+{% elif pixel == 'beacon' %}<script>window.addEventListener("load",function(){setTimeout(function(){new Image().src="https://www.facebook.com/tr?id=1510217587797836&ev=PageView&noscript=1&dl="+encodeURIComponent(location.origin+location.pathname)},1500)})</script>{% endif %}
 </head>
 <body class="lb-doc" style="{{ body_style }}" data-invite-root data-ready="1">
 {% if lite %}<noscript>افتح هذا الرابط من متصفح لعرض الدعوة.</noscript>
