@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import { ApiError } from '@/api/client'
 import { useClientGuests } from '../api'
-import { parseGuestList, whatsappInviteUrl } from '../guestManager'
+import { parseGuestList } from '../guestManager'
 import { absoluteUrl, personalPath } from '../links'
 import { rsvpLabel } from '../scanner/useScanFlow'
 import type { ClientFollowup, ClientGuestInput, ClientGuestRow } from '../types'
@@ -18,37 +18,21 @@ interface FieldsProps {
   onCancel?: () => void
 }
 
-/** الاسم والرقم والمرافقين — نفس الحقول للإضافة والتعديل. */
+/** خانة الاسم — نفسها للإضافة والتعديل. */
 function GuestFields({ idPrefix, initial, submitLabel, pending, onSubmit, onCancel }: FieldsProps) {
   const { t } = useTranslation()
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = event.currentTarget
-    const values = new FormData(form)
-    onSubmit(
-      {
-        name: String(values.get('name')).trim(),
-        phone: String(values.get('phone')).trim(),
-        plusOnesAllowed: Number(values.get('plusOnes') || 0),
-      },
-      form,
-    )
+    onSubmit({ name: String(new FormData(form).get('name')).trim() }, form)
   }
 
   return (
     <form className="guest-manager-form" onSubmit={submit}>
-      <label className="guest-manager-field guest-manager-field--name" htmlFor={`${idPrefix}-name`}>
+      <label className="guest-manager-field" htmlFor={`${idPrefix}-name`}>
         <span>{t('guests.manager.name')}</span>
         <input id={`${idPrefix}-name`} name="name" required pattern=".*\S.*" maxLength={120} defaultValue={initial?.name} />
-      </label>
-      <label className="guest-manager-field" htmlFor={`${idPrefix}-phone`}>
-        <span>{t('guests.manager.phone')}</span>
-        <input id={`${idPrefix}-phone`} name="phone" type="tel" dir="ltr" maxLength={40} defaultValue={initial?.phone} />
-      </label>
-      <label className="guest-manager-field guest-manager-field--small" htmlFor={`${idPrefix}-plus`}>
-        <span>{t('guests.manager.plusOnes')}</span>
-        <input id={`${idPrefix}-plus`} name="plusOnes" type="number" inputMode="numeric" min={0} max={20} defaultValue={initial?.plusOnesAllowed ?? 0} />
       </label>
       <div className="guest-manager-buttons">
         <button className="btn btn--gold" type="submit" disabled={pending}>
@@ -67,12 +51,11 @@ function GuestFields({ idPrefix, initial, submitLabel, pending, onSubmit, onCanc
 interface Props {
   slug: string
   token: string
-  names: string
   manager: NonNullable<ClientFollowup['guestManager']>
 }
 
-/** صاحب الدعوة بيضيف معازيمه ويبعت لكل واحد رابطه باسمه على واتساب. بتظهر لما الخاصية تتفعّل للدعوة. */
-export function GuestManager({ slug, token, names, manager }: Props) {
+/** صاحب الدعوة بيضيف معازيمه وينسخ لكل واحد رابطه الخاص. بتظهر لما الخاصية تتفعّل للدعوة. */
+export function GuestManager({ slug, token, manager }: Props) {
   const { t } = useTranslation()
   const { add, update, remove } = useClientGuests(slug, token)
   const [bulk, setBulk] = useState(false)
@@ -87,7 +70,7 @@ export function GuestManager({ slug, token, names, manager }: Props) {
   const sentCount = rows.filter((row) => row.sent).length
   const needle = search.trim().toLowerCase()
   const shown = rows.filter(
-    (row) => (!unsentOnly || !row.sent) && (!needle || row.name.toLowerCase().includes(needle) || row.phone.includes(needle)),
+    (row) => (!unsentOnly || !row.sent) && row.name.toLowerCase().includes(needle),
   )
 
   function onError(error: unknown) {
@@ -119,10 +102,6 @@ export function GuestManager({ slug, token, names, manager }: Props) {
     } else if (guests.length) {
       addGuests(guests, () => setList(''))
     }
-  }
-
-  function markSent(row: ClientGuestRow, sent: boolean) {
-    update.mutate({ id: row.id, input: { sent } }, { onError })
   }
 
   return (
@@ -235,15 +214,11 @@ export function GuestManager({ slug, token, names, manager }: Props) {
               <li key={row.id}>
                 <div className="guest-manager-who">
                   <strong>{row.name}</strong>
-                  <span className="guest-manager-meta">
-                    {row.phone && <bdi dir="ltr">{row.phone}</bdi>}
-                    {row.plusOnesAllowed > 0 && <span>{t('guests.manager.plus', { n: row.plusOnesAllowed })}</span>}
-                    {row.rsvpStatus && (
-                      <span className={`client-followup-pill client-followup-pill--${row.rsvpStatus}`}>
-                        {rsvpLabel(t, row.rsvpStatus)}
-                      </span>
-                    )}
-                  </span>
+                  {row.rsvpStatus && (
+                    <span className={`client-followup-pill client-followup-pill--${row.rsvpStatus}`}>
+                      {rsvpLabel(t, row.rsvpStatus)}
+                    </span>
+                  )}
                 </div>
                 {deleting === row.id ? (
                   <div className="guest-manager-buttons">
@@ -263,28 +238,13 @@ export function GuestManager({ slug, token, names, manager }: Props) {
                 ) : (
                   <div className="guest-manager-buttons">
                     {canSend && (
-                      <>
-                        <a
-                          className={`btn btn--sm ${row.sent ? 'btn--ghost' : 'btn--gold'}`}
-                          target="_blank"
-                          rel="noopener"
-                          href={whatsappInviteUrl(row.phone, t('guests.manager.message', { name: row.name, link, names }))}
-                          onClick={() => !row.sent && markSent(row, true)}
-                        >
-                          {row.sent ? t('guests.manager.resend') : t('guests.manager.send')}
-                        </a>
-                        <CopyButton className="btn btn--ghost btn--sm" text={link}>
-                          {t('guests.manager.copy')}
-                        </CopyButton>
-                        <button
-                          type="button"
-                          className={`btn btn--ghost btn--sm${row.sent ? ' guest-manager-sent' : ''}`}
-                          aria-pressed={row.sent}
-                          onClick={() => markSent(row, !row.sent)}
-                        >
-                          {row.sent ? t('guests.manager.sent') : t('guests.manager.markSent')}
-                        </button>
-                      </>
+                      <CopyButton
+                        className={`btn btn--sm ${row.sent ? 'btn--ghost guest-manager-sent' : 'btn--gold'}`}
+                        text={link}
+                        onCopied={() => !row.sent && update.mutate({ id: row.id, input: { sent: true } }, { onError })}
+                      >
+                        {row.sent ? t('guests.manager.copyAgain') : t('guests.manager.copy')}
+                      </CopyButton>
                     )}
                     <button type="button" className="btn btn--ghost btn--sm" onClick={() => setEditing(row.id)}>
                       {t('guests.manager.edit')}

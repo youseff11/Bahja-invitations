@@ -853,7 +853,7 @@ class Guest(TimeStampedModel):
     checked_in = models.BooleanField("دخل القاعة", default=False)
     checked_in_at = models.DateTimeField(null=True, blank=True)
     note = models.CharField("ملاحظة", max_length=250, blank=True)
-    # صاحب الدعوة داس «واتساب» أو علّم إنه بعت — مش تأكيد إن الرسالة وصلت.
+    # صاحب الدعوة نسخ رابط المعزوم عشان يبعته — مش تأكيد إنه وصل.
     invite_sent_at = models.DateTimeField("الدعوة اتبعتت في", null=True, blank=True)
 
     class Meta:

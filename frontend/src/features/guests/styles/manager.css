@@ -11,8 +11,6 @@
 .guest-manager-list-form { display: grid; gap: 12px; justify-items: start; }
 .guest-manager-list-form .guest-manager-field { width: 100%; }
 .guest-manager-field { flex: 1 1 170px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.guest-manager-field--name { flex-grow: 2; }
-.guest-manager-field--small { flex: 0 1 110px; }
 .guest-manager-field > span { color: var(--muted); font-size: 13px; line-height: 1.7; }
 /* 16px: أقل من كده الآيفون بيعمل زووم على الصفحة لما الحقل يتفتح */
 .guest-manager-field input,
@@ -21,7 +19,6 @@
   width: 100%; min-width: 0; padding: 10px 13px; font: inherit; font-size: 16px;
   border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
 }
-.guest-manager-field input[type='tel'] { text-align: start; }
 .guest-manager-field textarea { resize: vertical; line-height: 1.9; }
 .guest-manager .flash { margin: 14px 0 0; }
 .guest-manager-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 20px; }
@@ -33,9 +30,8 @@
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
   padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2);
 }
-.guest-manager-who { min-width: 0; flex: 1 1 180px; overflow-wrap: anywhere; }
+.guest-manager-who { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-width: 0; flex: 1 1 180px; overflow-wrap: anywhere; }
 .guest-manager-who strong { font-size: 15.5px; color: var(--text); }
-.guest-manager-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; color: var(--muted); font-size: 13px; }
 .guest-manager-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
 .guest-manager-ask { font-size: 13.5px; color: var(--danger); }
 .gw .guest-manager-sent { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 50%, var(--line)); }

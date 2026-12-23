@@ -298,8 +298,6 @@ def _client_guest_row(guest, rsvp=None) -> dict:
     return {
         "id": guest.pk,
         "name": guest.name,
-        "phone": guest.phone,
-        "plusOnesAllowed": guest.plus_ones_allowed,
         "token": guest.token,
         "sent": guest.invite_sent_at is not None,
         "rsvpStatus": rsvp.status if rsvp else "",
@@ -332,14 +330,11 @@ def _client_manager_or_404(slug, token) -> Invitation:
 
 
 def _client_guest_form(data, guest=None):
-    """حقول العميل بس — الملاحظة والمجموعة بتوع فريق العمل مابيتلمسوش."""
-    fields = {key: data[key] for key in ("name", "phone", "plusOnesAllowed") if key in data}
+    """العميل بيكتب الاسم بس — باقي بيانات الضيف بتاعة فريق العمل ومابتتلمسش."""
+    fields = {"name": data["name"]} if "name" in data else {}
     form = GuestForm(guest_form_data(fields, partial=guest), instance=guest)
     if not form.is_valid():
         raise ApiError(400, "invalid_guest", "راجع بيانات الضيف.", form_errors(form))
-    if form.cleaned_data["plus_ones_allowed"] > 20:
-        raise ApiError(400, "invalid_guest", "راجع بيانات الضيف.",
-                       {"plus_ones_allowed": "أقصى عدد مرافقين ٢٠."})
     return form
 
 
@@ -347,9 +342,9 @@ def _client_guest_form(data, guest=None):
 @noindex
 @api_view("POST")
 def client_guests(request, slug, token):
-    """إضافة معزوم أو كشف كامل: ‎{"guests": [{name, phone, plusOnesAllowed}]}‎.
+    """إضافة معزوم أو كشف كامل: ‎{"guests": [{name}]}‎.
 
-    الكل أو لا شيء، واللي متسجل بنفس الاسم والرقم بيتعدّى (لصق نفس الكشف مرتين).
+    الكل أو لا شيء، واللي متسجل بنفس الاسم بيتعدّى (لصق نفس الكشف مرتين).
     """
     invitation = _client_manager_or_404(slug, token)
     rows = json_body(request).get("guests")
@@ -359,17 +354,17 @@ def client_guests(request, slug, token):
         raise ApiError(400, "too_many_guests", f"أقصى عدد في المرة الواحدة {CLIENT_GUESTS_BATCH}.")
 
     forms = [_client_guest_form(row) for row in rows]
-    seen = set(_client_guests(invitation).values_list("name", "phone"))
+    seen = set(_client_guests(invitation).values_list("name", flat=True))
     created = 0
     with transaction.atomic():
         total = invitation.guests.count()
         for form in forms:
             guest = form.save(commit=False)
-            if (guest.name, guest.phone) in seen:
+            if guest.name in seen:
                 continue
             if total + created >= CLIENT_GUESTS_MAX:
                 raise ApiError(400, "too_many_guests", f"أقصى عدد معازيم للدعوة {CLIENT_GUESTS_MAX}.")
-            seen.add((guest.name, guest.phone))
+            seen.add(guest.name)
             guest.invitation = invitation
             guest.save()
             created += 1
@@ -394,7 +389,7 @@ def client_guest_detail(request, slug, token, pk):
             raise ApiError(400, "invalid_value", "القيمة لازم تكون تم الإرسال أو لأ.")
         guest.invite_sent_at = timezone.now() if data["sent"] else None
         guest.save(update_fields=["invite_sent_at", "updated_at"])
-    if {"name", "phone", "plusOnesAllowed"} & data.keys():
+    if "name" in data:
         guest = _client_guest_form(data, guest).save()
     return {"guest": _client_guest_row(guest, guest.latest_rsvp)}
 

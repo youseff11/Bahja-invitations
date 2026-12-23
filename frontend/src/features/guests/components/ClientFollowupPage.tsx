@@ -140,7 +140,7 @@ export function ClientFollowupPage() {
           )}
         </section>
 
-        {guestManager && <GuestManager slug={slug} token={token} names={names} manager={guestManager} />}
+        {guestManager && <GuestManager slug={slug} token={token} manager={guestManager} />}
 
         {hasQr && (
           <section className="client-followup-section client-followup-venue" aria-labelledby="venue-title">

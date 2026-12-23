@@ -9,8 +9,6 @@ import { GuestManager } from './GuestManager'
 const guest = (over: Partial<ClientGuestRow> = {}): ClientGuestRow => ({
   id: 7,
   name: 'سارة & كريم',
-  phone: '01012345678',
-  plusOnesAllowed: 0,
   token: 'tok',
   sent: false,
   rsvpStatus: '',
@@ -36,7 +34,7 @@ describe('GuestManager', () => {
   function show(rows: ClientGuestRow[], canSend = true) {
     render(
       <QueryClientProvider client={new QueryClient()}>
-        <GuestManager slug="demo" token="code" names="ليلى وأحمد" manager={{ canSend, rows }} />
+        <GuestManager slug="demo" token="code" manager={{ canSend, rows }} />
       </QueryClientProvider>,
     )
   }
@@ -45,21 +43,20 @@ describe('GuestManager', () => {
     return { url, method: init?.method, body: init?.body ? JSON.parse(String(init.body)) : undefined }
   }
 
-  it('opens the guest chat with their own link and marks them as sent', async () => {
+  it('copies the guest link and marks the guest', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } })
     show([guest()])
-    const send = screen.getByRole('link', { name: 'ابعت واتساب' })
-    const url = new URL(send.getAttribute('href')!)
-    expect(url.pathname).toBe('/201012345678')
-    expect(url.searchParams.get('text')).toContain('سارة & كريم')
-    expect(url.searchParams.get('text')).toContain('/i/demo/g/tok/')
-    fireEvent.click(send)
+    expect(screen.queryByRole('link')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'نسخ الرابط' }))
     await waitFor(() => expect(fetchMock).toHaveBeenCalled())
+    expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/i/demo/g/tok/`)
     expect(lastCall()).toEqual({ url: '/api/v1/client/demo/code/guests/7/', method: 'PATCH', body: { sent: true } })
   })
 
-  it('hides sending until the invitation is published', () => {
+  it('hides the links until the invitation is published', () => {
     show([guest()], false)
-    expect(screen.queryByRole('link', { name: 'ابعت واتساب' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'نسخ الرابط' })).toBeNull()
     expect(screen.getByRole('button', { name: 'تعديل' })).toBeInTheDocument()
   })
 
@@ -71,7 +68,7 @@ describe('GuestManager', () => {
     fireEvent.click(screen.getByRole('button', { name: 'إضافة الكشف' }))
     expect(screen.getByRole('alert')).toHaveTextContent('2')
     expect(fetchMock).not.toHaveBeenCalled()
-    fireEvent.change(box, { target: { value: 'منى\nعلي، 01012345678، 2' } })
+    fireEvent.change(box, { target: { value: 'منى\nعلي' } })
     fireEvent.click(screen.getByRole('button', { name: 'إضافة الكشف' }))
     expect(await screen.findByText('اتضاف 2.')).toBeInTheDocument()
     expect(lastCall().body.guests).toHaveLength(2)

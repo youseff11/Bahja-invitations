@@ -161,8 +161,6 @@ export interface ClientRsvpRow {
 
 export interface ClientGuestInput {
   name: string
-  phone: string
-  plusOnesAllowed: number
 }
 
 export interface ClientGuestRow extends ClientGuestInput {

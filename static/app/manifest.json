@@ -1,6 +1,6 @@
 {
-  "_CopyButton-D0auo0KO.js": {
-    "file": "assets/CopyButton-D0auo0KO.js",
+  "_CopyButton-DKPMTUer.js": {
+    "file": "assets/CopyButton-DKPMTUer.js",
     "name": "CopyButton",
     "imports": [
       "_rolldown-runtime-XKyaHtl9.js",
@@ -8,8 +8,8 @@
       "_useTranslation-j1w8Anvq.js"
     ]
   },
-  "_Fields-pHRxbvJ-.js": {
-    "file": "assets/Fields-pHRxbvJ-.js",
+  "_Fields-CF-9HVsH.js": {
+    "file": "assets/Fields-CF-9HVsH.js",
     "name": "Fields",
     "imports": [
       "_rolldown-runtime-XKyaHtl9.js",
@@ -43,8 +43,8 @@
       "src/features/invite/runtime/imported.ts"
     ]
   },
-  "_LibraryActions-C_MTelZq.js": {
-    "file": "assets/LibraryActions-C_MTelZq.js",
+  "_LibraryActions-gWirnAA7.js": {
+    "file": "assets/LibraryActions-gWirnAA7.js",
     "name": "LibraryActions",
     "imports": [
       "_jsx-runtime-C3cWAN_r.js",
@@ -363,7 +363,7 @@
     ]
   },
   "src/features/dashboard/pages/FavoritesPage.tsx": {
-    "file": "assets/FavoritesPage-BK8fvUKg.js",
+    "file": "assets/FavoritesPage-DcrzhDD8.js",
     "name": "FavoritesPage",
     "src": "src/features/dashboard/pages/FavoritesPage.tsx",
     "isDynamicEntry": true,
@@ -382,7 +382,7 @@
     ]
   },
   "src/features/dashboard/pages/FontsPage.tsx": {
-    "file": "assets/FontsPage-wDEUbb8e.js",
+    "file": "assets/FontsPage-BRSRglNn.js",
     "name": "FontsPage",
     "src": "src/features/dashboard/pages/FontsPage.tsx",
     "isDynamicEntry": true,
@@ -397,11 +397,11 @@
       "_table-2dnv_r_t.js",
       "src/main.tsx",
       "_forms-Czh_ya7g.js",
-      "_LibraryActions-C_MTelZq.js"
+      "_LibraryActions-gWirnAA7.js"
     ]
   },
   "src/features/dashboard/pages/ImagesPage.tsx": {
-    "file": "assets/ImagesPage-4E3Vwkj2.js",
+    "file": "assets/ImagesPage-PdrpEDLV.js",
     "name": "ImagesPage",
     "src": "src/features/dashboard/pages/ImagesPage.tsx",
     "isDynamicEntry": true,
@@ -420,7 +420,7 @@
     ]
   },
   "src/features/dashboard/pages/IntrosPage.tsx": {
-    "file": "assets/IntrosPage-B-HPlV9o.js",
+    "file": "assets/IntrosPage-_i67qt0e.js",
     "name": "IntrosPage",
     "src": "src/features/dashboard/pages/IntrosPage.tsx",
     "isDynamicEntry": true,
@@ -436,12 +436,12 @@
       "src/main.tsx",
       "_InlineEdit-DJGNbDCL.js",
       "_forms-Czh_ya7g.js",
-      "_LibraryActions-C_MTelZq.js",
+      "_LibraryActions-gWirnAA7.js",
       "_VideoPreview-B6yaQV6h.js"
     ]
   },
   "src/features/dashboard/pages/InvitationNewPage.tsx": {
-    "file": "assets/InvitationNewPage-Hq_wFW_i.js",
+    "file": "assets/InvitationNewPage-Bsn-YwHv.js",
     "name": "InvitationNewPage",
     "src": "src/features/dashboard/pages/InvitationNewPage.tsx",
     "isDynamicEntry": true,
@@ -460,7 +460,7 @@
     ]
   },
   "src/features/dashboard/pages/InvitationsPage.tsx": {
-    "file": "assets/InvitationsPage-jzqtjqzK.js",
+    "file": "assets/InvitationsPage-BXKpVeFo.js",
     "name": "InvitationsPage",
     "src": "src/features/dashboard/pages/InvitationsPage.tsx",
     "isDynamicEntry": true,
@@ -478,7 +478,7 @@
     ]
   },
   "src/features/dashboard/pages/MusicPage.tsx": {
-    "file": "assets/MusicPage-Cba2NC1d.js",
+    "file": "assets/MusicPage-DxRkea7x.js",
     "name": "MusicPage",
     "src": "src/features/dashboard/pages/MusicPage.tsx",
     "isDynamicEntry": true,
@@ -492,7 +492,7 @@
       "_table-2dnv_r_t.js",
       "src/main.tsx",
       "_forms-Czh_ya7g.js",
-      "_LibraryActions-C_MTelZq.js"
+      "_LibraryActions-gWirnAA7.js"
     ]
   },
   "src/features/dashboard/pages/OrdersPage.tsx": {
@@ -512,7 +512,7 @@
     ]
   },
   "src/features/dashboard/pages/PlansPage.tsx": {
-    "file": "assets/PlansPage-B-H2Nxzf.js",
+    "file": "assets/PlansPage-BC2D1k83.js",
     "name": "PlansPage",
     "src": "src/features/dashboard/pages/PlansPage.tsx",
     "isDynamicEntry": true,
@@ -531,7 +531,7 @@
     ]
   },
   "src/features/dashboard/pages/SitePage.tsx": {
-    "file": "assets/SitePage-C8cLaySL.js",
+    "file": "assets/SitePage-C8iFtNHZ.js",
     "name": "SitePage",
     "src": "src/features/dashboard/pages/SitePage.tsx",
     "isDynamicEntry": true,
@@ -549,7 +549,7 @@
     ]
   },
   "src/features/dashboard/pages/TemplateNewPage.tsx": {
-    "file": "assets/TemplateNewPage-BhwQfZEJ.js",
+    "file": "assets/TemplateNewPage-DeZhvXzU.js",
     "name": "TemplateNewPage",
     "src": "src/features/dashboard/pages/TemplateNewPage.tsx",
     "isDynamicEntry": true,
@@ -567,7 +567,7 @@
     ]
   },
   "src/features/dashboard/pages/TemplatesPage.tsx": {
-    "file": "assets/TemplatesPage-Dj2XJPCR.js",
+    "file": "assets/TemplatesPage-CBu_yZa1.js",
     "name": "TemplatesPage",
     "src": "src/features/dashboard/pages/TemplatesPage.tsx",
     "isDynamicEntry": true,
@@ -588,7 +588,7 @@
     ]
   },
   "src/features/dashboard/pages/VideosPage.tsx": {
-    "file": "assets/VideosPage-CSfsRhcj.js",
+    "file": "assets/VideosPage-DtlU9jmc.js",
     "name": "VideosPage",
     "src": "src/features/dashboard/pages/VideosPage.tsx",
     "isDynamicEntry": true,
@@ -608,7 +608,7 @@
     ]
   },
   "src/features/dataadmin/DataFormPage.tsx": {
-    "file": "assets/DataFormPage-CeO9z5RW.js",
+    "file": "assets/DataFormPage-CU7Ide0G.js",
     "name": "DataFormPage",
     "src": "src/features/dataadmin/DataFormPage.tsx",
     "isDynamicEntry": true,
@@ -621,14 +621,14 @@
       "_page-DbNmvtnc.js",
       "_table-2dnv_r_t.js",
       "src/main.tsx",
-      "_Fields-pHRxbvJ-.js"
+      "_Fields-CF-9HVsH.js"
     ],
     "css": [
       "assets/dataadmin-Dk_K2Jg2.css"
     ]
   },
   "src/features/dataadmin/DataHomePage.tsx": {
-    "file": "assets/DataHomePage-Ry6fbc7i.js",
+    "file": "assets/DataHomePage-7SSSfSLf.js",
     "name": "DataHomePage",
     "src": "src/features/dataadmin/DataHomePage.tsx",
     "isDynamicEntry": true,
@@ -648,7 +648,7 @@
     ]
   },
   "src/features/dataadmin/DataListPage.tsx": {
-    "file": "assets/DataListPage-DwGdX7ff.js",
+    "file": "assets/DataListPage-DyRvT87P.js",
     "name": "DataListPage",
     "src": "src/features/dataadmin/DataListPage.tsx",
     "isDynamicEntry": true,
@@ -660,14 +660,14 @@
       "_page-DbNmvtnc.js",
       "_table-2dnv_r_t.js",
       "src/main.tsx",
-      "_Fields-pHRxbvJ-.js"
+      "_Fields-CF-9HVsH.js"
     ],
     "css": [
       "assets/dataadmin-Dk_K2Jg2.css"
     ]
   },
   "src/features/editor/EditorPage.tsx": {
-    "file": "assets/EditorPage-Dwfu64p_.js",
+    "file": "assets/EditorPage-BHZF7ko9.js",
     "name": "EditorPage",
     "src": "src/features/editor/EditorPage.tsx",
     "isDynamicEntry": true,
@@ -709,7 +709,7 @@
     ]
   },
   "src/features/guests/components/ClientFollowupPage.tsx": {
-    "file": "assets/ClientFollowupPage-AL2YkTig.js",
+    "file": "assets/ClientFollowupPage-CiPbPb4s.js",
     "name": "ClientFollowupPage",
     "src": "src/features/guests/components/ClientFollowupPage.tsx",
     "isDynamicEntry": true,
@@ -724,10 +724,10 @@
       "_base-Dwnb45UW.js",
       "_useScanFlow-DZSxoTRi.js",
       "_PageStatus-DU8mT1pE.js",
-      "_CopyButton-D0auo0KO.js"
+      "_CopyButton-DKPMTUer.js"
     ],
     "css": [
-      "assets/ClientFollowupPage-B4n-gPH2.css"
+      "assets/ClientFollowupPage-BEg9OfIi.css"
     ]
   },
   "src/features/guests/components/GuestPassPage.tsx": {
@@ -749,7 +749,7 @@
     ]
   },
   "src/features/guests/components/GuestsPage.tsx": {
-    "file": "assets/GuestsPage-DfG-C8Xc.js",
+    "file": "assets/GuestsPage-CkeCZsjQ.js",
     "name": "GuestsPage",
     "src": "src/features/guests/components/GuestsPage.tsx",
     "isDynamicEntry": true,
@@ -763,7 +763,7 @@
       "src/main.tsx",
       "_base-Dwnb45UW.js",
       "_useScanFlow-DZSxoTRi.js",
-      "_CopyButton-D0auo0KO.js"
+      "_CopyButton-DKPMTUer.js"
     ],
     "css": [
       "assets/dash-7Q2FQGGG.css"
@@ -788,7 +788,7 @@
     ]
   },
   "src/features/guests/components/VenuePage.tsx": {
-    "file": "assets/VenuePage-2Xihoq1a.js",
+    "file": "assets/VenuePage-CZbM-Fi7.js",
     "name": "VenuePage",
     "src": "src/features/guests/components/VenuePage.tsx",
     "isDynamicEntry": true,
@@ -802,7 +802,7 @@
       "_ScannerPanel-C7AdyUGH.js",
       "_useScanFlow-DZSxoTRi.js",
       "_PageStatus-DU8mT1pE.js",
-      "_CopyButton-D0auo0KO.js"
+      "_CopyButton-DKPMTUer.js"
     ],
     "css": [
       "assets/VenuePage-9MjRzZbi.css"
@@ -834,7 +834,7 @@
     ]
   },
   "src/features/invite/SpaTemplatePreview.tsx": {
-    "file": "assets/SpaTemplatePreview-CCH1cW8t.js",
+    "file": "assets/SpaTemplatePreview-DAlOFarx.js",
     "name": "SpaTemplatePreview",
     "src": "src/features/invite/SpaTemplatePreview.tsx",
     "isDynamicEntry": true,
@@ -933,7 +933,7 @@
     ]
   },
   "src/main.tsx": {
-    "file": "assets/main-CATD3xuB.js",
+    "file": "assets/main-d0Uk5cVE.js",
     "name": "main",
     "src": "src/main.tsx",
     "isEntry": true,

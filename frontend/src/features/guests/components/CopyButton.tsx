@@ -6,11 +6,30 @@ interface Props {
   text: string
   className?: string
   title?: string
+  /** بعد ما النص يتنسخ فعلاً. */
+  onCopied?: () => void
   children: ReactNode
 }
 
+/** متصفحات التطبيقات ساعات بتمنع ‎navigator.clipboard‎ — الطريقة القديمة بتشتغل فيها. */
+function legacyCopy(text: string): boolean {
+  const area = document.createElement('textarea')
+  area.value = text
+  area.readOnly = true
+  area.style.cssText = 'position:fixed;top:0;opacity:0;font-size:16px'
+  document.body.append(area)
+  area.select()
+  try {
+    return document.execCommand('copy')
+  } catch {
+    return false
+  } finally {
+    area.remove()
+  }
+}
+
 /** زرار نسخ — بيتحوّل لـ«✓ اتنسخ» لحظة، ولو الحافظة مش متاحة بيعرض النص للنسخ اليدوي. */
-export function CopyButton({ text, className, title, children }: Props) {
+export function CopyButton({ text, className, title, onCopied, children }: Props) {
   const { t } = useTranslation()
   const [done, setDone] = useState(false)
   const timer = useRef<number | null>(null)
@@ -24,12 +43,16 @@ export function CopyButton({ text, className, title, children }: Props) {
 
   function copied() {
     setDone(true)
+    onCopied?.()
     if (timer.current !== null) window.clearTimeout(timer.current)
     timer.current = window.setTimeout(() => setDone(false), 1600)
   }
 
   function copy() {
-    const fallback = () => window.prompt(t('guests.copyPrompt'), text)
+    const fallback = () => {
+      if (legacyCopy(text)) copied()
+      else window.prompt(t('guests.copyPrompt'), text)
+    }
     if (navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(text).then(copied, fallback)
     } else {

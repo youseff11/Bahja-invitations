@@ -693,16 +693,17 @@ class ClientGuestsApiTests(GuestsApiCase):
         self.assertEqual(self.send("patch", url, {"enabled": "no"}).status_code, 400)
 
     def test_add_list_skips_repeats(self):
-        rows = [{"name": "سارة", "phone": "01012345678", "plusOnesAllowed": 2}, {"name": "كريم"}]
+        rows = [{"name": "سارة", "phone": "01012345678", "plusOnesAllowed": 9}, {"name": "كريم"}]
         res = self.send("post", self.url(), {"guests": rows})
         self.assertEqual((res.status_code, res.json()), (201, {"created": 2, "skipped": 0}))
         self.assertEqual(self.send("post", self.url(), {"guests": rows}).json(),
                          {"created": 0, "skipped": 2})
         sara = self.inv.guests.get(name="سارة")
-        self.assertEqual((sara.plus_ones_allowed, sara.source), (2, "manual"))
+        # الاسم بس هو اللي بيتاخد من العميل
+        self.assertEqual((sara.phone, sara.plus_ones_allowed, sara.source), ("", 0, "manual"))
 
     def test_add_is_all_or_nothing(self):
-        for bad in ({"name": " "}, {"name": "x", "plusOnesAllowed": 21}):
+        for bad in ({"name": " "}, {"name": "x" * 121}):
             res = self.send("post", self.url(), {"guests": [{"name": "سليم"}, bad]})
             self.assertEqual(res.status_code, 400)
         for bad in (None, [], ["x"], [{"name": "x"}] * 501):
@@ -716,14 +717,14 @@ class ClientGuestsApiTests(GuestsApiCase):
         self.assertEqual(self.inv.guests.count(), 2)
 
     def test_edit_keeps_staff_fields_and_marks_sent(self):
-        self.ali.note = "VIP"
+        self.ali.note, self.ali.phone = "VIP", "0100"
         self.ali.save()
         url = self.url(pk=self.ali.pk)
         self.assertTrue(self.send("patch", url, {"sent": True}).json()["guest"]["sent"])
-        self.send("patch", url, {"name": "علي حسن", "note": "x", "entriesAllowed": 9})
+        self.send("patch", url, {"name": "علي حسن", "note": "x", "phone": "1", "entriesAllowed": 9})
         self.ali.refresh_from_db()
-        self.assertEqual((self.ali.name, self.ali.note, self.ali.entries_allowed),
-                         ("علي حسن", "VIP", 2))
+        self.assertEqual((self.ali.name, self.ali.note, self.ali.phone, self.ali.entries_allowed),
+                         ("علي حسن", "VIP", "0100", 2))
         self.assertIsNotNone(self.ali.invite_sent_at)
         self.assertFalse(self.send("patch", url, {"sent": False}).json()["guest"]["sent"])
 
