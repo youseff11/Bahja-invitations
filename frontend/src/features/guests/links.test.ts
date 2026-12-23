@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { passPath, personalPath, qrPngUrl, venuePath, whatsappGuestUrl } from './links'
+import { namedPath, passPath, personalPath, qrPngUrl, venuePath, whatsappGuestUrl } from './links'
 
 describe('guest links', () => {
   it('keeps the shared paths on the original /i/… routes (the ones QR codes encode)', () => {
@@ -8,6 +8,12 @@ describe('guest links', () => {
     expect(venuePath('demo', 'v')).toBe('/i/demo/venue/v/')
     expect(passPath('demo', 'tok')).toBe('/i/demo/g/tok/pass/')
     expect(qrPngUrl('demo', 'tok')).toBe('/i/demo/g/tok/qr.png')
+  })
+
+  it('shows the guest name in the link and falls back when it has no letters', () => {
+    expect(namedPath('demo', 'Yousef Osama', 'tok')).toBe('/i/demo/to/Yousef-Osama/tok/')
+    expect(namedPath('demo', ' د/ يوسف & هدى? ', 'tok')).toBe('/i/demo/to/د-يوسف-هدى/tok/')
+    expect(namedPath('demo', '🤍', 'tok')).toBe('/i/demo/g/tok/')
   })
 
   it('builds the WhatsApp share link with an encoded name and the raw url', () => {

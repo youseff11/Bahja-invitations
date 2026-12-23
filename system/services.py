@@ -876,6 +876,8 @@ def _scan_entry(invitation, raw: str) -> tuple[dict, int]:
     # الماسح بيرجّع الرابط كامل — نطلّع منه الرمز
     if "/g/" in token:
         token = token.rstrip("/").rsplit("/g/", 1)[-1].split("/")[0].split("?")[0]
+    elif "/to/" in token:           # الرابط اللي فيه الاسم: ‎/to/<name>/<token>/‎
+        token = token.split("?")[0].rstrip("/").rsplit("/", 1)[-1]
     if not (8 <= len(token) <= 64):
         return {"ok": False, "error": "رمز غير صالح."}, 400
 

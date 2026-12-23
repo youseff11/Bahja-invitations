@@ -123,6 +123,12 @@ def invitation_response(request, invitation: Invitation, *, guest=None,
         getattr(getattr(invitation, "template", None), "cover_image", None),
         getattr(getattr(invitation, "template", None), "cover_url", ""),
     )
+    canonical = invitation.get_absolute_url()
+    if guest is not None:
+        # معاينة واتساب باسم المعزوم؛ و‎og:url‎ رابطه هو وإلا فيسبوك بيعرض معاينة الدعوة العامة
+        label = "A personal invitation for" if payload["lang"] == "en" else "دعوة خاصة إلى"
+        title = f"{label} {guest.name} | {title}"
+        canonical = guest.get_absolute_url()
     payload.update({
         "kind": "invitation",
         "slug": invitation.slug,
@@ -131,7 +137,7 @@ def invitation_response(request, invitation: Invitation, *, guest=None,
             "description": description,
             "image": image,
             "favicon": s.get("favicon") or "",
-            "canonical": request.build_absolute_uri(invitation.get_absolute_url()),
+            "canonical": request.build_absolute_uri(canonical),
         },
         "music": _music(s),
         "scroll": services._scroll_config(s),  # noqa: SLF001

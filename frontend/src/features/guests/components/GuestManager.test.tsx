@@ -50,7 +50,7 @@ describe('GuestManager', () => {
     expect(screen.queryByRole('link')).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'نسخ الرابط' }))
     await waitFor(() => expect(fetchMock).toHaveBeenCalled())
-    expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/i/demo/g/tok/`)
+    expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/i/demo/to/سارة-كريم/tok/`)
     expect(lastCall()).toEqual({ url: '/api/v1/client/demo/code/guests/7/', method: 'PATCH', body: { sent: true } })
   })
 

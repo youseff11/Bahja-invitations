@@ -529,11 +529,6 @@ export function Intro({ data, lockSkip = false }: { data: IntroData; lockSkip?: 
             {data.note}
           </p>
         )}
-        {data.guestName && (
-          <p className="lb-intro-name" data-intro-item="guest_name" style={parseStyle(items.guest_name)}>
-            {t('intro.hello', { name: data.guestName })}
-          </p>
-        )}
         {data.text && (
           <p className="lb-body" data-intro-item="text" style={parseStyle(items.text)}>
             {data.text}

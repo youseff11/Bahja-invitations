@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { ApiError } from '@/api/client'
 import { useConfirm } from '@/features/dashboard/ui/ConfirmDialog'
 import { useDeleteGuest, useToggleCheckin } from '../api'
-import { absoluteUrl, passPath, personalPath, qrPngUrl, whatsappGuestUrl } from '../links'
+import { absoluteUrl, namedPath, passPath, qrPngUrl, whatsappGuestUrl } from '../links'
 import { passLabel, rsvpLabel } from '../scanner/useScanFlow'
 import type { GuestRow } from '../types'
 import { CopyButton } from './CopyButton'
@@ -56,7 +56,7 @@ export function GuestsTable({ invitationId, slug, guests, passEnabled, editingId
         </thead>
         <tbody>
           {guests.map((guest) => {
-            const link = absoluteUrl(personalPath(slug, guest.token))
+            const link = absoluteUrl(namedPath(slug, guest.name, guest.token))
             return (
               <tr key={guest.id}>
                 <td data-label={t('guests.table.code')}>
@@ -108,7 +108,7 @@ export function GuestsTable({ invitationId, slug, guests, passEnabled, editingId
                       className="btn btn--ghost btn--sm"
                       target="_blank"
                       rel="noopener"
-                      to={personalPath(slug, guest.token)}
+                      to={namedPath(slug, guest.name, guest.token)}
                     >
                       {t('guests.table.open')}
                     </Link>

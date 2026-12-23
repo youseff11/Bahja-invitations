@@ -389,6 +389,10 @@ class QrSheetAndCheckinTests(GuestsApiCase):
     def test_scan_accepts_pass_code_and_full_link(self):
         self.staff_login()
         self.assertEqual(self.scan(self.mona.pass_code.lower()).json()["name"], "منى")
+        named = f"https://x.test/i/pub-one/to/علي/{self.ali.token}/"
+        self.assertEqual(self.scan(named).status_code, 200)
+        self.ali.entries_used = 0
+        self.ali.save()
         link = f"https://x.test/i/pub-one/g/{self.ali.token}/"
         self.assertEqual(self.scan(link).json()["name"], "علي")
 

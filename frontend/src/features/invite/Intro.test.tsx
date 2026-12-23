@@ -99,9 +99,8 @@ describe('Intro', () => {
     expect(container.querySelector('.lb-intro')!.classList.contains('is-open')).toBe(true)
   })
 
-  it('renders the guest greeting and the per-item styles', () => {
-    const { container } = renderIntro(intro({ guestName: 'منى', itemStyles: { button: '--intro-item-x:3vw' } }))
-    expect(container.querySelector('.lb-intro-name')!.textContent).toBe('أهلاً منى')
+  it('renders the per-item styles', () => {
+    const { container } = renderIntro(intro({ itemStyles: { button: '--intro-item-x:3vw' } }))
     expect((container.querySelector('[data-intro-open]') as HTMLElement).style.getPropertyValue('--intro-item-x')).toBe(
       '3vw',
     )

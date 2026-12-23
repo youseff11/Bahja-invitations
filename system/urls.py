@@ -44,6 +44,8 @@ urlpatterns = [
     # ---- صفحات: نفس الأسماء والمسارات القديمة، والمحتوى من React
     path("i/<slug:slug>/", invite_page.invitation_page, name="invitation_public"),
     path("i/<slug:slug>/g/<str:token>/", invite_page.invitation_page, name="invitation_guest"),
+    # نفس الرابط الشخصي واسم المعزوم ظاهر فيه؛ الرمز هو الصلاحية والاسم للعين بس
+    path("i/<slug:slug>/to/<str:name>/<str:token>/", invite_page.invitation_page, name="invitation_guest_named"),
     path("templates/<slug:slug>/preview/", invite_page.template_page, name="template_demo"),
     # رابط متابعة الردود: القصير هو اللي بيتبعت، والقديم الطويل فاضل شغّال للي اتبعت قبل كده
     path("i/<slug:slug>/responses/<str:token>/", client_followup_page, name="invitation_client_responses"),

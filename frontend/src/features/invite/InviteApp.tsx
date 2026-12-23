@@ -7,6 +7,7 @@ import { prefetchBlocks } from './blocks/lazy'
 import { BackToSite, LangToggle, PreviewCtaBar, ShareTemplate } from './Chrome'
 import { InviteContext } from './context'
 import { applyPageMeta, readHeadStyles, syncHeadStyles } from './head'
+import { GuestPlate } from './GuestPlate'
 import { Intro } from './Intro'
 import { Music } from './Music'
 import { initFarhaState, guardCodeRoots } from './runtime/code-roots'
@@ -215,6 +216,7 @@ export function Viewer({ initial }: { initial: RenderPayload }) {
       {kind === 'template' && <ShareTemplate />}
       {payload.hasAlt && <LangToggle altLang={altLang} onSwitch={switchLang} busy={busy} />}
       {payload.intro && <Intro data={payload.intro} lockSkip />}
+      {payload.guest && <GuestPlate name={payload.guest.name} nameStyle={payload.intro?.itemStyles.guest_name} />}
       <div {...rootAttrs} className={stageClass}>
         {payload.blocks.map((block) => (
           <BlockView key={block.id} block={block} />

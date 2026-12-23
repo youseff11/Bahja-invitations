@@ -31,6 +31,8 @@ urlpatterns += [
             invite_page.invitation_page, name="spa_invite"),
     re_path(rf"^{_root}i/(?P<slug>[-\w]+)/g/(?P<token>[^/]+)/?$",
             invite_page.invitation_page, name="spa_invite_guest"),
+    re_path(rf"^{_root}i/(?P<slug>[-\w]+)/to/(?P<name>[^/]+)/(?P<token>[^/]+)/?$",
+            invite_page.invitation_page, name="spa_invite_guest_named"),
     re_path(rf"^{_root}templates/(?P<slug>[-\w]+)/preview/?$",
             invite_page.template_page, name="spa_template_preview"),
 ]

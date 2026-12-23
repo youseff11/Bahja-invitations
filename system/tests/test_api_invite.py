@@ -256,6 +256,18 @@ class GuestTokenTests(InviteBase):
         self.assertEqual(rsvp["rsvp"]["guest"]["maxCompanions"], 2)
         self.assertEqual(boot["intro"]["guestName"], "ضيف")
 
+    def test_named_link_opens_the_same_invitation(self):
+        url = f"/i/{self.inv.slug}/to/%D9%8A%D9%88%D8%B3%D9%81-Osama/{self.guest.token}/"
+        self.assertEqual(self.boot(self.client.get(url))["guest"]["name"], "ضيف")
+        self.assertEqual(
+            self.client.get(f"/i/{self.inv.slug}/to/x/{'x' * 24}/").status_code, 404)
+
+    def test_link_preview_carries_the_guest_name(self):
+        html = self.client.get(f"/i/{self.inv.slug}/g/{self.guest.token}/").content.decode()
+        self.assertIn('property="og:title" content="دعوة خاصة إلى ضيف | ', html)
+        self.assertIn(f'/i/{self.inv.slug}/g/{self.guest.token}/">', html)
+        self.assertNotIn("دعوة خاصة إلى", self.client.get(f"/i/{self.inv.slug}/").content.decode())
+
     def test_wrong_token_404(self):
         self.assertEqual(
             self.client.get(f"/app/i/{self.inv.slug}/g/{'x' * 24}/").status_code, 404)

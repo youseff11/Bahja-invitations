@@ -1752,13 +1752,26 @@ a.lb-social:hover { transform: translateY(-2px); opacity: .85; }
   text-align: center;
 }
 
-/* اسم الضيف في الشاشة الافتتاحية لما يفتح رابطه الشخصي */
-.lb-intro-name {
-  margin: 6px 0 10px;
-  font-family: var(--intro-font, var(--font-heading, inherit));
-  font-size: clamp(22px, 5vw, 34px);
-  color: var(--accent);
+/* اسم المعزوم أول الصفحة: فوق الافتتاحية (‎90‎) وبعدها أول الدعوة. اللمس بيعدّي للي تحته.
+   ألوانه ثابتة عشان يتقري فوق أي قالب؛ إعدادات «اسم الضيف» في المحرر بتغلبها. */
+.lb-guest-plate {
+  position: relative; z-index: 91; pointer-events: none;
+  display: flex; justify-content: center;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 64px 10px;
 }
+.lb-guest-plate p {
+  margin: 0; max-width: 100%; padding: 6px 26px 8px; text-align: center; line-height: 1.4;
+  background: #fdfbf6; color: #3a2618; border: 1px solid #c9a35f; border-radius: 16px;
+  box-shadow: inset 0 0 0 3px #fdfbf6, inset 0 0 0 4px rgba(201, 163, 95, .35), 0 12px 26px -16px rgba(40, 20, 10, .55);
+}
+.lb-guest-plate small { display: block; font-size: 12px; color: #7d5e2c; }
+.lb-guest-plate-name {
+  display: block; font-weight: 700; overflow-wrap: anywhere;
+  font-family: var(--intro-item-font, inherit);
+  font-size: var(--intro-item-size, 20px);
+  color: var(--intro-item-color, inherit);
+}
+@media print { .lb-guest-plate { position: static; } }
 
 /* ---- الشاشة الافتتاحية: خلفية صورة أو فيديو ---- */
 .lb-intro { background-image: var(--intro-bg, none); background-size: cover; background-position: center; }
@@ -1769,13 +1782,11 @@ a.lb-social:hover { transform: translateY(-2px); opacity: .85; }
   background: center / cover no-repeat;
 }
 .lb-intro--video .lb-intro-inner { position: relative; z-index: 2; }
-.lb-intro .lb-intro-inner .lb-kicker,
-.lb-intro .lb-intro-inner .lb-intro-name { color: var(--intro-item-color, var(--intro-color, var(--accent))); }
+.lb-intro .lb-intro-inner .lb-kicker { color: var(--intro-item-color, var(--intro-color, var(--accent))); }
 .lb-intro .lb-intro-inner .lb-body { color: var(--intro-item-color, var(--intro-color, var(--muted))); }
 .lb-intro--video .lb-intro-inner,
 .lb-intro--video .lb-intro-inner .lb-kicker,
-.lb-intro--video .lb-intro-inner .lb-body,
-.lb-intro--video .lb-intro-inner .lb-intro-name { color: var(--intro-item-color, var(--intro-color, #fff)); }
+.lb-intro--video .lb-intro-inner .lb-body { color: var(--intro-item-color, var(--intro-color, #fff)); }
 
 /* ------------------------------------------------ قسم HTML مخصص/مستورد */
 /* .lb-inner فليكس بمحاذاة وسط، فأي ابن بيتقلّص لعرض محتواه. القالب

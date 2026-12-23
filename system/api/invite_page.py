@@ -101,7 +101,8 @@ def _allow_framing(response, slug):
 @require_safe
 @ensure_csrf_cookie        # أول POST (التأكيد/كلمة السر) محتاج كوكي csrftoken
 @never_cache
-def invitation_page(request, slug, token=None):
+def invitation_page(request, slug, token=None, name=None):
+    """‎name‎ (في ‎/to/<name>/<token>/‎) للعرض في الرابط بس — الاسم الحقيقي من الرمز."""
     invitation = invite.get_live_invitation(slug)
 
     guest = None

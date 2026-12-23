@@ -30,6 +30,17 @@ describe('InviteApp', () => {
     expect(document.querySelector('footer.lb-footer')!.textContent).toContain('Bahja-invitations')
   })
 
+  it('shows the guest name outside the intro, on personal links only', () => {
+    const boot = payload({ blocks: [hero('ليلى')] })
+    const { unmount } = render(<InviteApp boot={{ mode: 'view', ...boot, guest: { name: 'يوسف', token: 'tok' } }} />)
+    const plate = document.querySelector('.lb-guest-plate')!
+    expect(plate.textContent).toBe('دعوة خاصة إلىيوسف')
+    expect(plate.closest('.lb-intro')).toBeNull()
+    unmount()
+    render(<InviteApp boot={{ mode: 'view', ...boot }} />)
+    expect(document.querySelector('.lb-guest-plate')).toBeNull()
+  })
+
   it('reveals a lazily loaded block (video) once its chunk replaces the placeholder', async () => {
     const watched = new Set<Element>()
     class FakeObserver {

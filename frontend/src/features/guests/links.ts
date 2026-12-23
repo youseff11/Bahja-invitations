@@ -8,6 +8,14 @@
  */
 
 export const personalPath = (slug: string, token: string) => `/i/${slug}/g/${token}/`
+/** نفس الرابط الشخصي واسم المعزوم باين فيه (الرمز في الآخر عشان الرابط ينتهي بحروف لاتيني). */
+export function namedPath(slug: string, name: string, token: string) {
+  const label = name
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, '-')
+    .slice(0, 60)
+    .replace(/^-+|-+$/g, '')
+  return label ? `/i/${slug}/to/${label}/${token}/` : personalPath(slug, token)
+}
 export const venuePath = (slug: string, token: string) => `/i/${slug}/venue/${token}/`
 /** رابط متابعة الردود: أول ‎12‎ حرف من الرمز بس (نفس ‎Invitation.client_code‎ في Django). */
 export const CLIENT_CODE_LENGTH = 12

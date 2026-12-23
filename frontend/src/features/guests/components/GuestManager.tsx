@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { ApiError } from '@/api/client'
 import { useClientGuests } from '../api'
 import { parseGuestList } from '../guestManager'
-import { absoluteUrl, personalPath } from '../links'
+import { absoluteUrl, namedPath } from '../links'
 import { rsvpLabel } from '../scanner/useScanFlow'
 import type { ClientFollowup, ClientGuestInput, ClientGuestRow } from '../types'
 import { CopyButton } from './CopyButton'
@@ -209,7 +209,7 @@ export function GuestManager({ slug, token, manager }: Props) {
                 </li>
               )
             }
-            const link = absoluteUrl(personalPath(slug, row.token))
+            const link = absoluteUrl(namedPath(slug, row.name, row.token))
             return (
               <li key={row.id}>
                 <div className="guest-manager-who">
