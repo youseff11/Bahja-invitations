@@ -24,6 +24,8 @@ export const CLIENT_CODE_LENGTH = 12
 export const clientPath = (slug: string, token: string) =>
   `/i/${slug}/responses/${token.slice(0, CLIENT_CODE_LENGTH)}/`
 export const passPath = (slug: string, token: string) => `/i/${slug}/g/${token}/pass/`
+/** اللي بيتنسخ للضيف: ‎?v=‎ عشان واتساب يجيب معاينة جديدة بدل اللي خزّنها قبل كده. */
+export const passSharePath = (slug: string, token: string) => `${passPath(slug, token)}?v=1`
 
 /** صور الـQR بيقدّمها Django زي ما هي. */
 export const qrSvgUrl = (slug: string, token: string) => `/i/${slug}/g/${token}/qr.svg`

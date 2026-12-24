@@ -10,7 +10,7 @@ from django.test import override_settings
 from django.urls import clear_url_caches, resolve, reverse
 
 from system.api.invite_page import invitation_page, template_page
-from system.spa import client_followup_page, spa_shell, venue_page
+from system.spa import client_followup_page, pass_page, spa_shell, venue_page
 from system.tests.test_api_invite import InviteBase
 
 
@@ -62,10 +62,11 @@ class CutoverTests(InviteBase):
         self.assertIs(resolve(f"/i/{slug}/g/{token}/").func, invitation_page)
         self.assertIs(resolve(f"/templates/{self.template.slug}/preview/").func, template_page)
         for path in ("/", "/login/", "/templates/", "/dashboard/", "/dashboard/invitations/1/editor",
-                     f"/i/{slug}/g/{token}/pass/", "/anything/else"):
+                     "/anything/else"):
             with self.subTest(path=path):
                 self.assertIs(resolve(path).func, spa_shell)
         self.assertIs(resolve(f"/i/{slug}/venue/v/").func, venue_page)
+        self.assertIs(resolve(f"/i/{slug}/g/{token}/pass/").func, pass_page)
         for path in (f"/i/{slug}/client/c/", f"/i/{slug}/responses/c/"):
             with self.subTest(path=path):
                 self.assertIs(resolve(path).func, client_followup_page)
@@ -90,6 +91,23 @@ class CutoverTests(InviteBase):
             self.assertEqual(response["X-Robots-Tag"], "noindex, nofollow")
         html = self.client.get(f"/i/{slug}/venue/{'z' * 30}/").content.decode()
         self.assertNotIn("بوابة القاعة", html)
+
+    def test_pass_link_preview_has_its_own_image_and_the_guest_name(self):
+        slug, token = self.inv.slug, self.guest.token
+        path = f"/i/{slug}/g/{token}/pass/"
+        for query in ("", "?v=1"):
+            response = self.client.get(path + query)
+            html = response.content.decode()
+            self.assertIn(f'<meta property="og:title" content="تصريح دخول {self.guest.name}', html)
+            self.assertIn("images/pass-share-ar", html)
+            self.assertIn(f'content="http://testserver{path}?v=1"', html)
+            self.assertIn('<meta name="robots" content="noindex, nofollow">', html)
+            self.assertEqual(response["X-Robots-Tag"], "noindex, nofollow")
+        html = self.client.get(f"/i/{slug}/g/{'z' * 24}/pass/").content.decode()
+        self.assertNotIn("تصريح دخول", html)
+        type(self.inv).objects.filter(pk=self.inv.pk).update(status="draft")
+        html = self.client.get(path).content.decode()
+        self.assertNotIn(self.guest.name, html)
 
     def test_client_link_preview_says_it_is_the_responses_page(self):
         slug, code = self.inv.slug, self.inv.client_token[:12]

@@ -16,7 +16,7 @@ from django.urls import path, re_path
 
 from . import files
 from .api import invite_page
-from .spa import client_followup_page, spa_shell, venue_page
+from .spa import client_followup_page, pass_page, spa_shell, venue_page
 
 
 def app_prefix_redirect(request, rest=""):
@@ -51,7 +51,7 @@ urlpatterns = [
     path("i/<slug:slug>/responses/<str:token>/", client_followup_page, name="invitation_client_responses"),
     path("i/<slug:slug>/client/<str:token>/", client_followup_page, name="invitation_client_followup"),
     path("i/<slug:slug>/venue/<str:token>/", venue_page, name="invitation_venue"),
-    path("i/<slug:slug>/g/<str:token>/pass/", spa_shell, name="guest_pass"),
+    path("i/<slug:slug>/g/<str:token>/pass/", pass_page, name="guest_pass"),
     path("templates/", spa_shell, name="template_gallery"),
     path("login/", spa_shell, name="login"),
     path("dashboard/", spa_shell, name="dashboard"),

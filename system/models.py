@@ -579,6 +579,8 @@ class Invitation(TimeStampedModel):
     RESPONSES_SHARE_VERSION = 2
     # نفس الفكرة لرابط القاعة (وليها نسخة في ‎frontend/src/features/guests/links.ts‎)
     VENUE_SHARE_VERSION = 1
+    # نفس الفكرة لرابط تصريح الدخول (‎passSharePath‎ في React)
+    PASS_SHARE_VERSION = 1
 
     @property
     def client_code(self) -> str:

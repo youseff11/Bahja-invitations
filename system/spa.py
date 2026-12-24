@@ -142,3 +142,53 @@ def venue_page(request, slug, token):
     response["X-Robots-Tag"] = "noindex, nofollow"
     response["Referrer-Policy"] = "no-referrer"
     return response
+
+
+def _pass_head(request, invitation, guest) -> dict:
+    """معاينة رابط التصريح: صورة تذكرة خاصة بيه واسم الضيف. المكان والساعة مابيتكتبوش
+    هنا — بيبانوا جوّه الصفحة بس. الصورة: ‎docs/covers/pass-share/card.html‎."""
+    from django.templatetags.static import static
+    from django.urls import reverse
+
+    en = (get_language() or "").startswith("en")
+    names = (" & " if en else " و ").join(
+        n for n in [invitation.name_one, invitation.name_two] if n) or invitation.title
+    if en:
+        title = f"Entry pass for {guest.name} | {names}"
+        description = "Your personal entry pass. Open it and show the QR code at the door."
+    else:
+        title = f"تصريح دخول {guest.name} | {names}"
+        description = "تصريح الدخول الخاص بيك — افتحه واعرض رمز الـQR على الباب."
+    return {
+        "title": title,
+        "description": description,
+        "image": {
+            "url": request.build_absolute_uri(static(f"images/pass-share-{'en' if en else 'ar'}.jpg"))
+            + f"?v={invitation.PASS_SHARE_VERSION}",
+            "width": 1200,
+            "height": 630,
+        },
+        "url": request.build_absolute_uri(
+            reverse("guest_pass", kwargs={"slug": invitation.slug, "token": guest.token})
+            + f"?v={invitation.PASS_SHARE_VERSION}"),
+    }
+
+
+@ensure_csrf_cookie
+@never_cache
+@require_safe
+def pass_page(request, slug, token):
+    """‎/i/<slug>/g/<token>/pass/‎: نفس الـshell بمعاينة التصريح. رابط شخصي فدايماً noindex."""
+    from .models import Guest
+
+    guest = (Guest.objects.select_related("invitation__plan")
+             .filter(invitation__slug=slug, token=token).first())
+    live = guest is not None and (guest.invitation.is_live or request.user.is_staff)
+    response = render(request, "spa/shell.html", {
+        "boot": boot_payload(request),
+        "noindex": True,
+        "head": _pass_head(request, guest.invitation, guest) if live else None,
+    })
+    response["X-Robots-Tag"] = "noindex, nofollow"
+    response["Referrer-Policy"] = "no-referrer"
+    return response

@@ -34,7 +34,7 @@ describe('PassHandout', () => {
     show()
     fireEvent.click(screen.getByRole('button', { name: 'نسخ رابط التصريح' }))
     await waitFor(() => expect(fetchMock).toHaveBeenCalled())
-    expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/i/demo/g/tok/pass/`)
+    expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/i/demo/g/tok/pass/?v=1`)
     const [url, init] = fetchMock.mock.calls[0]
     expect([url, init?.method, init?.body]).toEqual(['/api/v1/client/demo/code/passes/4/', 'PATCH', '{"sent":true}'])
   })

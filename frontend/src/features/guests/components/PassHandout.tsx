@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useMarkPassSent } from '../api'
-import { absoluteUrl, passPath, qrPngUrl, qrSvgUrl } from '../links'
+import { absoluteUrl, passSharePath, qrPngUrl, qrSvgUrl } from '../links'
 import type { ClientFollowup } from '../types'
 import { CopyButton } from './CopyButton'
 
@@ -82,7 +82,7 @@ export function PassHandout({ slug, token, rows, canSend }: Props) {
                 <div className="guest-manager-buttons">
                   <CopyButton
                     className={`btn btn--sm ${row.sent ? 'btn--ghost guest-manager-sent' : 'btn--gold'}`}
-                    text={absoluteUrl(passPath(slug, row.token))}
+                    text={absoluteUrl(passSharePath(slug, row.token))}
                     onCopied={() => delivered(row)}
                   >
                     {row.sent ? t('guests.handout.copyAgain') : t('guests.handout.copy')}
