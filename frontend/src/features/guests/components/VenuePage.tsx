@@ -5,7 +5,7 @@ import { useParams } from 'react-router-dom'
 
 import { useDocumentTitle } from '@/lib/useDocumentTitle'
 import { guestKeys, useVenueState, venueMark, venueScan } from '../api'
-import { absoluteUrl, venuePath } from '../links'
+import { absoluteUrl, venueSharePath } from '../links'
 import { ScannerPanel } from '../scanner/ScannerPanel'
 import { useScanFlow } from '../scanner/useScanFlow'
 import type { VenueMarkResponse, VenueRow, VenueState } from '../types'
@@ -223,7 +223,7 @@ export function VenuePage() {
 
         <footer className="venue-foot">
           <p>{t('guests.venue.foot')}</p>
-          <CopyButton className="btn btn--ghost btn--sm" text={absoluteUrl(venuePath(slug, token))}>
+          <CopyButton className="btn btn--ghost btn--sm" text={absoluteUrl(venueSharePath(slug, token))}>
             {t('guests.venue.copyLink')}
           </CopyButton>
         </footer>

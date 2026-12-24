@@ -98,3 +98,47 @@ def client_followup_page(request, slug, token):
     response["X-Robots-Tag"] = "noindex, nofollow"
     response["Referrer-Policy"] = "no-referrer"
     return response
+
+
+def _venue_head(request, invitation) -> dict:
+    """معاينة رابط القاعة: اللي يستلمه على واتساب يعرف إنها صفحة الاستقبال مش الدعوة."""
+    from django.templatetags.static import static
+
+    en = (get_language() or "").startswith("en")
+    names = (" & " if en else " و ").join(
+        n for n in [invitation.name_one, invitation.name_two] if n) or invitation.title
+    if en:
+        title = f"Venue Gate · {names}"
+        description = "Private link for the reception team — scan guest passes and check them in at the door."
+    else:
+        title = f"بوابة القاعة · {names}"
+        description = "رابط خاص بفريق الاستقبال — مسح تصاريح الضيوف وتسجيل دخولهم على الباب."
+    return {
+        "title": title,
+        "description": description,
+        "image": {
+            "url": request.build_absolute_uri(static(f"images/venue-share-{'en' if en else 'ar'}.jpg"))
+            + f"?v={invitation.VENUE_SHARE_VERSION}",
+            "width": 1200,
+            "height": 630,
+        },
+        "url": request.build_absolute_uri(invitation.get_venue_url()),
+    }
+
+
+@ensure_csrf_cookie
+@never_cache
+@require_safe
+def venue_page(request, slug, token):
+    """‎/i/<slug>/venue/<token>/‎: نفس الـshell بمعاينة خاصة. رابط سرّي فدايماً noindex."""
+    from .models import Invitation
+
+    invitation = Invitation.objects.filter(slug=slug, venue_token=token).first()
+    response = render(request, "spa/shell.html", {
+        "boot": boot_payload(request),
+        "noindex": True,
+        "head": _venue_head(request, invitation) if invitation else None,
+    })
+    response["X-Robots-Tag"] = "noindex, nofollow"
+    response["Referrer-Policy"] = "no-referrer"
+    return response

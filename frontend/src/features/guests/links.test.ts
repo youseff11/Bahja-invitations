@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest'
 
-import { namedPath, passPath, personalPath, qrPngUrl, venuePath, whatsappGuestUrl } from './links'
+import { namedPath, passPath, personalPath, qrPngUrl, venuePath, venueSharePath, whatsappGuestUrl } from './links'
 
 describe('guest links', () => {
   it('keeps the shared paths on the original /i/… routes (the ones QR codes encode)', () => {
     expect(personalPath('demo', 'tok')).toBe('/i/demo/g/tok/')
     expect(venuePath('demo', 'v')).toBe('/i/demo/venue/v/')
+    expect(venueSharePath('demo', 'v')).toBe('/i/demo/venue/v/?v=1')
     expect(passPath('demo', 'tok')).toBe('/i/demo/g/tok/pass/')
     expect(qrPngUrl('demo', 'tok')).toBe('/i/demo/g/tok/qr.png')
   })

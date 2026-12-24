@@ -577,6 +577,8 @@ class Invitation(TimeStampedModel):
     # ومعاينته فشلت بيفضل من غير صورة. الرقم ده بيتحط في آخر اللينك (‎?v=‎) وفي رابط الصورة،
     # فلما الصورة تتغيّر ارفعه وكل اللينكات الجديدة تبقى جديدة على واتساب.
     RESPONSES_SHARE_VERSION = 2
+    # نفس الفكرة لرابط القاعة (وليها نسخة في ‎frontend/src/features/guests/links.ts‎)
+    VENUE_SHARE_VERSION = 1
 
     @property
     def client_code(self) -> str:
@@ -604,7 +606,7 @@ class Invitation(TimeStampedModel):
         """رابط بوابة القاعة — ده اللي بيتبعت للقاعة/الاستقبال."""
         return reverse("invitation_venue", kwargs={
             "slug": self.slug, "token": self.venue_token,
-        })
+        }) + f"?v={self.VENUE_SHARE_VERSION}"
 
     def get_document(self) -> dict:
         return blocks_engine.normalize_document(self.document)

@@ -14,6 +14,7 @@ import {
   exportUrl,
   qrSheetRoute,
   venuePath,
+  venueSharePath,
 } from '../links'
 import type { GuestRow } from '../types'
 import { ClientAccessCard } from './ClientAccessCard'
@@ -66,7 +67,7 @@ export function GuestsPage() {
     )
   }
 
-  const venue = absoluteUrl(venuePath(invitation.slug, invitation.venueToken))
+  const venue = absoluteUrl(venueSharePath(invitation.slug, invitation.venueToken))
   const client = absoluteUrl(clientPath(invitation.slug, invitation.clientToken))
 
   const statCards: [number, string][] = [

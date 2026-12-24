@@ -76,7 +76,8 @@ body.ar .chips { flex-direction: row-reverse; }
   <div class="text" id="text"></div>
 </div>
 <script>
-const en = location.hash === '#en';
+const en = location.hash.endsWith('en');
+const venue = location.hash.startsWith('#venue');
 document.body.className = en ? 'en' : 'ar';
 document.getElementById('text').innerHTML = en ? `
   <div class="kicker">PRIVATE · RSVP</div>
@@ -90,6 +91,19 @@ document.getElementById('text').innerHTML = en ? `
   <div class="divider"><i></i><b></b><i></i></div>
   <div class="sub" dir="rtl">صفحتكم الخاصة لمتابعة تأكيدات الحضور<br>ورسائل التهنئة أولاً بأول</div>
   <div class="chips"><span class="chip">تأكيد الحضور</span><span class="chip">عدد الضيوف</span><span class="chip">رسائل التهنئة</span></div>
+`;
+if (venue) document.getElementById('text').innerHTML = en ? `
+  <div class="kicker">PRIVATE · VENUE</div>
+  <div class="title-en">Venue Gate</div>
+  <div class="divider"><i></i><b></b><i></i></div>
+  <div class="sub">For the reception team: scan each<br>guest's pass and check them in at the door</div>
+  <div class="chips"><span class="chip">Scan QR</span><span class="chip">Check-in</span><span class="chip">Guest list</span></div>
+` : `
+  <div class="kicker">PRIVATE · VENUE</div>
+  <div class="title-ar" dir="rtl">بوابة القاعة</div>
+  <div class="divider"><i></i><b></b><i></i></div>
+  <div class="sub" dir="rtl">صفحة الاستقبال لمسح تصاريح الضيوف<br>وتسجيل دخولهم على الباب</div>
+  <div class="chips"><span class="chip">مسح التصريح</span><span class="chip">تسجيل الدخول</span><span class="chip">كشف الضيوف</span></div>
 `;
 </script>
 </body>

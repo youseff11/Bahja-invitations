@@ -125,13 +125,12 @@ def robots_txt(request):
     القواعد تنسيق قياسي بس ميتا ماكانتش بتفهمه وفضلت ترجّع 403.
     الدعوات بتفضل برّه محركات البحث بـ ‎noindex‎ جوّه الصفحة نفسها
     (``_render_invitation_page``)، وده كمان الأصح: جوجل لازم يفتح الصفحة
-    عشان يشوف ‎noindex‎. لوحة العميل ولوحة القاعة (رموز سرية في الرابط)
-    فضلت مقفولة.
+    عشان يشوف ‎noindex‎. رابط العميل القديم (‎/client/‎) فضل مقفول. رابط القاعة
+    مفتوح زي ‎/responses/‎ عشان معاينته تظهر، ومحمي بـ ‎noindex‎ في الهيدر والصفحة.
     """
     lines = [
         "User-agent: *",
         "Disallow: /i/*/client/",
-        "Disallow: /i/*/venue/",
         "Disallow: /dashboard/",
         "Disallow: /admin/",
         "Disallow: /login/",

@@ -4,7 +4,7 @@ import { Link, useParams } from 'react-router-dom'
 import { useSite } from '@/api/hooks'
 import { useDocumentTitle } from '@/lib/useDocumentTitle'
 import { useClientFollowup } from '../api'
-import { absoluteUrl, passPath, qrPngUrl, qrSvgUrl, venuePath } from '../links'
+import { absoluteUrl, passPath, qrPngUrl, qrSvgUrl, venuePath, venueSharePath } from '../links'
 import { rsvpLabel } from '../scanner/useScanFlow'
 import { useNoIndex } from '../useNoIndex'
 import { CopyButton } from './CopyButton'
@@ -59,7 +59,7 @@ export function ClientFollowupPage() {
   }
 
   const { invitation, hasRsvp, hasQr, passByHost, canSendPasses, hasGuestbook, hasAnswers, hasCompanions, guestManager, rsvpRows, messageRows, qrRows, stats } = data
-  const venueLink = absoluteUrl(venuePath(invitation.slug, invitation.venueToken))
+  const venueLink = absoluteUrl(venueSharePath(invitation.slug, invitation.venueToken))
   const names = invitation.nameTwo ? `${invitation.nameOne} ${t('guests.client.and')}${invitation.nameTwo}` : invitation.nameOne
   const answersColumns = 4 + (hasAnswers ? 1 : 0) + (hasCompanions ? 1 : 0)
   const fileNames = names || invitation.slug

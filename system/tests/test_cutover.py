@@ -10,7 +10,7 @@ from django.test import override_settings
 from django.urls import clear_url_caches, resolve, reverse
 
 from system.api.invite_page import invitation_page, template_page
-from system.spa import client_followup_page, spa_shell
+from system.spa import client_followup_page, spa_shell, venue_page
 from system.tests.test_api_invite import InviteBase
 
 
@@ -62,9 +62,10 @@ class CutoverTests(InviteBase):
         self.assertIs(resolve(f"/i/{slug}/g/{token}/").func, invitation_page)
         self.assertIs(resolve(f"/templates/{self.template.slug}/preview/").func, template_page)
         for path in ("/", "/login/", "/templates/", "/dashboard/", "/dashboard/invitations/1/editor",
-                     f"/i/{slug}/g/{token}/pass/", f"/i/{slug}/venue/v/", "/anything/else"):
+                     f"/i/{slug}/g/{token}/pass/", "/anything/else"):
             with self.subTest(path=path):
                 self.assertIs(resolve(path).func, spa_shell)
+        self.assertIs(resolve(f"/i/{slug}/venue/v/").func, venue_page)
         for path in (f"/i/{slug}/client/c/", f"/i/{slug}/responses/c/"):
             with self.subTest(path=path):
                 self.assertIs(resolve(path).func, client_followup_page)
@@ -76,6 +77,19 @@ class CutoverTests(InviteBase):
         self.assertEqual(self.client.get(f"/i/{slug}/g/{token}/").status_code, 200)
         self.assertEqual(self.client.get(f"/i/{slug}/g/{token}/pass/").status_code, 200)
         self.assertEqual(self.client.get(f"/i/{slug}/client/{self.inv.client_token}/").status_code, 200)
+
+    def test_venue_link_preview_has_its_own_image(self):
+        slug, token = self.inv.slug, self.inv.venue_token
+        for query in ("", "?v=1"):
+            response = self.client.get(f"/i/{slug}/venue/{token}/{query}")
+            html = response.content.decode()
+            self.assertIn('<meta property="og:title" content="بوابة القاعة', html)
+            self.assertIn("images/venue-share-ar", html)
+            self.assertIn(f'content="http://testserver/i/{slug}/venue/{token}/?v=1"', html)
+            self.assertIn('<meta name="robots" content="noindex, nofollow">', html)
+            self.assertEqual(response["X-Robots-Tag"], "noindex, nofollow")
+        html = self.client.get(f"/i/{slug}/venue/{'z' * 30}/").content.decode()
+        self.assertNotIn("بوابة القاعة", html)
 
     def test_client_link_preview_says_it_is_the_responses_page(self):
         slug, code = self.inv.slug, self.inv.client_token[:12]

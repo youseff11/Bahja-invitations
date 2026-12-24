@@ -237,7 +237,8 @@ class SharePreviewTests(BaseAppTest):
         self.assertEqual(body.count("User-agent:"), 1)
         self.assertNotIn("Disallow: /i/\n", body)
         self.assertIn("Disallow: /i/*/client/", body)
-        self.assertIn("Disallow: /i/*/venue/", body)
+        # رابط القاعة مفتوح للزاحف عشان صورة المعاينة، ومحمي بـ ‎noindex‎
+        self.assertNotIn("/venue/", body)
 
     def test_invitation_page_is_noindex_for_search_engines(self):
         """الدعوات برّه جوجل بـ ‎noindex‎ بدل ‎robots.txt‎."""

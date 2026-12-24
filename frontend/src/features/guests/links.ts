@@ -17,6 +17,8 @@ export function namedPath(slug: string, name: string, token: string) {
   return label ? `/i/${slug}/to/${label}/${token}/` : personalPath(slug, token)
 }
 export const venuePath = (slug: string, token: string) => `/i/${slug}/venue/${token}/`
+/** اللي بيتنسخ ويتبعت: ‎?v=‎ عشان واتساب يجيب صورة المعاينة (نفس ‎Invitation.VENUE_SHARE_VERSION‎). */
+export const venueSharePath = (slug: string, token: string) => `${venuePath(slug, token)}?v=1`
 /** رابط متابعة الردود: أول ‎12‎ حرف من الرمز بس (نفس ‎Invitation.client_code‎ في Django). */
 export const CLIENT_CODE_LENGTH = 12
 export const clientPath = (slug: string, token: string) =>
