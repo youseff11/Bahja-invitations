@@ -1166,6 +1166,9 @@ a.lb-social:hover { transform: translateY(-2px); opacity: .85; }
 }
 .lb-form { display: flex; flex-direction: column; gap: 14px; text-align: start; }
 .lb-field { display: flex; flex-direction: column; gap: 6px; }
+/* الاسم الأول والتاني جنب بعض */
+.lb-field-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: end; }
+.lb-field-row .lb-field input { width: 100%; min-width: 0; }
 .lb-field > span { font-size: 0.82em; color: var(--muted); letter-spacing: 0.06em; }
 /* الاستثناء مقصود: خيارات الحضور عايشة جوّه ‎.lb-field‎، فالقاعدة دي
    كانت بتمسك أزرار الراديو كمان وتدّيها ‎width:100%‎ وحشو وحدود وخلفية.

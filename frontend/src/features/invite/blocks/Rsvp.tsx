@@ -6,6 +6,7 @@ import { useInvite } from '../context'
 import { Lines } from '../Lines'
 import { DividerOrnament } from '../svg'
 import { Gate, Tail } from './Frame'
+import { splitName } from '../splitName'
 import { parseStyle } from '../style'
 import type { BlockData, RsvpExtras } from '../types'
 
@@ -14,6 +15,9 @@ interface RsvpProps {
   eyebrow?: string
   intro?: string
   name_label?: string
+  first_name_label?: string
+  last_name_label?: string
+  split_name?: boolean
   phone_label?: string
   companions_label?: string
   message_label?: string
@@ -103,6 +107,11 @@ export function Rsvp({ block }: { block: BlockData }) {
     return sent
   })()
 
+  // خانتين الاسم اتضافوا بعد القوالب الإنجليزي، فعنوانهم المخزّن ممكن يكون العربي الافتراضي
+  const label = (text: string | undefined, key: string) =>
+    lang === 'en' && AR_RE.test(text || '') ? t(key) : text
+  const [firstName, lastName] = splitName(guest?.name ?? '')
+
   const show = (text: string, ok: boolean) => {
     setMessage({ text, ok })
     window.setTimeout(() => msgRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 0)
@@ -120,6 +129,9 @@ export function Rsvp({ block }: { block: BlockData }) {
 
     setPhase('sending')
     const fd = new FormData(e.currentTarget)
+    const name = p.split_name
+      ? [fd.get('first_name'), fd.get('last_name')].map((v) => String(v ?? '').trim()).filter(Boolean).join(' ')
+      : (fd.get('name') ?? '')
     const answers: Record<string, string | string[]> = {}
     for (const q of x.questions) {
       answers[q.name] = q.multiple ? (fd.getAll(q.name) as string[]) : String(fd.get(q.name) ?? '')
@@ -128,7 +140,7 @@ export function Rsvp({ block }: { block: BlockData }) {
       const res = await api<RsvpResponse>(x.action.replace(/^\/api\/v1/, ''), {
         method: 'POST',
         body: {
-          name: fd.get('name') ?? '',
+          name,
           phone: fd.get('phone') ?? '',
           status: fd.get('status') ?? 'attending',
           companions: fd.get('companions') ?? 0,
@@ -215,18 +227,47 @@ export function Rsvp({ block }: { block: BlockData }) {
                 onSubmit={submit}
               >
                 <input type="text" name="website" className="lb-hp" tabIndex={-1} autoComplete="off" aria-hidden="true" />
-                <label className="lb-field">
-                  {p.name_label && <span data-ts="name_label">{p.name_label}</span>}
-                  <input
-                    type="text"
-                    name="name"
-                    required
-                    maxLength={120}
-                    autoComplete="name"
-                    defaultValue={guest?.name ?? ''}
-                    disabled={disabled}
-                  />
-                </label>
+                {p.split_name ? (
+                  <div className="lb-field-row">
+                    <label className="lb-field">
+                      <span data-ts="first_name_label">{label(p.first_name_label, 'rsvp.firstName')}</span>
+                      <input
+                        type="text"
+                        name="first_name"
+                        required
+                        maxLength={50}
+                        autoComplete="given-name"
+                        defaultValue={firstName}
+                        disabled={disabled}
+                      />
+                    </label>
+                    <label className="lb-field">
+                      <span data-ts="last_name_label">{label(p.last_name_label, 'rsvp.lastName')}</span>
+                      <input
+                        type="text"
+                        name="last_name"
+                        required
+                        maxLength={60}
+                        autoComplete="family-name"
+                        defaultValue={lastName}
+                        disabled={disabled}
+                      />
+                    </label>
+                  </div>
+                ) : (
+                  <label className="lb-field">
+                    {p.name_label && <span data-ts="name_label">{p.name_label}</span>}
+                    <input
+                      type="text"
+                      name="name"
+                      required
+                      maxLength={120}
+                      autoComplete="name"
+                      defaultValue={guest?.name ?? ''}
+                      disabled={disabled}
+                    />
+                  </label>
+                )}
                 {p.ask_phone && (
                   <label className="lb-field">
                     {p.phone_label && <span data-ts="phone_label">{p.phone_label}</span>}

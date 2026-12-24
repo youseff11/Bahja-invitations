@@ -597,6 +597,16 @@ class RsvpApiTests(InviteBase):
         self.assertNotIn("pass", data)
         self.assertTrue(Guest.objects.filter(invitation=self.inv, name="منى").exists())
 
+    def test_split_name_is_off_until_the_editor_turns_it_on(self):
+        def props():
+            data = self.client.get(f"/api/v1/invitations/{self.inv.slug}/render/").json()
+            return next(b for b in data["blocks"] if b["type"] == "rsvp")["props"]
+        self.assertFalse(props().get("split_name"))
+        self.set_rsvp_props(split_name=True)
+        self.assertTrue(props()["split_name"])
+        self.assertEqual((props()["first_name_label"], props()["last_name_label"]),
+                         ("الاسم الأول", "الاسم الثاني"))
+
     def test_pass_by_host_keeps_the_pass_away_from_the_guest(self):
         self.set_rsvp_props(show_pass=True, pass_by_host=True)
         data = self.rsvp({"name": "منى"}).json()

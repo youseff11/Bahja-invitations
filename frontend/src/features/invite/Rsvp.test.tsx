@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Rsvp } from './blocks/Rsvp'
 import { InviteContext } from './context'
 import { rsvpBlock } from './fixtures'
+import { splitName } from './splitName'
 import { makeT } from './strings'
 
 function renderRsvp(block = rsvpBlock(), ctx: { lang?: 'ar' | 'en'; demo?: boolean } = {}) {
@@ -20,6 +21,39 @@ function respond(status: number, body: unknown) {
     new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } }),
   )
 }
+
+describe('Rsvp split name', () => {
+  beforeEach(() => {
+    document.cookie = 'csrftoken=tok123'
+    Element.prototype.scrollIntoView = vi.fn()
+  })
+  afterEach(() => vi.unstubAllGlobals())
+  const split = { split_name: true, first_name_label: 'الاسم الأول', last_name_label: 'الاسم الثاني' }
+
+  it('shows two fields and sends them as one name', async () => {
+    const fetchMock = vi.fn().mockImplementation(() => respond(200, { ok: true, message: 'تم' }))
+    vi.stubGlobal('fetch', fetchMock)
+    renderRsvp(rsvpBlock(split))
+    expect(document.querySelector('input[name="name"]')).toBeNull()
+    fireEvent.change(screen.getByLabelText('الاسم الأول'), { target: { value: ' منى ' } })
+    fireEvent.change(screen.getByLabelText('الاسم الثاني'), { target: { value: 'عبد الله' } })
+    fireEvent.submit(document.querySelector('form')!)
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled())
+    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit]
+    expect(JSON.parse(String(init.body)).name).toBe('منى عبد الله')
+  })
+
+  it('uses English labels on an English page', () => {
+    renderRsvp(rsvpBlock(split), { lang: 'en' })
+    expect(screen.getByLabelText('First name')).toBeInTheDocument()
+    expect(screen.getByLabelText('Last name')).toBeInTheDocument()
+  })
+
+  it('splits a known guest name', () => {
+    expect(splitName('علي محمد حسن')).toEqual(['علي', 'محمد حسن'])
+    expect(splitName('')).toEqual(['', ''])
+  })
+})
 
 describe('Rsvp', () => {
   beforeEach(() => {

@@ -1123,6 +1123,9 @@ register(
         field("eyebrow", "نص فوق العنوان", "text", "تأكيد الحضور"),
         field("intro", "نص تمهيدي", "textarea", "نرجو تأكيد الحضور قبل الموعد بأسبوع."),
         field("name_label", "عنوان حقل الاسم", "text", "الاسم"),
+        # بيظهروا مكان خانة الاسم لما ‎split_name‎ يتفتح من الإعدادات
+        field("first_name_label", "عنوان خانة الاسم الأول", "text", "الاسم الأول"),
+        field("last_name_label", "عنوان خانة الاسم الثاني", "text", "الاسم الثاني"),
         field("phone_label", "عنوان حقل الهاتف", "text", "رقم الهاتف"),
         field("companions_label", "عنوان حقل المرافقين", "text", "عدد المرافقين"),
         field("message_label", "عنوان حقل الرسالة", "text", "كلمة للعروسين"),
@@ -1151,6 +1154,9 @@ register(
         # يكون للتهنئة بس أو الحضور معروف مسبقاً. الافتراضي «مفعّل» عشان
         # الدعوات المحفوظة قبل الحقل ده تفضل زي ما هي. الرد اللي بيوصل
         # والسؤال مقفول بيتسجّل «حاضر».
+        # خانتين بدل خانة واحدة؛ بيتجمعوا في اسم واحد قبل الإرسال فالكشوف زي ما هي
+        field("split_name", "الاسم الأول والاسم الثاني في خانتين", "toggle", False,
+              group=RSVP_SETTINGS),
         field("ask_status", "السؤال عن الحضور", "toggle", True, group=RSVP_SETTINGS),
         field("ask_phone", "السؤال عن الهاتف", "toggle", True, group=RSVP_SETTINGS),
         field("phone_required", "الهاتف مطلوب", "toggle", False, group=RSVP_SETTINGS),

@@ -27,6 +27,8 @@
   },
   "rsvp": {
     "sending": "Sending…",
+    "firstName": "First name",
+    "lastName": "Last name",
     "sent": "Sent ✓",
     "failed": "Couldn't send, please try again.",
     "connection": "Connection failed, please try again.",
