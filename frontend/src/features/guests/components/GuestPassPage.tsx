@@ -84,7 +84,8 @@ export function GuestPassPage() {
           <a className="pass-btn" href={pngUrl} download>
             {t('guests.pass.download')}
           </a>
-          <Link className="pass-btn pass-btn--ghost" to={personalPath(invitation.slug, guest.token)}>
+          {/* الدعوة ليها entry لوحدها على السيرفر: لازم تحميل صفحة كامل، غير كده الـrouter بيعرض «الصفحة غير موجودة» */}
+          <Link className="pass-btn pass-btn--ghost" to={personalPath(invitation.slug, guest.token)} reloadDocument>
             {t('guests.pass.openInvitation')}
           </Link>
 
