@@ -2738,6 +2738,32 @@ html[lang='en'] .dash-root .tpl-meta {
   to { opacity: 1; transform: none; }
 }
 
+/* ---------------------------------------------------------- ألوان القالب */
+.dash-root .tpl-variant { display: flex; align-items: center; gap: 6px; }
+.dash-root .tpl-variant i {
+  flex: none; width: 12px; height: 12px; border-radius: 50%;
+  background: var(--surface-2); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .2);
+}
+.dash-dialog.variants-dialog { width: min(520px, 100%); max-height: calc(100vh - 36px); overflow-y: auto; }
+.variants-dialog h3 { margin: 0 0 6px; }
+.variants-dialog p { margin: 0 0 14px; font-size: 13px; }
+.variants-list { display: grid; gap: 10px; margin: 0 0 12px; padding: 0; list-style: none; }
+.variants-list li { display: grid; gap: 10px; padding: 10px; border: 1px solid var(--line); border-radius: 12px; }
+.variants-head { display: flex; align-items: center; gap: 10px; }
+.variants-head img, .variants-ph { flex: none; width: 44px; height: 44px; border-radius: 8px; object-fit: cover; background: var(--surface-2); }
+.variants-head strong { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 14px; }
+.variants-head em { font-weight: 400; font-size: 12px; }
+.variants-head label { display: flex; align-items: center; gap: 5px; font-size: 13px; cursor: pointer; }
+.variants-head input[type="radio"] { width: auto; accent-color: var(--accent); }
+.variants-fields { display: grid; grid-template-columns: 46px minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.variants-fields input, .variants-add {
+  width: 100%; min-width: 0; min-height: 40px; padding: 8px 11px; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--surface-2); color: var(--text); font: inherit; font-size: 14px;
+}
+.variants-fields input:focus-visible, .variants-add:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.variants-fields input[type="color"] { height: 100%; padding: 3px; cursor: pointer; }
+.variants-add { margin-bottom: 14px; }
+
 /* ---------------------------------------------------------- قص خلفية القالب */
 .dash-dialog.cover-cropper {
   width: min(380px, 100%);

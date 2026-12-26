@@ -189,10 +189,11 @@ COMPOSE_MAX = 12
 def _compose_state(cfg: SiteSetting) -> dict:
     rows = []
     for t in Template.objects.only("id", "name", "name_en", "is_active", "compose_pieces",
-                                   "cover_image", "cover_url"):
+                                   "cover_image", "cover_url", "variant_of"):
         data = compose.read(t.compose_pieces)
         rows.append({"id": t.pk, "name": t.name, "isActive": t.is_active, "parts": compose.parts(t.compose_pieces),
-                     "intro": (data.get("intro") or {}).get("src", ""), "cover": t.cover_src or ""})
+                     "intro": (data.get("intro") or {}).get("src", ""), "cover": t.cover_src or "",
+                     "variantOf": t.variant_of_id})
     return {"selected": [i for i in (cfg.compose_template_ids or []) if isinstance(i, int)],
             "max": COMPOSE_MAX, "layout": cfg.templates_layout,
             "layouts": [value for value, _ in SiteSetting._meta.get_field("templates_layout").choices],

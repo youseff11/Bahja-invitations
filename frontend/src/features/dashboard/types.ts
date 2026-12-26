@@ -161,9 +161,22 @@ export interface TemplateRow {
   uses: number
   isActive: boolean
   cover: string | null
+  /** لون من قالب تاني (الأساسي) — ‎null‎ = لوحده أو هو الأساسي */
+  variantOf: number | null
+  color: string
+  colorName: string
+  colorNameEn: string
   editorUrl: string
   adminUrl: string
   previewUrl: string
+}
+
+/** قالب في مجموعة ألوان — أول واحد في القايمة هو الأساسي. */
+export interface VariantMember {
+  id: number
+  color: string
+  colorName: string
+  colorNameEn: string
 }
 
 export interface TemplatesResponse {
@@ -350,5 +363,5 @@ export interface ComposeSettings {
   max: number
   layout: TemplatesLayout
   layouts: TemplatesLayout[]
-  templates: { id: number; name: string; isActive: boolean; parts: string[]; intro: string; cover: string }[]
+  templates: { id: number; name: string; isActive: boolean; parts: string[]; intro: string; cover: string; variantOf: number | null }[]
 }

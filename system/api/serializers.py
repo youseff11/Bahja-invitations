@@ -118,4 +118,9 @@ def template_card(template: Template) -> dict:
         "collection": template.collection,
         "cover": template.cover_src or None,
         "isNew": is_new_template(template),
+        # ألوان نفس التصميم: الواجهة بتجمع القوالب اللي ليها نفس الأساسي في كارت واحد
+        "variantOf": template.variant_of_id,
+        "color": template.color,
+        "colorName": template.color_name,
+        "colorNameEn": template.color_name_en,
     }

@@ -1,13 +1,16 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
 import { ApiError } from '@/api/client'
 import { warmPreview } from '@/features/invite/previewPrefetch'
 import { useHistoryState } from '@/lib/useHistoryState'
+import { ColorSwatches } from '../ColorSwatches'
 import { useGallery } from '../hooks'
 import { ScrollChips } from '../ScrollChips'
 import { firstChar, pick, useLang } from '../text'
 import type { PublicTemplate } from '../types'
+import { groupTemplates, type TemplateGroup } from '../variants'
 
 const previewPath = (template: PublicTemplate) => `/templates/${template.slug}/preview/`
 
@@ -57,17 +60,23 @@ function Meta({ template }: { template: PublicTemplate }) {
   )
 }
 
-/** كارت القالب في الرئيسية: الصورة هي البطل — اسم وتصنيف وزرار معاينة، من غير وصف. */
-export function HomeTemplateCard({ template }: { template: PublicTemplate }) {
+/**
+ * كارت القالب في الرئيسية: الصورة هي البطل — اسم وتصنيف وزرار معاينة، من غير وصف.
+ * لو للتصميم ألوان: دواير تحت الاسم بتبدّل الغلاف والمعاينة في نفس الكارت.
+ */
+export function HomeTemplateCard({ group }: { group: TemplateGroup }) {
   const { t } = useTranslation()
   const lang = useLang()
-  const name = pick(lang, template.name, template.nameEn)
+  const [pickedId, setPickedId] = useState(group.main.id)
+  const template = group.members.find((item) => item.id === pickedId) ?? group.main
+  const name = pick(lang, group.main.name, group.main.nameEn)
   return (
     <article className="tpl-card" data-reveal data-reveal-stagger>
       <Cover template={template} name={name} />
       <div className="tpl-body">
         <h3>{name}</h3>
         <Meta template={template} />
+        <ColorSwatches members={group.members} current={template} onPick={(item) => setPickedId(item.id)} />
         <div className="tpl-actions">
           <Link className="btn btn--gold btn--sm" to={previewPath(template)} {...warmProps(template)}>
             {t('public.templates.preview')}
@@ -126,7 +135,7 @@ export function TemplatesSection({ templates, categories, error, mobileColumns =
           </ScrollChips>
         )}
         <div className="grid grid--4 grid--gallery" data-mobile-cols={mobileColumns}>
-          {shown?.map((template) => <HomeTemplateCard key={template.id} template={template} />)}
+          {shown && groupTemplates(shown).map((group) => <HomeTemplateCard key={group.key} group={group} />)}
           {shown?.length === 0 && <p className="empty">{t('public.templates.empty')}</p>}
           {!!failure && (
             <p className="empty" role="alert">

@@ -8,9 +8,11 @@
 from __future__ import annotations
 
 import logging
+import re
 
 from django import forms
-from django.db.models import Count
+from django.db import transaction
+from django.db.models import Count, Q
 from django.http import Http404
 from django.urls import path, reverse
 
@@ -29,6 +31,7 @@ from .dashboard_common import (
 from .http import ApiError, json_body
 
 logger = logging.getLogger(__name__)
+COLOR_RE = re.compile(r"#[0-9a-f]{6}")
 
 
 def _template_row(tpl, labels: dict) -> dict:
@@ -46,6 +49,10 @@ def _template_row(tpl, labels: dict) -> dict:
         "uses": tpl.uses,
         "isActive": tpl.is_active,
         "cover": tpl.cover_src or None,
+        "variantOf": tpl.variant_of_id,
+        "color": tpl.color,
+        "colorName": tpl.color_name,
+        "colorNameEn": tpl.color_name_en,
         "editorUrl": editor_url("templates", tpl.pk),
         "adminUrl": reverse("admin:system_template_change", args=[tpl.pk]),
         "previewUrl": reverse("template_demo", args=[tpl.slug]),
@@ -125,8 +132,67 @@ def template_detail(request, pk):
             409, "template_in_use",
             f"«{tpl.name}» متستخدم في {used} دعوة — اخفيه بدل ما تحذفه.")
     name = tpl.name
-    tpl.delete()
+    with transaction.atomic():
+        # لو ده الأساسي: أول لون تحته ياخد مكانه عشان المجموعة ماتتفكش
+        heir = tpl.variants.only("id").first()
+        if heir:
+            tpl.variants.exclude(pk=heir.pk).update(variant_of=heir)
+        tpl.delete()
     return {"deleted": True, "name": name}
+
+
+VARIANTS_MAX = 8
+
+
+def _variant_text(row: dict, key: str, field: str) -> str:
+    value = str(row.get(key) or "").strip()
+    max_length = Template._meta.get_field(field).max_length
+    if len(value) > max_length:
+        raise ApiError(400, "validation_error", f"اسم اللون أطول من {max_length} حرف.")
+    return value
+
+
+@staff_api("PUT")
+def template_variants(request, pk):
+    """ألوان نفس التصميم: ‎PUT {members: [{id, color, colorName, colorNameEn}]}‎.
+
+    أول واحد هو الأساسي (كارته اللي بيظهر)، والقايمة بتستبدل مجموعة القالب كلها:
+    اللي اتشال منها بيرجع قالب لوحده."""
+    tpl = _get_or_404(pk)
+    rows = json_body(request).get("members")
+    if (not isinstance(rows, list) or not rows
+            or not all(isinstance(r, dict) and type(r.get("id")) is int for r in rows)):
+        raise ApiError(400, "validation_error", "members لازم تكون قايمة قوالب.")
+    if len(rows) > VARIANTS_MAX:
+        raise ApiError(400, "validation_error", f"أقصى عدد {VARIANTS_MAX} ألوان للقالب الواحد.")
+    ids = [r["id"] for r in rows]
+    if len(set(ids)) != len(ids):
+        raise ApiError(400, "validation_error", "فيه قالب متكرر في الألوان.")
+
+    root = tpl.variant_of_id or tpl.pk
+    with transaction.atomic():
+        found = {t.pk: t for t in Template.objects.filter(pk__in=ids).only(
+            "id", "name", "variant_of", "color", "color_name", "color_name_en")}
+        if len(found) != len(ids):
+            raise ApiError(400, "validation_error", "فيه قالب مش موجود في القايمة.")
+        # قالب من مجموعة ألوان تانية (أساسي فيها أو تابع) لازم يتشال منها الأول
+        leads = set(Template.objects.filter(variant_of__in=ids).values_list("variant_of", flat=True))
+        for t in found.values():
+            if (t.variant_of_id or t.pk) != root and (t.variant_of_id or t.pk in leads):
+                raise ApiError(400, "validation_error",
+                               f"«{t.name}» متجمّع مع قالب تاني — شيله من هناك الأول.")
+        for row in rows:
+            t = found[row["id"]]
+            t.color = str(row.get("color") or "").strip().lower()
+            if t.color and not COLOR_RE.fullmatch(t.color):
+                raise ApiError(400, "validation_error", "اللون لازم يكون بالشكل #7a1224.")
+            t.color_name = _variant_text(row, "colorName", "color_name")
+            t.color_name_en = _variant_text(row, "colorNameEn", "color_name_en")
+            t.variant_of_id = None if t.pk == ids[0] else ids[0]
+        Template.objects.filter(Q(variant_of=root) | Q(pk=root)).exclude(pk__in=ids).update(variant_of=None)
+        Template.objects.bulk_update(
+            found.values(), ["variant_of", "color", "color_name", "color_name_en"])
+    return {"id": ids[0], "name": found[ids[0]].name, "count": len(ids)}
 
 
 @staff_api("POST")
@@ -240,6 +306,8 @@ urlpatterns = [
     path("dashboard/templates/<int:pk>/", template_detail, name="api_dashboard_template"),
     path("dashboard/templates/<int:pk>/toggle/", template_toggle,
          name="api_dashboard_template_toggle"),
+    path("dashboard/templates/<int:pk>/variants/", template_variants,
+         name="api_dashboard_template_variants"),
     path("dashboard/templates/<int:pk>/cover/", template_cover,
          name="api_dashboard_template_cover"),
 ]

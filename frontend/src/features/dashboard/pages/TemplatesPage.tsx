@@ -19,6 +19,7 @@ import { CoverCropper } from '../ui/CoverCropper'
 import { InlineEdit } from '../ui/InlineEdit'
 import { useLabels } from '../ui/labels'
 import { PageHead, Pill, usePageTitle } from '../ui/page'
+import { VariantsDialog } from '../ui/VariantsDialog'
 import { QueryState } from '../ui/table'
 import { useToast } from '../ui/Toast'
 
@@ -26,7 +27,7 @@ const VISIBILITY_FILTERS = ['all', 'shown', 'hidden'] as const
 type VisibilityFilter = (typeof VISIBILITY_FILTERS)[number]
 
 /** قايمة «الإجراءات» بتاعة كارت القالب — بتتقفل بالضغط بره أو Escape أو اختيار رابط. */
-function TemplateActionMenu({ template }: { template: TemplateRow }) {
+function TemplateActionMenu({ template, rows }: { template: TemplateRow; rows: TemplateRow[] }) {
   const { t } = useTranslation()
   const toast = useToast()
   const confirm = useConfirm()
@@ -38,6 +39,7 @@ function TemplateActionMenu({ template }: { template: TemplateRow }) {
   const root = useRef<HTMLDivElement>(null)
   const coverInput = useRef<HTMLInputElement>(null)
   const [cropping, setCropping] = useState<File | null>(null)
+  const [colors, setColors] = useState(false)
   const panelId = useId()
 
   useEffect(() => {
@@ -136,6 +138,7 @@ function TemplateActionMenu({ template }: { template: TemplateRow }) {
           onDone={onCropped}
         />
       )}
+      {colors && <VariantsDialog template={template} rows={rows} onClose={() => setColors(false)} />}
       <div
         className="tpl-action-panel"
         id={panelId}
@@ -170,6 +173,16 @@ function TemplateActionMenu({ template }: { template: TemplateRow }) {
             {t('dashboard.templates.removeCover')}
           </button>
         )}
+        <button
+          type="button"
+          role="menuitem"
+          onClick={() => {
+            setOpen(false)
+            setColors(true)
+          }}
+        >
+          {t('dashboard.templates.variants.menu')}
+        </button>
         <button type="button" role="menuitem" onClick={onToggle}>
           {template.isActive ? t('dashboard.templates.hide') : t('dashboard.templates.show')}
         </button>
@@ -180,6 +193,22 @@ function TemplateActionMenu({ template }: { template: TemplateRow }) {
         )}
       </div>
     </div>
+  )
+}
+
+/** سطر تحت القالب بيقول هو لون من مين، أو كام لون متجمّع تحته. */
+function VariantNote({ template, rows }: { template: TemplateRow; rows: TemplateRow[] }) {
+  const { t } = useTranslation()
+  const main = rows.find((row) => row.id === template.variantOf)
+  const colors = rows.filter((row) => row.variantOf === template.id).length
+  if (!main && !colors) return null
+  return (
+    <span className="tpl-meta tpl-variant">
+      <i style={{ background: template.color || undefined }} aria-hidden="true" />
+      {main
+        ? t('dashboard.templates.variants.of', { name: main.name })
+        : t('dashboard.templates.variants.count', { count: colors + 1 })}
+    </span>
   )
 }
 
@@ -359,6 +388,7 @@ export function TemplatesPage() {
                 <span className="tpl-meta" title={labels.source(template.source, template.sourceLabel)}>
                   {t('dashboard.templates.meta', { blocks: template.blocks, uses: template.uses })}
                 </span>
+                <VariantNote template={template} rows={data.results} />
                 <div className="tpl-foot">
                   <select
                     className="tpl-category"
@@ -373,7 +403,7 @@ export function TemplatesPage() {
                       </option>
                     ))}
                   </select>
-                  <TemplateActionMenu template={template} />
+                  <TemplateActionMenu template={template} rows={data.results} />
                 </div>
               </div>
             </article>

@@ -127,6 +127,15 @@ class GalleryApiTests(PublicApiTestCase):
         for key in ("document", "preview_render", "runtime_scripts"):
             self.assertNotIn(key, card)
 
+    def test_cards_carry_colour_group(self):
+        main = Template.objects.create(name="أبيض", sort_order=1)
+        Template.objects.create(name="أحمر", sort_order=2, variant_of=main,
+                                color="#8b1020", color_name="أحمر", color_name_en="Red")
+        first, second = self.client.get("/api/v1/public/templates/").json()["results"]
+        self.assertEqual((first["variantOf"], first["color"]), (None, ""))
+        self.assertEqual((second["variantOf"], second["color"], second["colorName"], second["colorNameEn"]),
+                         (main.pk, "#8b1020", "أحمر", "Red"))
+
     def test_base_templates_endpoint_is_untouched(self):
         Template.objects.create(name="قالب")
         card = self.client.get("/api/v1/templates/").json()["results"][0]

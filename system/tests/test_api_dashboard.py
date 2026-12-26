@@ -583,6 +583,50 @@ class TemplateTests(DashboardApiCase):
         self.assertError(response, 409, "template_in_use")
         self.assertTrue(Template.objects.filter(pk=self.template.pk).exists())
 
+    def _variants(self, pk, *members):
+        return self.send("PUT", f"{BASE}/templates/{pk}/variants/", {"members": list(members)})
+
+    def test_variants_group_colours_under_first_template(self):
+        red = Template.objects.create(name="أحمر", slug="red")
+        blue = Template.objects.create(name="أزرق", slug="blue")
+        main = self.template.pk
+        response = self._variants(
+            main, {"id": main, "color": "#F4EFE6", "colorName": " أبيض ", "colorNameEn": "White"},
+            {"id": red.pk, "color": "#8b1020"}, {"id": blue.pk})
+        self.assertEqual(response.status_code, 200, response.content)
+        rows = {r["id"]: r for r in self.get(f"{BASE}/templates/").json()["results"]}
+        self.assertEqual((rows[main]["variantOf"], rows[main]["color"], rows[main]["colorName"]),
+                         (None, "#f4efe6", "أبيض"))
+        self.assertEqual((rows[red.pk]["variantOf"], rows[red.pk]["color"]), (main, "#8b1020"))
+        self.assertEqual(rows[blue.pk]["variantOf"], main)
+
+        # من كارت لون تابع: الأساسي بيتغيّر، واللي اتشال بيرجع لوحده
+        response = self._variants(red.pk, {"id": red.pk}, {"id": main})
+        self.assertEqual(response.status_code, 200, response.content)
+        groups = dict(Template.objects.values_list("pk", "variant_of"))
+        self.assertEqual(groups, {red.pk: None, main: red.pk, blue.pk: None})
+
+    def test_variants_validation(self):
+        main = self.template.pk
+        red = Template.objects.create(name="أحمر", slug="red")
+        other = Template.objects.create(name="تاني", slug="other")
+        child = Template.objects.create(name="لون التاني", slug="child", variant_of=other)
+        for members in ([], [{"id": "1"}], [{"id": main}, {"id": main}], [{"id": 9999}],
+                        [{"id": main, "color": "red"}], [{"id": main, "colorName": "ا" * 41}],
+                        [{"id": main}, {"id": other.pk}], [{"id": main}, {"id": child.pk}]):
+            self.assertError(self._variants(main, *members), 400, "validation_error")
+        red.refresh_from_db()
+        self.assertIsNone(red.variant_of_id)
+
+    def test_deleting_main_template_keeps_colours_together(self):
+        main = Template.objects.create(name="أساسي", slug="main")
+        a = Template.objects.create(name="أ", slug="a", variant_of=main, sort_order=1)
+        b = Template.objects.create(name="ب", slug="b", variant_of=main, sort_order=2)
+        self.assertEqual(self.send("DELETE", f"{BASE}/templates/{main.pk}/").status_code, 200)
+        a.refresh_from_db()
+        b.refresh_from_db()
+        self.assertEqual((a.variant_of_id, b.variant_of_id), (None, a.pk))
+
     def test_delete_unused_template(self):
         spare = Template.objects.create(name="فاضي", slug="spare")
         response = self.send("DELETE", f"{BASE}/templates/{spare.pk}/")

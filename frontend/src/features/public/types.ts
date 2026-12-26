@@ -17,6 +17,12 @@ export interface PublicTemplate {
   cover: string | null
   /** اتضاف من أقل من أسبوع: الكارت عليه شريط «جديد» */
   isNew?: boolean
+  /** لون من قالب تاني (الأساسي)؛ ‎null‎ = قالب لوحده أو هو الأساسي — ‎variants.ts‎ */
+  variantOf?: number | null
+  /** لون دايرة الاختيار ‎#rrggbb‎ */
+  color?: string
+  colorName?: string
+  colorNameEn?: string
 }
 
 export interface PlanAddon {

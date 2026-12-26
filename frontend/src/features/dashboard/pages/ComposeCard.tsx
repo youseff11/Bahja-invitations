@@ -131,6 +131,11 @@ export function ComposeCard() {
             )}
             <span className="compose-admin-info">
               <strong>{row.name}</strong>
+              {row.variantOf !== null && (
+                <em className="muted">
+                  {t('dashboard.site.compose.variantOf', { name: byId.get(row.variantOf)?.name ?? '' })}
+                </em>
+              )}
               {!row.isActive && <em className="muted">{t('dashboard.site.compose.hidden')}</em>}
             </span>
             <span className="compose-admin-actions">

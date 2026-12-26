@@ -9,6 +9,7 @@ import { ScrollChips } from './ScrollChips'
 import { GalleryFooter } from './sections/SiteFooter'
 import { HomeTemplateCard } from './sections/TemplatesSection'
 import { pick, useLang } from './text'
+import { groupTemplates } from './variants'
 
 /**
  * معرض القوالب بفلتر التصنيف (‎?category=‎). معاينة القالب نفسها صفحة تانية (B3).
@@ -48,7 +49,7 @@ export function GalleryPage() {
             ))}
           </ScrollChips>
           <div className="grid grid--4 grid--gallery" data-mobile-cols="2">
-            {results?.map((template) => <HomeTemplateCard key={template.id} template={template} />)}
+            {results && groupTemplates(results).map((group) => <HomeTemplateCard key={group.key} group={group} />)}
             {results?.length === 0 && <p className="empty">{t('public.gallery.empty')}</p>}
             {gallery.isError && (
               <p className="empty" role="alert">

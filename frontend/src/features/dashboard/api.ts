@@ -28,6 +28,7 @@ import type {
   TrashRow,
   TemplatesResponse,
   TrackRow,
+  VariantMember,
   VideoRow,
   DedupeResult,
 } from './types'
@@ -228,6 +229,18 @@ export function useUpdateTemplate() {
         method: 'PATCH',
         body,
       }),
+  )
+}
+
+/** ألوان نفس التصميم: القايمة بتستبدل مجموعة القالب كلها، وأول واحد هو الأساسي. */
+export function useSaveTemplateVariants() {
+  return useInvalidatingMutation(
+    ({ id, members }: { id: number; members: VariantMember[] }) =>
+      api<{ id: number; name: string; count: number }>(`/dashboard/templates/${id}/variants/`, {
+        method: 'PUT',
+        body: { members },
+      }),
+    [['public']],
   )
 }
 

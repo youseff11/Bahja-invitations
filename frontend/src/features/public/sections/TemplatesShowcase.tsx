@@ -7,7 +7,9 @@ import type { SiteInfo } from '@/api/types'
 import { copyText } from '@/features/editor/panels/slug'
 import { warmPreview } from '@/features/invite/previewPrefetch'
 import { useHistoryState } from '@/lib/useHistoryState'
+import { ColorSwatches } from '../ColorSwatches'
 import { pick, useLang } from '../text'
+import { groupTemplates, swatchStyle } from '../variants'
 import { DynamicIsland } from './DynamicIsland'
 import { PhoneHints } from './PhoneHints'
 import type { ComposeTemplate, PublicTemplate } from '../types'
@@ -46,7 +48,8 @@ export function TemplatesShowcase({ site, templates, chosen, error }: Props) {
   const all = templates ?? []
   const picked = (chosen ?? []).map((c) => all.find((tpl) => tpl.slug === c.slug)).filter(Boolean) as PublicTemplate[]
   // كل القوالب المفعّلة بتظهر دايمًا: اللي الأدمن اختارها الأول بترتيبه، والباقي بعدها بترتيب المعرض
-  const list = [...picked, ...all.filter((tpl) => !picked.includes(tpl))]
+  // ألوان نفس التصميم كارت واحد، والعميل بيبدّل بينها من دواير الألوان
+  const list = groupTemplates([...picked, ...all.filter((tpl) => !picked.includes(tpl))])
 
   // محفوظ في خانة التاريخ: الرجوع من المعاينة الكاملة بيلاقي نفس القالب
   const [stored, setStored] = useHistoryState('showcaseTemplate', '')
@@ -61,9 +64,10 @@ export function TemplatesShowcase({ site, templates, chosen, error }: Props) {
 
   const index = Math.max(
     0,
-    list.findIndex((tpl) => tpl.slug === stored),
+    list.findIndex((group) => group.members.some((tpl) => tpl.slug === stored)),
   )
-  const current = list[index]
+  const group = list[index]
+  const current = group && (group.members.find((tpl) => tpl.slug === stored) ?? group.main)
 
   // المعاينة بتتحمّل بس لما القسم يقرب من الشاشة
   useEffect(() => {
@@ -210,7 +214,7 @@ export function TemplatesShowcase({ site, templates, chosen, error }: Props) {
     setLoading(true)
     setStored(slug)
   }
-  const step = (by: number) => list.length && choose(list[(index + by + list.length) % list.length].slug)
+  const step = (by: number) => list.length && choose(list[(index + by + list.length) % list.length].main.slug)
 
   function onFrameLoad() {
     setLoading(false)
@@ -230,10 +234,12 @@ export function TemplatesShowcase({ site, templates, chosen, error }: Props) {
 
   const nameOf = (tpl: PublicTemplate) => pick(lang, tpl.name, tpl.nameEn)
   const name = current ? nameOf(current) : ''
+  // في رسالة الواتساب: اسم اللون مع القالب عشان الطلب يوصل واضح
+  const colorName = current && group.members.length > 1 ? pick(lang, current.colorName ?? '', current.colorNameEn ?? '') : ''
   const description = current ? pick(lang, current.description, current.descriptionEn) : ''
   const orderUrl =
     current && site.whatsapp.base
-      ? `${site.whatsapp.base}?text=${encodeURIComponent(t('public.showcase.orderMessage', { name }))}`
+      ? `${site.whatsapp.base}?text=${encodeURIComponent(t('public.showcase.orderMessage', { name: colorName ? `${name} (${colorName})` : name }))}`
       : ''
 
   return (
@@ -304,12 +310,19 @@ export function TemplatesShowcase({ site, templates, chosen, error }: Props) {
                 <p className="sc-count">
                   {String(index + 1).padStart(2, '0')} <span>/ {String(list.length).padStart(2, '0')}</span>
                 </p>
-                <h3 className="sc-name">{name}</h3>
+                <h3 className="sc-name">{nameOf(group.main)}</h3>
                 {current.category !== 'none' && current.categoryLabel && (
                   <p className="sc-cat">{current.categoryLabel}</p>
                 )}
                 {description && <p className="sc-desc">{description}</p>}
               </div>
+
+              <ColorSwatches
+                className="sc-swatches"
+                members={group.members}
+                current={current}
+                onPick={(tpl) => choose(tpl.slug)}
+              />
 
               {/* على الكمبيوتر تحت الاسم، وعلى التلفون تحت التلفون على طول */}
               <div className="sc-actions">
@@ -331,11 +344,12 @@ export function TemplatesShowcase({ site, templates, chosen, error }: Props) {
               <p className="sc-hold-hint">{t('public.showcase.holdHint')}</p>
               <div className={'sc-rail-wrap' + (edges.left ? ' is-left' : '') + (edges.right ? ' is-right' : '')}>
                 <div className="sc-rail" ref={rail} role="listbox" aria-label={t('public.showcase.pick')}>
-                  {list.map((tpl) => {
-                    const on = tpl.slug === current.slug
+                  {list.map(({ key, main, members }) => {
+                    const on = key === group.key
+                    const tpl = on ? current : main
                     return (
                       <button
-                        key={tpl.slug}
+                        key={key}
                         type="button"
                         role="option"
                         aria-selected={on}
@@ -361,9 +375,18 @@ export function TemplatesShowcase({ site, templates, chosen, error }: Props) {
                           ) : (
                             <span className="sc-card-ph">{nameOf(tpl).charAt(0)}</span>
                           )}
-                          {tpl.isNew && <span className="sc-new">{t('public.templates.new')}</span>}
+                          {members.some((item) => item.isNew) && (
+                            <span className="sc-new">{t('public.templates.new')}</span>
+                          )}
+                          {members.length > 1 && (
+                            <span className="sc-card-dots" aria-hidden="true">
+                              {members.map((item) => (
+                                <i key={item.id} style={swatchStyle(item)} />
+                              ))}
+                            </span>
+                          )}
                         </span>
-                        <span className="sc-card-name">{nameOf(tpl)}</span>
+                        <span className="sc-card-name">{nameOf(main)}</span>
                       </button>
                     )
                   })}

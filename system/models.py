@@ -9,7 +9,7 @@ from decimal import Decimal
 from urllib.parse import quote
 
 from django.conf import settings
-from django.core.validators import MinValueValidator
+from django.core.validators import MinValueValidator, RegexValidator
 from django.db import DatabaseError, models
 from django.urls import reverse
 from django.utils import timezone
@@ -246,6 +246,15 @@ class Template(TimeStampedModel):
     # حتت القالب لقسم «اعملوا دعوتكم بذوقكم» في الرئيسية: {"intro": "/media/…webp", "ayah": …}
     # (لقطات حقيقية من القالب). الأجزاء المسموحة في ‎COMPOSE_PARTS‎.
     compose_pieces = models.JSONField("حتت قسم «بذوقكم»", default=dict, blank=True)
+
+    # ألوان نفس التصميم: كل لون قالب مستقل بمستنده، واللي ليه ‎variant_of‎ بيتعرض للعميل
+    # جوه كارت القالب الأساسي كدايرة لون. مستوى واحد بس (الأساسي نفسه ‎variant_of‎ بتاعه فاضي).
+    variant_of = models.ForeignKey("self", on_delete=models.SET_NULL, null=True, blank=True,
+                                   related_name="variants", verbose_name="لون من قالب")
+    color = models.CharField("لون الدايرة", max_length=7, blank=True,
+                             validators=[RegexValidator(r"^#[0-9a-fA-F]{6}$", "اكتب اللون بالشكل #7a1224.")])
+    color_name = models.CharField("اسم اللون", max_length=40, blank=True)
+    color_name_en = models.CharField("اسم اللون (EN)", max_length=40, blank=True)
 
     is_active = models.BooleanField("معروض للعملاء", default=True)
     sort_order = models.PositiveIntegerField("الترتيب", default=0)
