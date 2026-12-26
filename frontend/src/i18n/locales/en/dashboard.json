@@ -414,6 +414,20 @@
       "doneFreed": "Freed {{size}} MB of disk space."
     }
   },
+  "samples": {
+    "title": "Samples",
+    "hint": "Every invitation under its template name. Tap one to open it, or press and hold to copy its link.",
+    "search": "Search by template or couple…",
+    "template": "Template",
+    "allTemplates": "All templates",
+    "none": "No invitations yet.",
+    "noMatch": "No matching invitations.",
+    "copy": "Copy link",
+    "copyOf": "Copy the link of {{name}} ({{names}})",
+    "copied": "Copied the link of “{{name}}” ({{names}}).",
+    "closed": "“{{name}}” is not live, so its link won't open for the customer. Publish it first.",
+    "expired": "Expired"
+  },
   "images": {
     "pageTitle": "Image library",
     "title": "Image library",

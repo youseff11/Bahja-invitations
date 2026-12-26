@@ -21,6 +21,7 @@ import type {
   PlanQuickBody,
   PlanRow,
   PlansResponse,
+  SampleRow,
   SettlementInfo,
   SiteResponse,
   SiteValues,
@@ -43,6 +44,7 @@ export const dashKeys = {
   invitations: (filters: InvitationFilters) => [...ROOT, 'invitations', filters] as const,
   invitationOptions: [...ROOT, 'invitation-options'] as const,
   invitationsTrash: [...ROOT, 'invitations-trash'] as const,
+  samples: [...ROOT, 'samples'] as const,
   templates: [...ROOT, 'templates'] as const,
   library: (kind: LibraryKind) => [...ROOT, 'library', kind] as const,
   videos: [...ROOT, 'videos'] as const,
@@ -83,6 +85,11 @@ export const dashQueries = {
       queryKey: dashKeys.invitations(filters),
       queryFn: () => api<InvitationsResponse>('/dashboard/invitations/', { query: { ...filters } }),
     }),
+  samples: () =>
+    queryOptions({
+      queryKey: dashKeys.samples,
+      queryFn: () => api<{ results: SampleRow[] }>('/dashboard/invitations/samples/'),
+    }),
   templates: () => queryOptions({ queryKey: dashKeys.templates, queryFn: () => api<TemplatesResponse>('/dashboard/templates/') }),
   plans: () => queryOptions({ queryKey: dashKeys.plans, queryFn: () => api<PlansResponse>('/dashboard/plans/') }),
   site: () => queryOptions({ queryKey: dashKeys.site, queryFn: () => api<SiteResponse>('/dashboard/site/') }),
@@ -111,6 +118,10 @@ export function useOrders(status: string) {
 
 export function useInvitations(filters: InvitationFilters) {
   return useQuery({ ...dashQueries.invitations(filters), placeholderData: keepPreviousData })
+}
+
+export function useSamples() {
+  return useQuery(dashQueries.samples())
 }
 
 export function useInvitationOptions() {

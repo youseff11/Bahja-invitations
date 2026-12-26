@@ -190,6 +190,7 @@ export function Header() {
               {t('public.nav.faq')}
             </Link>
             {user?.isStaff && <Link to="/dashboard">{t('public.nav.dashboard')}</Link>}
+            {user?.isStaff && <Link to="/dashboard/samples">{t('public.nav.samples')}</Link>}
             {orderCta('btn btn--gold btn--sm nav-cta-inline')}
           </nav>
 

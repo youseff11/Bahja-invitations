@@ -13,6 +13,7 @@ const InvitationsPage = lazy(() => import('./pages/InvitationsPage').then((m) =>
 const InvitationNewPage = lazy(() =>
   import('./pages/InvitationNewPage').then((m) => ({ default: m.InvitationNewPage })),
 )
+const SamplesPage = lazy(() => import('./pages/SamplesPage').then((m) => ({ default: m.SamplesPage })))
 const TemplatesPage = lazy(() => import('./pages/TemplatesPage').then((m) => ({ default: m.TemplatesPage })))
 const TemplateNewPage = lazy(() => import('./pages/TemplateNewPage').then((m) => ({ default: m.TemplateNewPage })))
 const FontsPage = lazy(() => import('./pages/FontsPage').then((m) => ({ default: m.FontsPage })))
@@ -29,6 +30,7 @@ const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage').then((m) => ({ 
 export const dashboardRoutes: RouteObject[] = [
   { path: 'invitations', element: <InvitationsPage /> },
   { path: 'invitations/new', element: <InvitationNewPage /> },
+  { path: 'samples', element: <SamplesPage /> },
   { path: 'templates', element: <TemplatesPage /> },
   { path: 'templates/new', element: <TemplateNewPage /> },
   { path: 'fonts', element: <FontsPage /> },

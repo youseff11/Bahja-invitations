@@ -256,6 +256,35 @@ def invitation_purge(request, pk):
     return {"deleted": True, "title": title}
 
 
+# ---------------------------------------------------------------- النماذج
+def _sample_row(inv) -> dict:
+    return {
+        "id": inv.pk,
+        "templateId": inv.template_id,
+        "templateName": inv.template.display_name,
+        "cover": inv.template.cover_src or None,
+        "names": " & ".join(n for n in (inv.name_one.strip(), inv.name_two.strip()) if n)
+                 or inv.title,
+        "eventType": inv.event_type,
+        "status": inv.status,
+        "isLive": inv.is_live,
+        "url": inv.get_absolute_url(),
+    }
+
+
+@staff_api("GET")
+def invitations_samples(request):
+    """صفحة «نماذج»: كل الدعوات باسم قالبها وغلافه، عشان عيّنة تتبعت لعميل بسرعة.
+
+    الشغّالة الأول (رابطها بيفتح عند العميل)، ودعوات نفس القالب جنب بعض والأحدث قبل.
+    """
+    Invitation.draft_unpaid_overdue()
+    rows = (Invitation.objects.select_related("template")
+            .defer("document", *(f"template__{field}" for field in TEMPLATE_HEAVY_FIELDS))
+            .order_by("template__sort_order", "template_id", "-created_at", "-id"))
+    return {"results": sorted((_sample_row(inv) for inv in rows), key=lambda r: not r["isLive"])}
+
+
 def _get_or_404(pk, queryset=None):
     try:
         return (queryset or Invitation.objects.all()).get(pk=pk)
@@ -349,6 +378,8 @@ urlpatterns = [
          name="api_dashboard_invitation"),
     path("dashboard/invitations/<int:pk>/duplicate/", invitation_duplicate,
          name="api_dashboard_invitation_duplicate"),
+    path("dashboard/invitations/samples/", invitations_samples,
+         name="api_dashboard_invitations_samples"),
     path("dashboard/invitations/trash/", invitations_trash,
          name="api_dashboard_invitations_trash"),
     path("dashboard/invitations/<int:pk>/restore/", invitation_restore,

@@ -37,6 +37,7 @@ def _endpoints(ids):
         ("GET", f"{BASE}/invitations/options/"),
         ("DELETE", f"{BASE}/invitations/{ids['invitation']}/"),
         ("POST", f"{BASE}/invitations/{ids['invitation']}/duplicate/"),
+        ("GET", f"{BASE}/invitations/samples/"),
         ("GET", f"{BASE}/invitations/trash/"),
         ("POST", f"{BASE}/invitations/{ids['invitation']}/restore/"),
         ("DELETE", f"{BASE}/invitations/{ids['invitation']}/purge/"),
@@ -276,6 +277,32 @@ class InvitationTests(DashboardApiCase):
         self.assertEqual(by_template["filters"]["template"], str(self.template.pk))
         junk = self.get(f"{BASE}/invitations/", template="abc").json()
         self.assertEqual(junk["filters"]["template"], "")
+
+    def test_samples_show_the_template_and_put_open_links_first(self):
+        self.template.cover_url = "https://example.com/cover.jpg"
+        self.template.save()
+        first = Template.objects.create(name="أول قالب", slug="first", sort_order=0)
+        Template.objects.filter(pk=self.template.pk).update(sort_order=5)
+        draft = Invitation.objects.create(customer=self.customer, template=first,
+                                          name_one="سارة", status="draft")
+        trashed = Invitation.objects.create(customer=self.customer, template=first,
+                                            name_one="ممسوحة", deleted_at=timezone.now())
+        rows = self.get(f"{BASE}/invitations/samples/").json()["results"]
+        self.assertEqual([r["id"] for r in rows], [self.invitation.pk, draft.pk])
+        self.assertNotIn(trashed.pk, [r["id"] for r in rows])
+        self.assertEqual(rows[0], {
+            "id": self.invitation.pk, "templateId": self.template.pk,
+            "templateName": "ذهبي كلاسيكي", "cover": "https://example.com/cover.jpg",
+            "names": "ليلى & أحمد", "eventType": self.invitation.event_type,
+            "status": "published", "isLive": True, "url": f"/i/{self.invitation.slug}/",
+        })
+        self.assertEqual((rows[1]["isLive"], rows[1]["cover"]), (False, None))
+
+    def test_samples_mark_an_expired_invitation_as_closed(self):
+        self.invitation.expires_at = timezone.now() - timedelta(days=1)
+        self.invitation.save()
+        row = self.get(f"{BASE}/invitations/samples/").json()["results"][0]
+        self.assertEqual((row["status"], row["isLive"]), ("published", False))
 
     def test_counts(self):
         Guest.objects.create(invitation=self.invitation, name="ضيف 1")
