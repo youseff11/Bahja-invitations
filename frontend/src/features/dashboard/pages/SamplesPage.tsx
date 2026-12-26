@@ -6,6 +6,8 @@ import { matches } from '@/features/guests/client/search'
 
 import { useSamples, useStarSample } from '../api'
 import type { SampleRow } from '../types'
+import { useLabels } from '../ui/labels'
+import { MAIN_OCCASIONS, occasionsOf } from '../ui/occasions'
 import { PageHead, Pill, usePageTitle } from '../ui/page'
 import { QueryState } from '../ui/table'
 import { TemplatePicker, type TemplateChoice } from '../ui/TemplatePicker'
@@ -15,7 +17,8 @@ import { useLongPress } from '../ui/useLongPress'
 /**
  * «نماذج»: كل الدعوات باسم قالبها وبغلافها هي. ضغطة بتفتح الدعوة، وضغطة مطوّلة (أو زرار النسخ)
  * بتنسخ رابطها عشان يتبعت لعميل طلب عيّنة. النجمة بتحطها في المفضلة، و«المفضلة» بتشتغل مع
- * القالب المختار: مفضلة كل القوالب، أو مفضلة قالب واحد. الدعوة المقفولة مابتتنسخش: رابطها مش هيفتح عنده.
+ * القالب المختار: مفضلة كل القوالب، أو مفضلة قالب واحد. وفوقهم نوع المناسبة (فرح / خطوبة / كتب كتاب).
+ * العدد على كل اختيار بيحسب باقي الاختيارات. الدعوة المقفولة مابتتنسخش: رابطها مش هيفتح عنده.
  */
 export function SamplesPage() {
   const { t } = useTranslation()
@@ -23,9 +26,25 @@ export function SamplesPage() {
   const [query, setQuery] = useState('')
   const [template, setTemplate] = useState<number | null>(null)
   const [favoritesOnly, setFavoritesOnly] = useState(false)
+  const [occasion, setOccasion] = useState<string | null>(null)
+  const labels = useLabels()
   usePageTitle(t('dashboard.samples.title'))
 
-  const rows = useMemo(() => samples.data?.results ?? [], [samples.data])
+  const allRows = useMemo(
+    () => (samples.data?.results ?? []).map((row) => ({ ...row, occasions: occasionsOf(row.eventType) })),
+    [samples.data],
+  )
+  const rows = useMemo(
+    () => (occasion === null ? allRows : allRows.filter((row) => row.occasions.includes(occasion))),
+    [allRows, occasion],
+  )
+  // التلاتة الأساسيين ظاهرين دايمًا، وأي نوع تاني بيظهر لو فيه دعوة منه
+  const occasions = [...new Set([...MAIN_OCCASIONS, ...allRows.flatMap((row) => row.occasions)])]
+  const occasionName = (key: string) =>
+    (MAIN_OCCASIONS as readonly string[]).includes(key) ? t(`dashboard.samples.occasions.${key}`) : labels.eventType(key)
+  const countable = allRows.filter(
+    (row) => (template === null || row.templateId === template) && (!favoritesOnly || row.favorite),
+  )
   const templates = useMemo(() => {
     const byId = new Map<number, TemplateChoice>()
     for (const row of rows) {
@@ -33,19 +52,23 @@ export function SamplesPage() {
       if (!favoritesOnly || row.favorite) entry.count += 1
       byId.set(row.templateId, entry)
     }
-    // في المفضلة: القوالب اللي فيها نجوم بس، والمختار بيفضل ظاهر حتى لو فاضي
+    const picked = allRows.find((row) => row.templateId === template)
+    if (picked && !byId.has(picked.templateId)) {
+      byId.set(picked.templateId, { id: picked.templateId, name: picked.templateName, cover: picked.templateCover, count: 0 })
+    }
+    // القوالب اللي فيها دعوات من المختار بس، والقالب المختار بيفضل ظاهر حتى لو فاضي
     return [...byId.values()]
       .filter((entry) => entry.count > 0 || entry.id === template)
       .sort((a, b) => a.name.localeCompare(b.name))
-  }, [rows, favoritesOnly, template])
+  }, [allRows, rows, favoritesOnly, template])
   const inTemplate = rows.filter((row) => template === null || row.templateId === template)
   const favorites = inTemplate.filter((row) => row.favorite)
   const pool = favoritesOnly ? favorites : inTemplate
-  const visible = pool.filter((row) => matches(query, row.templateName, row.names, row.eventType))
+  const visible = pool.filter((row) => matches(query, row.templateName, row.names, row.eventType, ...row.occasions.map(occasionName)))
 
   function emptyText() {
-    if (rows.length === 0) return t('dashboard.samples.none')
-    if (pool.length > 0 || !favoritesOnly) return t('dashboard.samples.noMatch')
+    if (allRows.length === 0) return t('dashboard.samples.none')
+    if (pool.length > 0 || !favoritesOnly || occasion !== null) return t('dashboard.samples.noMatch')
     const name = templates.find((entry) => entry.id === template)?.name
     return name ? t('dashboard.samples.noFavoritesOf', { name }) : t('dashboard.samples.noFavorites')
   }
@@ -78,6 +101,18 @@ export function SamplesPage() {
         </div>
         <TemplatePicker choices={templates} value={template} onChange={setTemplate} />
       </div>
+      {allRows.length > 0 && (
+        <div className="sample-kinds" role="group" aria-label={t('dashboard.samples.occasion')}>
+          <button type="button" aria-pressed={occasion === null} onClick={() => setOccasion(null)}>
+            {t('dashboard.samples.allOccasions')} <small>{countable.length}</small>
+          </button>
+          {occasions.map((key) => (
+            <button key={key} type="button" aria-pressed={occasion === key} onClick={() => setOccasion(key)}>
+              {occasionName(key)} <small>{countable.filter((row) => row.occasions.includes(key)).length}</small>
+            </button>
+          ))}
+        </div>
+      )}
 
       <QueryState loading={samples.isPending} error={samples.isError} />
       {samples.data && visible.length === 0 && (

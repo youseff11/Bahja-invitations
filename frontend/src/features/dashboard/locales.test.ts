@@ -46,6 +46,7 @@ describe('dashboard locales', () => {
       ...['builtin', 'editor', 'import'].map((v) => `sources.${v}`),
       ...['normal', 'italic'].map((v) => `fontStyles.${v}`),
       ...['زفاف', 'خطوبة', 'كتب كتاب', 'حنة', 'عيد ميلاد', 'تخرّج', 'عقيقة'].map((v) => `eventTypes.${v}`),
+      ...['wedding', 'engagement', 'katb_ketab'].map((v) => `samples.occasions.${v}`),
       ...['home', 'invitations', 'templates', 'fonts', 'music', 'images', 'videos', 'intros', 'orders', 'plans', 'analytics'].map((v) => `nav.${v}`),
       ...['invitations', 'published', 'ordersNew', 'customers', 'templates', 'guests', 'attending', 'views'].map((v) => `home.stats.${v}`),
       ...['fonts', 'music', 'intros'].flatMap((kind) => ['confirmDelete', 'deleted', 'shownDone', 'hiddenDone'].map((v) => `${kind}.${v}`)),

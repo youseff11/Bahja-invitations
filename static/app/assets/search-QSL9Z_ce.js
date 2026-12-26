@@ -1,1 +1,0 @@
-var e=e=>e.toLowerCase().replace(/[\u064B-\u0652\u0670\u0640]/g,``).replace(/[أإآٱ]/g,`ا`).replace(/ى/g,`ي`).replace(/ة/g,`ه`).replace(/\s+/g,` `).trim(),t=(t,...n)=>{let r=e(t);return!r||n.some(t=>e(t).includes(r))};export{t};

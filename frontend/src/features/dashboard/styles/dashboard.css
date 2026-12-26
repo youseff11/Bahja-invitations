@@ -3489,6 +3489,18 @@ html[lang='en'] .dash-root .tpl-meta {
 .dash-root .sample-seg small { font-size: 12px; opacity: 0.7; }
 .dash-root .sample-star-ico { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
 
+/* نوع المناسبة: فرح / خطوبة / كتب كتاب — صف واحد بيتسحب على الموبايل */
+.dash-root .sample-kinds { display: flex; gap: 8px; margin: 0 0 18px; padding: 3px; overflow-x: auto; scrollbar-width: none; }
+.dash-root .sample-kinds::-webkit-scrollbar { display: none; }
+.dash-root .sample-kinds button {
+  display: inline-flex; flex: none; align-items: center; gap: 7px; height: 40px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--surface); color: var(--text); font: inherit; font-size: 14.5px; white-space: nowrap; cursor: pointer; transition: border-color 0.18s ease;
+}
+.dash-root .sample-kinds button:hover { border-color: var(--lux-gold); }
+.dash-root .sample-kinds button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.dash-root .sample-kinds button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.dash-root .sample-kinds small { font-size: 12px; opacity: 0.7; }
+
 /* اختيار القالب بصورته */
 .dash-root .tpick { position: relative; }
 .dash-root .tpick-btn {

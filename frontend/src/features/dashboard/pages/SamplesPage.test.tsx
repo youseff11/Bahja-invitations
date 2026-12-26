@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { act, cleanup, createEvent, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, createEvent, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -32,6 +32,7 @@ const ROWS = [
 
 let writeText: ReturnType<typeof vi.fn>
 let patchStatus = 200
+let rows = ROWS
 const patches: unknown[] = []
 
 async function setup() {
@@ -46,7 +47,7 @@ async function setup() {
         })
       }
       const found = String(input).includes('/dashboard/invitations/samples/')
-      return new Response(JSON.stringify(found ? { results: ROWS } : {}), {
+      return new Response(JSON.stringify(found ? { results: rows } : {}), {
         status: found ? 200 : 404,
         headers: { 'Content-Type': 'application/json' },
       })
@@ -61,7 +62,7 @@ async function setup() {
       </MemoryRouter>
     </QueryClientProvider>,
   )
-  await screen.findByRole('link', { name: /White Lace/ })
+  await screen.findAllByRole('link', { name: /White Lace/ })
   vi.useFakeTimers()
 }
 
@@ -80,6 +81,7 @@ beforeAll(() => {
 })
 beforeEach(() => {
   patchStatus = 200
+  rows = ROWS
   patches.length = 0
   writeText = vi.fn().mockResolvedValue(undefined)
   Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
@@ -205,6 +207,45 @@ describe('SamplesPage', () => {
     fireEvent.click(screen.getByRole('button', { name: /^المفضلة/ }))
     expect(screen.queryByRole('link')).toBeNull()
     expect(screen.getByText(/مفيش مفضلة من قالب «White Lace»/)).toBeInTheDocument()
+  })
+
+  const kind = (name: RegExp) =>
+    within(screen.getByRole('group', { name: 'نوع المناسبة' })).getByRole('button', { name })
+
+  it('filters by occasion, counting «عقد قران» as «كتب كتاب»', async () => {
+    rows = [
+      row(1),
+      row(2, { eventType: 'خطوبة', templateId: 2, templateName: 'First Dance', favorite: true }),
+      row(3, { eventType: 'عقد قران' }),
+      row(4, { eventType: 'كتب كتاب' }),
+      row(5, { eventType: 'عقد قران وزفاف' }),
+      row(6, { eventType: 'عيد ميلاد' }),
+    ]
+    await setup()
+    const kinds = within(screen.getByRole('group', { name: 'نوع المناسبة' })).getAllByRole('button')
+    expect(kinds.map((b) => b.textContent)).toEqual(['كل المناسبات 6', 'فرح 2', 'خطوبة 1', 'كتب كتاب 3', 'عيد ميلاد 1'])
+    fireEvent.click(kind(/كتب كتاب/))
+    expect(kind(/كتب كتاب/)).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['/i/demo-3/', '/i/demo-4/', '/i/demo-5/'])
+    fireEvent.click(kind(/كل المناسبات/))
+    expect(screen.getAllByRole('link')).toHaveLength(6)
+  })
+
+  it('combines the occasion with the template and the favorites', async () => {
+    rows = [row(1), row(2, { eventType: 'خطوبة', templateId: 2, templateName: 'First Dance', favorite: true })]
+    await setup()
+    fireEvent.click(kind(/خطوبة/))
+    fireEvent.click(picker())
+    expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['كل القوالب1', 'First Dance1'])
+    fireEvent.click(screen.getByRole('option', { name: /First Dance/ }))
+    fireEvent.click(kind(/فرح/))
+    expect(kind(/فرح/)).toHaveTextContent('0')
+    expect(screen.queryByRole('link')).toBeNull()
+    expect(screen.getByText('مفيش دعوات مطابقة.')).toBeInTheDocument()
+    expect(picker()).toHaveTextContent('First Dance')
+    fireEvent.click(kind(/خطوبة/))
+    fireEvent.click(screen.getByRole('button', { name: /^المفضلة/ }))
+    expect(screen.getAllByRole('link')).toHaveLength(1)
   })
 
   it('stars an invitation right away and saves it', async () => {
