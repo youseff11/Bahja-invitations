@@ -31,3 +31,5 @@ frontend/e2e/routes.local.json
 frontend/e2e/baseline/
 media.zip
 media
+# أدوات فيديو الدعوة
+tools/invitation-video/node_modules/

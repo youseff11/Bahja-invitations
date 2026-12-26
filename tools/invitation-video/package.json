@@ -1,0 +1,6 @@
+{
+  "name": "bahja-invitation-video",
+  "private": true,
+  "type": "module",
+  "dependencies": { "playwright-core": "1.55.0" }
+}
