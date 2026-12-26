@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        template: [first-dance, template-9, template-11, template-2, bordeaux-rose, template-6, wildflower-night, burgundy-blueprint]
+        template: [first-dance, template-9, template-6, wildflower-night, bordeaux-rose, white-lace, rose-garden, turquoise-pearl]
     defaults:
       run:
         working-directory: tools/invitation-video
@@ -21,7 +21,7 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-noto-color-emoji > /dev/null
       - run: |
           node -e "fetch('https://www.bahja-invitations.com/api/v1/site/',{headers:{'User-Agent':'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36',Referer:'https://www.bahja-invitations.com/'}}).then(r=>console.log('api',r.status,r.headers.get('content-type')))"
-          node local.mjs https://www.bahja-invitations.com/templates/${{ matrix.template }}/preview/ out.mp4 4
+          node local.mjs https://www.bahja-invitations.com/templates/${{ matrix.template }}/preview/ out.mp4 5
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.template }}

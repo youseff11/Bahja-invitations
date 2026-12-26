@@ -8,7 +8,7 @@ import { chromium } from 'playwright-core'
 const W = 432, H = 768, SCALE = 2.5 // = 1080×1920
 const UA = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36'
 
-export async function capture({ url, out, slow = 6, limit = 80, onProgress = () => {} }) {
+export async function capture({ url, out, slow = 5, limit = 80, onProgress = () => {} }) {
   fs.mkdirSync(out, { recursive: true })
   const browser = await chromium.launch({
     channel: 'chrome', // كروم الحقيقي: ‎Chromium‎ بتاع Playwright مابيشغّلش H.264
@@ -156,7 +156,10 @@ function prepare() {
 
 /** جولة هادية على الأقسام: القسم القصير بيقف قدامه على قد كلامه، والطويل بيعدّي عليه بتمرير متصل. */
 async function tour({ limit }) {
-  for (const type of ['wheel', 'touchstart', 'pointerdown']) window.dispatchEvent(new Event(type, { bubbles: true })) // يوقف التمرير التلقائي
+  // التمرير التلقائي بتاع الدعوة بيتخانق مع الجولة. الحدث من body: المستمع بيتأكد إن الهدف عنصر
+  const stopAutoScroll = () => document.body.dispatchEvent(new Event('wheel', { bubbles: true }))
+  window.scrollBy = () => {}
+  stopAutoScroll()
   const wait = (ms) => new Promise((done) => setTimeout(done, ms))
   const top = (el) => el.getBoundingClientRect().top + scrollY
   const end = () => document.documentElement.scrollHeight - innerHeight
@@ -173,7 +176,7 @@ async function tour({ limit }) {
     }
     requestAnimationFrame(step)
   })
-  const visible = (el) => { const b = el.getBoundingClientRect(); return b.width > 24 && b.height > 24 && getComputedStyle(el).visibility !== 'hidden' }
+  const visible = (el) => { const b = el.getBoundingClientRect(); return b.width > 10 && b.height > 8 && getComputedStyle(el).visibility !== 'hidden' }
   const digits = (s) => Number(s.replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
   const label = (el) => (el.getAttribute('aria-label') || el.textContent || '').trim()
   /** القسم اللي بيتفتح أو بيتقلّب بالضغط: كام ضغطة وعلى إيه. */
@@ -218,10 +221,14 @@ async function tour({ limit }) {
     for (let i = 0; i < plan.times; i++) {
       const at = plan.target.getBoundingClientRect()
       await window.__tap(at.left + at.width / 2, at.top + at.height / 2)
-      await wait(plan.times > 1 ? 1500 * Math.max(0.75, pace) : 1500)
+      await wait(plan.times > 1 ? 1500 * Math.max(0.75, pace) : 2300)
     }
     if (plan.times === 1) await settle(section)
   }
+  /** آخر كلام أو صورة في القسم: اللي بعدها زخرفة أو مكان الخريطة المخفية. */
+  const contentEnd = (el) => Math.max(...[...el.querySelectorAll('*')]
+    .filter((x) => (x.matches('img,video') || (!x.children.length && x.textContent.trim() && !x.closest('style,script'))) && visible(x))
+    .map((x) => x.getBoundingClientRect().bottom + scrollY), top(el))
   const words = (el) => (el.innerText || '').split(/\s+/).filter(Boolean).length
   const hold = (n) => Math.min(4200, 1700 + n * 110)
   // حركة لسه شغالة في القسم (كارت بيطلع من ظرف، كلام بيتكتب): نستناها تخلص وبعدها ثانية للقراية
@@ -242,6 +249,7 @@ async function tour({ limit }) {
   await wait(2600) // أول قسم لسه بيظهر بعد الافتتاحية
   if (sections[0]) await settle(sections[0])
   for (const [i, el] of sections.entries()) {
+    stopAutoScroll()
     const h = el.offsetHeight, y = top(el), plan = plans.get(el)
     if (y + h <= scrollY + innerHeight + 8) { // ظاهر كله أصلاً
       if (i) await wait(500 * pace)
@@ -263,7 +271,7 @@ async function tour({ limit }) {
         if (deck > scrollY) await go(deck, (deck - scrollY) * 10.5 * pace, steady)
         await tap(el, plan, pace)
       }
-      const last = Math.min(end(), y + h - innerHeight * 0.78)
+      const last = Math.max(scrollY, Math.min(end(), y + h - innerHeight * 0.78, contentEnd(el) - innerHeight * 0.7))
       await go(last, Math.max(1500, (last - scrollY) * 10.5 * pace), steady)
       await wait(700 * pace)
     }
