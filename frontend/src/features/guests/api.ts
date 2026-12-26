@@ -146,6 +146,8 @@ export function useClientFollowup(slug: string, token: string) {
   return useQuery({
     queryKey: guestKeys.client(slug, token),
     queryFn: () => api<ClientFollowup>(`/client/${slug}/${token}/`),
+    // صاحب الدعوة بيسيب الصفحة مفتوحة ويرجعلها: الردود الجديدة تبان من غير تحديث بإيده
+    refetchOnWindowFocus: true,
     ...PRIVATE,
   })
 }

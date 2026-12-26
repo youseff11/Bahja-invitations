@@ -42,7 +42,7 @@ describe('PassHandout', () => {
   it('filters out the passes already handed out', () => {
     show([row, { ...row, id: 5, name: 'علي', sent: true }])
     expect(screen.getByText('اتسلّم 1 من 2')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('checkbox'))
+    fireEvent.click(screen.getByRole('button', { name: /لسه ماستلمش/ }))
     expect(screen.queryByText('علي')).toBeNull()
     expect(screen.getByText('منى')).toBeInTheDocument()
   })

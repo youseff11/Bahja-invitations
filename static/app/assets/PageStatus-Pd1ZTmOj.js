@@ -1,0 +1,1 @@
+import{t as e}from"./jsx-runtime-C3cWAN_r.js";import{t}from"./useTranslation-j1w8Anvq.js";import{t as n}from"./client-Dsk9EHAb.js";var r=e();function i({error:e,messageKey:i}){let{t:a}=t(),o=e instanceof n&&e.status===404;return(0,r.jsx)(`p`,{className:`gw-invalid`,children:a(o?i:`errors.generic`)})}export{i as t};

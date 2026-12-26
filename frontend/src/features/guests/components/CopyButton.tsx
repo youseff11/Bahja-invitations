@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { Icon } from '../client/icons'
+
 interface Props {
   /** النص اللي هيتنسخ. */
   text: string
@@ -28,7 +30,7 @@ function legacyCopy(text: string): boolean {
   }
 }
 
-/** زرار نسخ — بيتحوّل لـ«✓ اتنسخ» لحظة، ولو الحافظة مش متاحة بيعرض النص للنسخ اليدوي. */
+/** زرار نسخ — بيتحوّل لـ«اتنسخ» وعلامة صح لحظة، ولو الحافظة مش متاحة بيعرض النص للنسخ اليدوي. */
 export function CopyButton({ text, className, title, onCopied, children }: Props) {
   const { t } = useTranslation()
   const [done, setDone] = useState(false)
@@ -62,7 +64,14 @@ export function CopyButton({ text, className, title, onCopied, children }: Props
 
   return (
     <button className={className} type="button" title={title} onClick={copy}>
-      {done ? t('guests.copied') : children}
+      {done ? (
+        <>
+          <Icon name="check" />
+          {t('guests.copied')}
+        </>
+      ) : (
+        children
+      )}
     </button>
   )
 }

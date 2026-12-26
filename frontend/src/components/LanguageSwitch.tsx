@@ -13,9 +13,10 @@ const LEGACY_KEY = 'farha-lang'
  * تبديل اللغة فوري زي الموقع القديم: المحتوى اللي جاي من الـAPI فيه اللغتين،
  * فمفيش انتظار للسيرفر — بنبدّل لغة الواجهة و‎<html lang dir>‎ على طول (بانتقال
  * ناعم لو المتصفح بيدعم ومفيش «تقليل حركة»)، والسيرفر بيتبلّغ في الخلفية
- * عشان أي صفحة تتفتح بعد كده تجي باللغة الصح.
+ * عشان أي صفحة تتفتح بعد كده تجي باللغة الصح. ‎onSaved‎: السيرفر اتبلّغ — لإعادة سحب بيانات
+ * السيرفر بيكتبها بلغة الواجهة (زي التواريخ).
  */
-export function LanguageSwitch() {
+export function LanguageSwitch({ onSaved }: { onSaved?: () => void }) {
   const { t, i18n } = useTranslation()
   const next: Lang = i18n.language === 'ar' ? 'en' : 'ar'
 
@@ -33,7 +34,7 @@ export function LanguageSwitch() {
     } catch {
       /* تخزين ممنوع */
     }
-    api('/language/', { method: 'POST', body: { language: next } }).catch(() => {})
+    api('/language/', { method: 'POST', body: { language: next } }).then(onSaved, () => {})
   }
 
   const label = t('public.nav.switchLanguage')
