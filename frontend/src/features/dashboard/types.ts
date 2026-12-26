@@ -87,11 +87,12 @@ export interface InvitationRow {
   editorUrl: string
 }
 
-/** دعوة في صفحة «نماذج»: باسم قالبها وغلافه. ‎isLive‎ = رابطها بيفتح عند العميل. */
+/** دعوة في صفحة «نماذج»: باسم قالبها، و‎cover‎ غلافها هي (أو غلاف القالب لو مالهاش). ‎isLive‎ = رابطها بيفتح عند العميل. */
 export interface SampleRow {
   id: number
   templateId: number
   templateName: string
+  templateCover: string | null
   cover: string | null
   names: string
   eventType: string

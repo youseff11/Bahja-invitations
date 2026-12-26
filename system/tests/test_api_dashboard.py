@@ -292,11 +292,31 @@ class InvitationTests(DashboardApiCase):
         self.assertNotIn(trashed.pk, [r["id"] for r in rows])
         self.assertEqual(rows[0], {
             "id": self.invitation.pk, "templateId": self.template.pk,
-            "templateName": "ذهبي كلاسيكي", "cover": "https://example.com/cover.jpg",
+            "templateName": "ذهبي كلاسيكي", "templateCover": "https://example.com/cover.jpg",
+            "cover": "https://example.com/cover.jpg",
             "names": "ليلى & أحمد", "eventType": self.invitation.event_type,
             "status": "published", "isLive": True, "favorite": False, "url": f"/i/{self.invitation.slug}/",
         })
         self.assertEqual((rows[1]["isLive"], rows[1]["cover"]), (False, None))
+
+    def test_samples_use_the_invitation_cover(self):
+        self.template.cover_url = "https://example.com/template.jpg"
+        self.template.save()
+        asset = Asset.objects.create(
+            file=SimpleUploadedFile("cover.jpg", b"0" * 64, content_type="image/jpeg"),
+            thumb=SimpleUploadedFile("cover-thumb.webp", b"1" * 32, content_type="image/webp"),
+            kind="image", original_name="cover.jpg", invitation=self.invitation)
+
+        def cover(share_image):
+            self.invitation.document = {"settings": {"share_image": share_image}}
+            self.invitation.save()
+            row = self.get(f"{BASE}/invitations/samples/").json()["results"][0]
+            self.assertEqual(row["templateCover"], "https://example.com/template.jpg")
+            return row["cover"]
+
+        self.assertEqual(cover(asset.url), asset.thumb.url)
+        self.assertEqual(cover("/media/other.jpg"), "/media/other.jpg")
+        self.assertEqual(cover(""), "https://example.com/template.jpg")
 
     def test_star_a_sample(self):
         url = f"{BASE}/invitations/{self.invitation.pk}/"

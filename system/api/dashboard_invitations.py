@@ -12,13 +12,15 @@ from __future__ import annotations
 
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
+from django.conf import settings
 from django.db import transaction
 from django.db.models import F, Q, Sum
+from django.db.models.fields.json import KT
 from django.http import Http404
 from django.urls import path
 from django.utils import timezone
 
-from ..models import Customer, Invitation, Plan, Settlement, Template
+from ..models import Asset, Customer, Invitation, Plan, Settlement, Template
 from ..services import _delete_invitation, _duplicate_invitation
 from .dashboard_common import (
     editor_url,
@@ -269,12 +271,22 @@ def invitation_purge(request, pk):
 
 
 # ---------------------------------------------------------------- النماذج
-def _sample_row(inv) -> dict:
+def _cover_thumbs(urls) -> dict:
+    """رابط الغلاف ← مصغّرته (‎480px‎) من مكتبة الصور؛ الأصل ‎1200px‎ تقيل على شبكة فيها كل الدعوات."""
+    names = [url.removeprefix(settings.MEDIA_URL) for url in urls]
+    assets = Asset.objects.filter(file__in=names).exclude(thumb="").exclude(thumb=None)
+    return {asset.url: asset.thumb_url for asset in assets}
+
+
+def _sample_row(inv, thumbs) -> dict:
+    template_cover = inv.template.cover_src or None
+    share_image = (inv.share_image or "").strip()
     return {
         "id": inv.pk,
         "templateId": inv.template_id,
         "templateName": inv.template.display_name,
-        "cover": inv.template.cover_src or None,
+        "templateCover": template_cover,
+        "cover": thumbs.get(share_image, share_image) or template_cover,
         "names": " & ".join(n for n in (inv.name_one.strip(), inv.name_two.strip()) if n)
                  or inv.title,
         "eventType": inv.event_type,
@@ -287,15 +299,19 @@ def _sample_row(inv) -> dict:
 
 @staff_api("GET")
 def invitations_samples(request):
-    """صفحة «نماذج»: كل الدعوات باسم قالبها وغلافه، عشان عيّنة تتبعت لعميل بسرعة.
+    """صفحة «نماذج»: كل الدعوات باسم قالبها وبغلافها هي (صورة المشاركة)، عشان عيّنة تتبعت لعميل بسرعة.
 
     الشغّالة الأول (رابطها بيفتح عند العميل)، ودعوات نفس القالب جنب بعض والأحدث قبل.
+    دعوة من غير غلاف بتاخد غلاف قالبها، زي معاينة رابطها على واتساب بالظبط.
     """
     Invitation.draft_unpaid_overdue()
+    # الغلاف بيتقري من جوه المستند في القاعدة، من غير تحميل المستندات نفسها
     rows = (Invitation.objects.select_related("template")
+            .annotate(share_image=KT("document__settings__share_image"))
             .defer("document", *(f"template__{field}" for field in TEMPLATE_HEAVY_FIELDS))
             .order_by("template__sort_order", "template_id", "-created_at", "-id"))
-    return {"results": sorted((_sample_row(inv) for inv in rows), key=lambda r: not r["isLive"])}
+    thumbs = _cover_thumbs([inv.share_image for inv in rows if inv.share_image])
+    return {"results": sorted((_sample_row(inv, thumbs) for inv in rows), key=lambda r: not r["isLive"])}
 
 
 def _get_or_404(pk, queryset=None):

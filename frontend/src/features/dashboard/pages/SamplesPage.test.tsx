@@ -13,7 +13,8 @@ const row = (id: number, over: Partial<SampleRow> = {}): SampleRow => ({
   id,
   templateId: 1,
   templateName: 'White Lace',
-  cover: '/media/lace.webp',
+  templateCover: '/media/lace.webp',
+  cover: '/media/ahmed-aya.webp',
   names: 'أحمد & آية',
   eventType: 'زفاف',
   status: 'published',
@@ -94,7 +95,7 @@ describe('SamplesPage', () => {
     await setup()
     const card = link(/White Lace/)
     expect(card).toHaveAttribute('href', '/i/demo-1/')
-    expect(card.querySelector('img')).toHaveAttribute('src', '/media/lace.webp')
+    expect(card.querySelector('img')).toHaveAttribute('src', '/media/ahmed-aya.webp')
     down(card)
     await wait(100)
     fireEvent.pointerUp(card)

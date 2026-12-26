@@ -13,7 +13,7 @@ import { useToast } from '../ui/Toast'
 import { useLongPress } from '../ui/useLongPress'
 
 /**
- * «نماذج»: كل الدعوات باسم قالبها وغلافه. ضغطة بتفتح الدعوة، وضغطة مطوّلة (أو زرار النسخ)
+ * «نماذج»: كل الدعوات باسم قالبها وبغلافها هي. ضغطة بتفتح الدعوة، وضغطة مطوّلة (أو زرار النسخ)
  * بتنسخ رابطها عشان يتبعت لعميل طلب عيّنة. النجمة بتحطها في المفضلة، و«المفضلة» بتشتغل مع
  * القالب المختار: مفضلة كل القوالب، أو مفضلة قالب واحد. الدعوة المقفولة مابتتنسخش: رابطها مش هيفتح عنده.
  */
@@ -29,7 +29,7 @@ export function SamplesPage() {
   const templates = useMemo(() => {
     const byId = new Map<number, TemplateChoice>()
     for (const row of rows) {
-      const entry = byId.get(row.templateId) ?? { id: row.templateId, name: row.templateName, cover: row.cover, count: 0 }
+      const entry = byId.get(row.templateId) ?? { id: row.templateId, name: row.templateName, cover: row.templateCover, count: 0 }
       if (!favoritesOnly || row.favorite) entry.count += 1
       byId.set(row.templateId, entry)
     }
