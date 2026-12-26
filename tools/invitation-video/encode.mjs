@@ -5,11 +5,12 @@ import path from 'node:path'
 
 const FPS = 30, MAX_BYTES = 15.4e6 // واتساب بيقبل الفيديو لحد 16 ميجا من غير ما يحوّله ملف
 
-export function encode({ frames, stamps, slow, music, out, ffmpeg = 'ffmpeg' }) {
+export function encode({ frames, stamps, end, slow, music, out, ffmpeg = 'ffmpeg' }) {
   // الفريمات بتوصل أحيانًا بترتيب مختلف عن وقتها
   const order = stamps.map((_, i) => i).sort((a, b) => stamps[a] - stamps[b])
   const at = order.map((i) => (stamps[i] - stamps[order[0]]) / slow)
-  const count = Math.floor(at.at(-1) * FPS)
+  // آخر ثانيتين واقفين: كروم مابيبعتش فريم جديد، فالنهاية من وقت الجولة نفسه
+  const count = Math.floor(Math.max(at.at(-1), (end - stamps[order[0]]) / slow) * FPS)
   const list = ['ffconcat version 1.0']
   let k = 0, worst = 0
   for (let i = 0; i < count; i++) {
@@ -31,5 +32,5 @@ export function encode({ frames, stamps, slow, music, out, ffmpeg = 'ffmpeg' }) 
     '-c:v', 'libx264', '-profile:v', 'high', '-crf', '21', '-preset', 'medium', '-maxrate', `${rate}k`, '-bufsize', `${rate * 2}k`,
     '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', out,
   ], { stdio: ['ignore', 'inherit', 'inherit'] })
-  return { seconds, bytes: fs.statSync(out).size, worst, captured: stamps.length }
+  return { seconds, bytes: fs.statSync(out).size, worst, still: seconds - at.at(-1), captured: stamps.length }
 }

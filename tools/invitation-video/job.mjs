@@ -6,7 +6,7 @@ import path from 'node:path'
 import { capture } from './capture.mjs'
 import { encode } from './encode.mjs'
 
-const SITE = 'https://www.bahja-invitations.com'
+const SITE = process.env.VIDEO_SITE || 'https://www.bahja-invitations.com'
 const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36'
 const token = JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8')).inputs?.token
 if (!token) throw new Error('no token')
@@ -33,7 +33,7 @@ try {
   const { url } = await call('')
   console.log(`::add-mask::${url}`)
   stage = 'capture'
-  const shot = await capture({ url, out: frames })
+  const shot = await capture({ url, out: frames, slow: Number(process.env.VIDEO_SLOW) || undefined })
   stage = 'music'
   let music = null
   if (shot.music) {
@@ -44,7 +44,7 @@ try {
   }
   stage = 'encode'
   const out = path.join(frames, 'video.mp4')
-  const result = encode({ frames, stamps: shot.stamps, slow: shot.slow, music, out })
+  const result = encode({ frames, stamps: shot.stamps, end: shot.end, slow: shot.slow, music, out, ffmpeg: process.env.FFMPEG })
   stage = 'upload'
   const form = new FormData()
   form.set('file', new Blob([fs.readFileSync(out)], { type: 'video/mp4' }), 'video.mp4')

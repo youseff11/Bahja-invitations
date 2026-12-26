@@ -49,10 +49,11 @@ export async function capture({ url, out, slow = 5, limit = 80, onProgress = () 
     }
     onProgress(25)
     await page.evaluate(tour, { limit })
+    const end = Date.now() / 1000
     await cdp.send('Page.stopScreencast')
     await page.waitForTimeout(500)
     await Promise.all(writes)
-    return { slow, stamps, music: info.music }
+    return { slow, stamps, end, music: info.music }
   } finally {
     await browser.close()
   }
@@ -191,8 +192,10 @@ async function tour({ limit }) {
     const counter = [...section.querySelectorAll('*')].map((el) => !el.children.length && /^\s*[\d٠-٩]+\s*\/\s*([\d٠-٩]+)\s*$/.exec(el.textContent)).find(Boolean)
     const pages = (counter && digits(counter[1])) || dots || deck?.children.length || (next ? 5 : 0)
     if (pages > 1 && (next || deck)) return { target: next ?? deck, times: Math.min(pages, 12) - 1, view: deck ?? next.closest('[class]').parentElement }
+    // حاجة بتتفتح بالضغط: زرار، أو جملة «اضغط» جوّه الكارت نفسه
     const reveal = buttons.find((b) => !/^(prev|السابق|close|إغلاق)|sound|mute|صوت/i.test(label(b)))
-    return reveal ? { target: reveal, times: 1, view: reveal } : null
+      ?? [...section.querySelectorAll('.v-hush')].find((el) => visible(el) && !el.closest('a,.lb-btn,form'))
+    return reveal ? { target: reveal, times: 1, view: reveal, reveal: true } : null
   }
   /** شريط بيتسحب بالجنب: كل عنصر ييجي في النص. */
   const slide = async ({ strip }, pace) => {
@@ -223,22 +226,29 @@ async function tour({ limit }) {
       await window.__tap(at.left + at.width / 2, at.top + at.height / 2)
       await wait(plan.times > 1 ? 1500 * Math.max(0.75, pace) : 2300)
     }
-    if (plan.times === 1) await settle(section)
+    if (plan.reveal) await settle(section)
   }
   /** آخر كلام أو صورة في القسم: اللي بعدها زخرفة أو مكان الخريطة المخفية. */
   const contentEnd = (el) => Math.max(...[...el.querySelectorAll('*')]
     .filter((x) => (x.matches('img,video') || (!x.children.length && x.textContent.trim() && !x.closest('style,script'))) && visible(x))
     .map((x) => x.getBoundingClientRect().bottom + scrollY), top(el))
+  /** البرنامج: كتير منه بيتحرّك مع التمرير نفسه، فبنعدّي عليه بدل ما نقف. */
+  const isProgramme = (el) => (el.innerText.match(/[\d٠-٩]{1,2}[:٫.][\d٠-٩]{2}/g) ?? []).length >= 3
+  /** وقفة بتتحرّك سنة صغيرة، زي حد بيقرا وهو بيمرّر. */
+  const drift = async (target, ms) => {
+    await go(target - innerHeight * 0.05, 800, smooth)
+    await go(target + innerHeight * 0.05, ms, steady)
+  }
   const words = (el) => (el.innerText || '').split(/\s+/).filter(Boolean).length
   const hold = (n) => Math.min(4200, 1700 + n * 110)
-  // حركة لسه شغالة في القسم (كارت بيطلع من ظرف، كلام بيتكتب): نستناها تخلص وبعدها ثانية للقراية
+  // حركة دخول لسه شغالة في القسم (كارت بيطلع من ظرف، كلام بيتكتب): نستناها تخلص وبعدها ثانية للقراية
   const settle = async (el) => {
     const busy = () => el.getAnimations({ subtree: true }).some((a) => {
       const timing = a.effect?.getComputedTiming()
-      return a.playState === 'running' && timing && Number.isFinite(timing.endTime) && timing.endTime < 15000
+      return a.playState === 'running' && timing && timing.iterations === 1 && timing.endTime < 8000
     })
     let waited = 0
-    for (; waited < 6000 && busy(); waited += 250) await wait(250)
+    for (; waited < 3500 && busy(); waited += 250) await wait(250)
     if (waited) await wait(900)
   }
   const sections = [...document.querySelectorAll('section[data-block]')].filter((el) => el.offsetHeight > 40)
@@ -257,12 +267,23 @@ async function tour({ limit }) {
       if (plan) await tap(el, plan, pace)
       continue
     }
-    if (h <= innerHeight * 1.2) {
+    if (h > innerHeight * 0.6 && !plan && isProgramme(el)) {
+      await go(Math.max(scrollY, y - innerHeight * 0.3), 800, smooth)
+      const last = Math.min(end(), y + h - innerHeight * 0.55)
+      await go(last, Math.max(3000, (last - scrollY) * 10.5 * pace), steady)
+      await wait(600 * pace)
+    } else if (h <= innerHeight * 1.2) {
       const target = h < innerHeight ? y - (innerHeight - h) / 2 : y + (h - innerHeight) / 2
-      await go(Math.max(target, scrollY), 800, smooth)
-      await wait(hold(words(el)) * pace)
-      await settle(el)
-      if (plan) await tap(el, plan, pace)
+      const at = Math.max(target, scrollY)
+      if (plan) {
+        await go(at, 800, smooth)
+        await wait(plan.reveal ? 900 : hold(words(el)) * pace)
+        await tap(el, plan, pace)
+        if (plan.reveal) await wait(hold(words(el)) * 0.6 * pace)
+      } else {
+        await drift(Math.min(at, end()), hold(words(el)) * pace)
+        await settle(el)
+      }
     } else {
       if (y > scrollY + 4) await go(y, 800, smooth)
       await wait(700 * pace)

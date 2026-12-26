@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        template: [first-dance, template-9, template-6, wildflower-night, bordeaux-rose, white-lace, rose-garden, turquoise-pearl]
+        template: [template-9, template-6, wildflower-night, bordeaux-rose, turquoise-pearl, rose-garden, white-lace, template-11, first-dance]
     defaults:
       run:
         working-directory: tools/invitation-video

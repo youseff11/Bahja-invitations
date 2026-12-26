@@ -19,6 +19,6 @@ if (shot.music) {
     fs.writeFileSync(music.file, Buffer.from(await res.arrayBuffer()))
   } else console.log('music', res.status)
 }
-const result = encode({ frames, stamps: shot.stamps, slow: shot.slow, music, out, ffmpeg })
+const result = encode({ frames, stamps: shot.stamps, end: shot.end, slow: shot.slow, music, out, ffmpeg })
 if (!process.env.KEEP) fs.rmSync(frames, { recursive: true, force: true })
 console.log(JSON.stringify({ ...result, captureSec: (t1 - t0) / 1000, encodeSec: (Date.now() - t1) / 1000, music: Boolean(music), frames: process.env.KEEP ? frames : undefined }))
