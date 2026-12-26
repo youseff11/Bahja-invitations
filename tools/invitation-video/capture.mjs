@@ -23,6 +23,7 @@ export async function capture({ url, out, slow = 6, limit = 80, onProgress = () 
     await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true })
     await cdp.send('Animation.enable')
     await page.route(/facebook\.(com|net)|googletagmanager|google-analytics/, (r) => r.abort())
+    await page.exposeFunction('__tap', (x, y) => page.mouse.click(x, y))
     await page.addInitScript(slowClock, slow)
     const response = await page.goto(url, { waitUntil: 'load', timeout: 90_000 })
     if (!response || response.status() >= 400) throw new Error(`page ${response?.status() ?? 'failed'}`)
@@ -105,7 +106,12 @@ function prepare() {
   for (const el of document.querySelectorAll('.lb-intro *, section *')) {
     if (el.closest('style,script,svg') || el.classList.contains('v-hush')) continue
     const s = text(el)
-    if (s && s.length < 60 && HINT.test(s.replace(/^[^\p{L}]+/u, ''))) (el.closest('button,a') ?? el).classList.add('v-hush')
+    if (!s || s.length > 60 || !HINT.test(s.replace(/^[^\p{L}]+/u, ''))) continue
+    // زرار صغير بيختفي كله؛ أما ظرف أو وردة جوّاها الجملة فالجملة بس
+    const button = el.closest('button,a,[role="button"]')
+    if (button && button.offsetHeight < 80) button.classList.add('v-hush')
+    else if (el !== button) el.classList.add('v-hush')
+    else if (!el.children.length) el.style.color = 'transparent'
   }
 
   // العدّاد: أصغر صندوق فيه تلات وحدات وقت على الأقل، أيًا كان شكله في القالب
@@ -167,26 +173,72 @@ async function tour({ limit }) {
     }
     requestAnimationFrame(step)
   })
+  const visible = (el) => { const b = el.getBoundingClientRect(); return b.width > 24 && b.height > 24 && getComputedStyle(el).visibility !== 'hidden' }
+  const digits = (s) => Number(s.replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+  const label = (el) => (el.getAttribute('aria-label') || el.textContent || '').trim()
+  /** القسم اللي بيتفتح أو بيتقلّب بالضغط: كام ضغطة وعلى إيه. */
+  const taps = (section) => {
+    const buttons = [...section.querySelectorAll('button,[role="button"]')].filter((b) => visible(b) && !b.closest('.lb-btn,a,form'))
+    const next = buttons.find((b) => /^(next|التالي|التالى|اللي بعد)/i.test(label(b)))
+    const dots = buttons.filter((b) => /^\D{0,12}\s[\d٠-٩]+$/.test(label(b))).length
+    const deck = section.querySelector('[class*="deck"]')
+    const counter = [...section.querySelectorAll('*')].map((el) => !el.children.length && /^\s*[\d٠-٩]+\s*\/\s*([\d٠-٩]+)\s*$/.exec(el.textContent)).find(Boolean)
+    const pages = (counter && digits(counter[1])) || dots || deck?.children.length || (next ? 5 : 0)
+    if (pages > 1 && (next || deck)) return { target: next ?? deck, times: Math.min(pages, 12) - 1, view: deck ?? next.closest('[class]').parentElement }
+    const reveal = buttons.find((b) => !/^(prev|السابق|close|إغلاق)|sound|mute|صوت/i.test(label(b)))
+    return reveal ? { target: reveal, times: 1, view: reveal } : null
+  }
+  const tap = async (section, plan, pace) => {
+    const b = plan.view.getBoundingClientRect()
+    if (b.top < 0 || b.bottom > innerHeight) await go(scrollY + b.top - (innerHeight - Math.min(b.height, innerHeight)) / 2, 600, smooth)
+    for (let i = 0; i < plan.times; i++) {
+      const at = plan.target.getBoundingClientRect()
+      await window.__tap(at.left + at.width / 2, at.top + at.height / 2)
+      await wait(plan.times > 1 ? 1500 * Math.max(0.75, pace) : 1500)
+    }
+    if (plan.times === 1) await settle(section)
+  }
   const words = (el) => (el.innerText || '').split(/\s+/).filter(Boolean).length
-  const hold = (n) => Math.min(3200, 1500 + n * 90)
+  const hold = (n) => Math.min(4200, 1700 + n * 110)
+  // حركة لسه شغالة في القسم (كارت بيطلع من ظرف، كلام بيتكتب): نستناها تخلص وبعدها ثانية للقراية
+  const settle = async (el) => {
+    const busy = () => el.getAnimations({ subtree: true }).some((a) => {
+      const timing = a.effect?.getComputedTiming()
+      return a.playState === 'running' && timing && Number.isFinite(timing.endTime) && timing.endTime < 15000
+    })
+    let waited = 0
+    for (; waited < 6000 && busy(); waited += 250) await wait(250)
+    if (waited) await wait(900)
+  }
   const sections = [...document.querySelectorAll('section[data-block]')].filter((el) => el.offsetHeight > 40)
-  const total = sections.reduce((sum, el) => sum + 800 + (el.offsetHeight > innerHeight * 1.2 ? 1300 + el.offsetHeight * 9 : hold(words(el))), 0)
+  const plans = new Map(sections.map((el) => [el, taps(el)]))
+  const total = sections.reduce((sum, el) => sum + 800 + (plans.get(el)?.times ?? 0) * 1500 + (el.offsetHeight > innerHeight * 1.2 ? 1300 + el.offsetHeight * 9 : hold(words(el))), 0)
   const pace = Math.max(0.55, Math.min(1, (limit * 1000 - 14000) / total))
 
   await wait(2600) // أول قسم لسه بيظهر بعد الافتتاحية
+  if (sections[0]) await settle(sections[0])
   for (const [i, el] of sections.entries()) {
-    const h = el.offsetHeight, y = top(el)
+    const h = el.offsetHeight, y = top(el), plan = plans.get(el)
     if (y + h <= scrollY + innerHeight + 8) { // ظاهر كله أصلاً
       if (i) await wait(500 * pace)
+      await settle(el)
+      if (plan) await tap(el, plan, pace)
       continue
     }
     if (h <= innerHeight * 1.2) {
       const target = h < innerHeight ? y - (innerHeight - h) / 2 : y + (h - innerHeight) / 2
       await go(Math.max(target, scrollY), 800, smooth)
       await wait(hold(words(el)) * pace)
+      await settle(el)
+      if (plan) await tap(el, plan, pace)
     } else {
       if (y > scrollY + 4) await go(y, 800, smooth)
       await wait(700 * pace)
+      if (plan) {
+        const deck = scrollY + plan.view.getBoundingClientRect().bottom - innerHeight * 0.8
+        if (deck > scrollY) await go(deck, (deck - scrollY) * 10.5 * pace, steady)
+        await tap(el, plan, pace)
+      }
       const last = Math.min(end(), y + h - innerHeight * 0.78)
       await go(last, Math.max(1500, (last - scrollY) * 10.5 * pace), steady)
       await wait(700 * pace)

@@ -1,24 +1,23 @@
 name: Invitation video
-# تجربة مؤقتة: بيصوّر معاينة قالب عام عشان نقيس السرعة على سيرفر GitHub
+# الموقع بيشغّلها لما الأدمن يطلب فيديو لدعوة (system/api/videos.py). اللوج عام: رمز المهمة بيتقري من ملف
+# الحدث جوّه السكربت، ومايتكتبش هنا في env ولا في أمر. والفيديو بيترفع على الموقع على طول، مش artifact.
 on:
-  push:
-    branches: [video-worker]
+  workflow_dispatch:
+    inputs:
+      token:
+        description: One-time job token (sent by the site)
+        required: true
 permissions:
   contents: read
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     defaults:
       run:
         working-directory: tools/invitation-video
     steps:
       - uses: actions/checkout@v4
       - run: npm ci --no-audit --no-fund
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
-      - run: google-chrome --version && nproc && node local.mjs https://www.bahja-invitations.com/templates/first-dance/preview/ out.mp4 6
-      - uses: actions/upload-artifact@v4
-        with:
-          name: video
-          path: tools/invitation-video/out.mp4
-          retention-days: 1
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-noto-color-emoji > /dev/null
+      - run: node job.mjs
