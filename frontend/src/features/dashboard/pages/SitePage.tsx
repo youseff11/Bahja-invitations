@@ -81,10 +81,7 @@ export function SitePage() {
             </div>
           )}
 
-          <div
-            className="grid"
-            style={{ gridTemplateColumns: 'minmax(0,1fr) minmax(280px,.8fr)', alignItems: 'start' }}
-          >
+          <div className="grid site-layout">
             <div className="card">
               <h2 style={{ fontSize: 17, marginTop: 0 }}>{t('dashboard.site.barTitle')}</h2>
               <p className="muted" style={{ fontSize: 13.5, marginTop: 0 }}>
@@ -206,7 +203,7 @@ export function SitePage() {
                 </p>
               )}
 
-              <h3 style={{ fontSize: 14, marginBottom: 6 }}>{t('dashboard.site.stateTitle')}</h3>
+              <h3 style={{ fontSize: 14, margin: '20px 0 6px' }}>{t('dashboard.site.stateTitle')}</h3>
               <ul className="muted" style={{ fontSize: 13, paddingInlineStart: 18, margin: 0 }}>
                 <li>
                   {t('dashboard.site.state.bar')}{' '}

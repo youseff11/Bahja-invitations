@@ -47,7 +47,7 @@ export function FontsPage() {
         </Link>
       </PageHead>
 
-      <div className="grid" style={{ gridTemplateColumns: 'minmax(0,2fr) minmax(300px,1fr)', alignItems: 'start' }}>
+      <div className="grid split-layout">
         <section className="card">
           <h2 style={{ fontSize: 18, marginTop: 0 }}>{t('dashboard.fonts.listTitle', { n: fonts.length })}</h2>
           <p className="muted" style={{ fontSize: 13 }}>

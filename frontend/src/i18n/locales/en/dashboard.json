@@ -676,7 +676,7 @@
       "auto": "Nothing chosen — every template shows in gallery order.",
       "available": "Templates",
       "hidden": "(hidden — won't show)",
-      "dragHint": "Drag any card up or down (or use the arrows) — the number is its position on the home page and in the gallery. Then press Save.",
+      "dragHint": "Drag any card up or down (or use the arrows); a template’s colours move with it — the number is its position on the home page and in the gallery. Then press Save.",
       "remove": "Remove",
       "variantOf": "(a colour of “{{name}}”)",
       "none": "No templates yet.",

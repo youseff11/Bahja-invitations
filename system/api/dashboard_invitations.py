@@ -272,7 +272,8 @@ def invitation_options(request):
                  .defer(*TEMPLATE_HEAVY_FIELDS))
     return {
         "templates": [
-            {"id": t.pk, "name": t.name, "cover": t.cover_src or None, "isActive": t.is_active}
+            {"id": t.pk, "name": t.name, "cover": t.cover_src or None, "isActive": t.is_active,
+             "variantOf": t.variant_of_id}
             for t in templates
         ],
         "plans": [

@@ -2491,6 +2491,16 @@ html[lang='en'] .dash-root .tpl-meta {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+/* إعدادات الموقع: عمودين على الشاشة الواسعة، وعمود واحد على التابلت والموبايل */
+.dash-root .site-layout {
+  grid-template-columns: minmax(0, 1fr) minmax(280px, .8fr);
+  align-items: start;
+}
+@media (max-width: 980px) {
+  .dash-root .site-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .dash-root .rows-table th,
 .dash-root .rows-table td {
   padding: 12px 10px;
@@ -3314,12 +3324,13 @@ html[lang='en'] .dash-root .tpl-meta {
 }
 .dash-root .compose-admin-tile img { pointer-events: none; }
 .dash-root .compose-admin-grip { color: var(--muted); letter-spacing: -3px; user-select: none; }
-.dash-root .compose-admin-stack { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.dash-root .compose-admin-stack { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .dash-root .compose-admin-card {
   display: flex; align-items: center; gap: 14px; padding: 10px 14px;
   border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2, var(--surface));
   transition: border-color .2s ease, box-shadow .2s ease, transform .15s ease, opacity .15s ease;
 }
+.dash-root .compose-admin-card.is-colour { margin-inline-start: 26px; }
 .dash-root .compose-admin-card.is-over { transform: scale(1.01); }
 .dash-root .compose-admin-card.is-hidden .compose-admin-thumb { opacity: .45; filter: grayscale(.5); }
 .dash-root .compose-admin-thumb {
@@ -3331,6 +3342,14 @@ html[lang='en'] .dash-root .tpl-meta {
 .dash-root .compose-admin-info em { font-size: 12px; font-style: normal; }
 @media (max-width: 560px) {
   .dash-root .compose-admin-card { gap: 10px; padding: 8px 10px; }
-  .dash-root .compose-admin-thumb { width: 96px; }
+  .dash-root .compose-admin-thumb { width: 72px; }
+  .dash-root .compose-admin-n { flex-shrink: 0; }
+  .dash-root .compose-admin-info { overflow-wrap: break-word; }
+  .dash-root .compose-admin-card.is-colour { margin-inline-start: 14px; }
   .dash-root .compose-admin-actions { flex-direction: column; gap: 4px; }
+}
+@media (max-width: 360px) {
+  .dash-root .compose-admin-card { gap: 8px; }
+  .dash-root .compose-admin-grip { display: none; }
+  .dash-root .compose-admin-thumb { width: 48px; }
 }

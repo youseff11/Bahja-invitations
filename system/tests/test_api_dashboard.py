@@ -415,6 +415,7 @@ class InvitationTests(DashboardApiCase):
         data = self.get(f"{BASE}/invitations/options/").json()
         self.assertEqual({t["id"] for t in data["templates"]}, {self.template.pk, hidden.pk})
         self.assertEqual(data["templates"][0]["id"], self.template.pk)   # الظاهرة الأول
+        self.assertIsNone(data["templates"][0]["variantOf"])   # النموذج بيجمّع ألوان القالب بيه
         self.assertEqual([p["name"] for p in data["plans"]], ["الأساسية"])
         self.assertEqual(data["plans"][0]["price"], "750")
         self.assertEqual(data["customers"][0]["phone"], "01000000000")

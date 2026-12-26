@@ -130,7 +130,7 @@ export interface SettlementInfo {
 }
 
 export interface InvitationOptions {
-  templates: { id: number; name: string; cover: string | null; isActive: boolean }[]
+  templates: { id: number; name: string; cover: string | null; isActive: boolean; variantOf: number | null }[]
   plans: { id: number; name: string; price: string }[]
   customers: { id: number; name: string; phone: string }[]
   eventTypes: string[]

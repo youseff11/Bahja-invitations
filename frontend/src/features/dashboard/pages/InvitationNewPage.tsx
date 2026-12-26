@@ -11,6 +11,7 @@ import { useLabels } from '../ui/labels'
 import { PageHead, Pill, usePageTitle } from '../ui/page'
 import { QueryState } from '../ui/table'
 import { useToast } from '../ui/Toast'
+import { keepColoursTogether } from '../variantOrder'
 
 const text = (values: FormData, key: string) => String(values.get(key) ?? '')
 
@@ -60,7 +61,7 @@ export function InvitationNewPage() {
         <form className="card" style={{ maxWidth: 820 }} onSubmit={onSubmit}>
           <h3>{t('dashboard.invitationNew.step1')}</h3>
           <div className="grid grid--4" style={{ marginBottom: 22 }}>
-            {data.templates.map((template, index) => (
+            {keepColoursTogether(data.templates).map((template, index) => (
               <label className="tpl-card" style={{ cursor: 'pointer' }} key={template.id}>
                 <div
                   className="tpl-cover"

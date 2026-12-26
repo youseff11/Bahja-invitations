@@ -14,6 +14,7 @@ import {
   useUpdateTemplate,
 } from '../api'
 import type { TemplateRow } from '../types'
+import { keepColoursTogether } from '../variantOrder'
 import { useConfirm } from '../ui/ConfirmDialog'
 import { CoverCropper } from '../ui/CoverCropper'
 import { InlineEdit } from '../ui/InlineEdit'
@@ -234,10 +235,12 @@ export function TemplatesPage() {
   )
   const shown = useMemo(
     () =>
-      (rows ?? [])
-        .filter((row) => visibility === 'all' || (visibility === 'shown' ? row.isActive : !row.isActive))
-        // الأحدث فوق: الـid بيزيد مع كل قالب جديد
-        .sort((a, b) => b.id - a.id),
+      keepColoursTogether(
+        (rows ?? [])
+          .filter((row) => visibility === 'all' || (visibility === 'shown' ? row.isActive : !row.isActive))
+          // الأحدث فوق: الـid بيزيد مع كل قالب جديد، وألوان القالب جنبه في مكانه
+          .sort((a, b) => b.id - a.id),
+      ),
     [rows, visibility],
   )
 
