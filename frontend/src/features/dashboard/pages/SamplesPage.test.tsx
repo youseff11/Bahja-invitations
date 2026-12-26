@@ -18,22 +18,32 @@ const row = (id: number, over: Partial<SampleRow> = {}): SampleRow => ({
   eventType: 'زفاف',
   status: 'published',
   isLive: true,
+  favorite: false,
   url: `/i/demo-${id}/`,
   ...over,
 })
 
 const ROWS = [
   row(1),
-  row(2, { templateId: 2, templateName: 'First Dance', names: 'مينا & إنجي' }),
+  row(2, { templateId: 2, templateName: 'First Dance', names: 'مينا & إنجي', favorite: true }),
   row(3, { templateId: 2, templateName: 'First Dance', names: 'ليلى', status: 'draft', isLive: false }),
 ]
 
 let writeText: ReturnType<typeof vi.fn>
+let patchStatus = 200
+const patches: unknown[] = []
 
 async function setup() {
   vi.stubGlobal(
     'fetch',
-    vi.fn(async (input: RequestInfo | URL) => {
+    vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      if (init?.method === 'PATCH') {
+        patches.push([String(input), JSON.parse(String(init.body))])
+        return new Response(patchStatus === 200 ? '{}' : JSON.stringify({ error: { code: 'x', message: 'فشل الحفظ' } }), {
+          status: patchStatus,
+          headers: { 'Content-Type': 'application/json' },
+        })
+      }
       const found = String(input).includes('/dashboard/invitations/samples/')
       return new Response(JSON.stringify(found ? { results: ROWS } : {}), {
         status: found ? 200 : 404,
@@ -68,6 +78,8 @@ beforeAll(() => {
   initI18n('ar')
 })
 beforeEach(() => {
+  patchStatus = 200
+  patches.length = 0
   writeText = vi.fn().mockResolvedValue(undefined)
   Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
 })
@@ -138,15 +150,77 @@ describe('SamplesPage', () => {
     expect(screen.getByRole('status')).toHaveTextContent('مش هيفتح')
   })
 
-  it('has a copy button and filters by template and by name', async () => {
+  it('has a copy button and searches by name', async () => {
     await setup()
-    fireEvent.click(screen.getByRole('button', { name: /White Lace/ }))
+    fireEvent.click(screen.getByRole('button', { name: /نسخ رابط White Lace/ }))
     await wait(0)
     expect(writeText).toHaveBeenCalledOnce()
-
-    fireEvent.change(screen.getByRole('combobox'), { target: { value: '2' } })
-    expect(screen.getAllByRole('link')).toHaveLength(2)
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'انجي' } })
     expect(screen.getAllByRole('link')).toHaveLength(1)
+  })
+
+  const picker = () => screen.getByRole('button', { name: /^القالب:/ })
+  const pick = (name: RegExp) => {
+    fireEvent.click(picker())
+    fireEvent.click(screen.getByRole('option', { name }))
+  }
+
+  it('picks a template from a list with covers', async () => {
+    await setup()
+    fireEvent.click(picker())
+    const options = screen.getAllByRole('option')
+    expect(options.map((o) => o.textContent)).toEqual(['كل القوالب3', 'First Dance2', 'White Lace1'])
+    expect(options[1].querySelector('img')).toHaveAttribute('src', '/media/lace.webp')
+    expect(options[0]).toHaveFocus()
+    fireEvent.click(options[1])
+    expect(screen.queryByRole('listbox')).toBeNull()
+    expect(picker()).toHaveFocus()
+    expect(screen.getAllByRole('link')).toHaveLength(2)
+    pick(/كل القوالب/)
+    expect(screen.getAllByRole('link')).toHaveLength(3)
+  })
+
+  it('closes the list on Escape and on an outside press', async () => {
+    await setup()
+    fireEvent.click(picker())
+    fireEvent.keyDown(screen.getByRole('listbox'), { key: 'Escape' })
+    expect(screen.queryByRole('listbox')).toBeNull()
+    fireEvent.click(picker())
+    fireEvent.pointerDown(document.body)
+    expect(screen.queryByRole('listbox')).toBeNull()
+  })
+
+  it('shows the favorites of all templates or of one template', async () => {
+    await setup()
+    fireEvent.click(screen.getByRole('button', { name: /^المفضلة/ }))
+    expect(screen.getAllByRole('link')).toHaveLength(1)
+    fireEvent.click(picker())
+    expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['كل القوالب1', 'First Dance1'])
+    fireEvent.click(screen.getByRole('option', { name: /First Dance/ }))
+    expect(screen.getAllByRole('link')).toHaveLength(1)
+
+    fireEvent.click(screen.getByRole('button', { name: /^الكل/ }))
+    pick(/White Lace/)
+    fireEvent.click(screen.getByRole('button', { name: /^المفضلة/ }))
+    expect(screen.queryByRole('link')).toBeNull()
+    expect(screen.getByText(/مفيش مفضلة من قالب «White Lace»/)).toBeInTheDocument()
+  })
+
+  it('stars an invitation right away and saves it', async () => {
+    await setup()
+    fireEvent.click(screen.getByRole('button', { name: /إضافة White Lace/ }))
+    await wait(0)
+    expect(screen.getByRole('button', { name: /إزالة White Lace/ })).toHaveAttribute('aria-pressed', 'true')
+    expect(patches).toEqual([[expect.stringContaining('/dashboard/invitations/1/'), { favorite: true }]])
+    expect(screen.getByRole('button', { name: /^المفضلة/ })).toHaveTextContent('2')
+  })
+
+  it('takes the star back when saving fails', async () => {
+    patchStatus = 500
+    await setup()
+    fireEvent.click(screen.getByRole('button', { name: /إضافة White Lace/ }))
+    await wait(50)
+    expect(screen.getByRole('button', { name: /إضافة White Lace/ })).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.getByRole('alert')).toBeInTheDocument()
   })
 })

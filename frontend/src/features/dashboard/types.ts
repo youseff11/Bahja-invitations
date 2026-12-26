@@ -97,6 +97,7 @@ export interface SampleRow {
   eventType: string
   status: string
   isLive: boolean
+  favorite: boolean
   url: string
 }
 

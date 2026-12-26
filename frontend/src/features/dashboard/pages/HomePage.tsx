@@ -48,6 +48,8 @@ export function HomePage() {
 
           <h2 style={{ fontSize: 19 }}>{t('dashboard.home.recentInvitations')}</h2>
           <Table
+            cards
+            className="home-cards"
             style={{ marginBottom: 26 }}
             head={[
               t('dashboard.home.cols.invitation'),
@@ -61,13 +63,13 @@ export function HomePage() {
           >
             {data.recentInvitations.map((invitation) => (
               <tr key={invitation.id}>
-                <td>{invitation.title}</td>
-                <td>{invitation.customerName}</td>
-                <td>{invitation.templateName}</td>
-                <td>
+                <td className="cell--title">{invitation.title}</td>
+                <td data-label={t('dashboard.home.cols.customer')}>{invitation.customerName}</td>
+                <td data-label={t('dashboard.home.cols.template')}>{invitation.templateName}</td>
+                <td className="cell--status">
                   <Pill kind={invitation.status}>{labels.status(invitation.status)}</Pill>
                 </td>
-                <td>
+                <td className="cell--actions">
                   <Link className="btn btn--ghost btn--sm" to={appPath(invitation.editorUrl)}>
                     {t('dashboard.common.editor')}
                   </Link>
@@ -78,6 +80,8 @@ export function HomePage() {
 
           <h2 style={{ fontSize: 19 }}>{t('dashboard.home.recentRsvps')}</h2>
           <Table
+            cards
+            className="home-cards"
             head={[
               t('dashboard.home.cols.name'),
               t('dashboard.home.cols.invitation'),
@@ -90,13 +94,13 @@ export function HomePage() {
           >
             {data.recentRsvps.map((rsvp) => (
               <tr key={rsvp.id}>
-                <td>{rsvp.name}</td>
-                <td>{rsvp.invitationTitle}</td>
-                <td>
+                <td className="cell--title">{rsvp.name}</td>
+                <td data-label={t('dashboard.home.cols.invitation')}>{rsvp.invitationTitle}</td>
+                <td className="cell--status">
                   <Pill kind={rsvp.status}>{labels.status(rsvp.status)}</Pill>
                 </td>
-                <td>{rsvp.companions}</td>
-                <td>{rsvp.createdLabel}</td>
+                <td data-label={t('dashboard.home.cols.companions')}>{rsvp.companions}</td>
+                <td data-label={t('dashboard.home.cols.date')}>{rsvp.createdLabel}</td>
               </tr>
             ))}
           </Table>

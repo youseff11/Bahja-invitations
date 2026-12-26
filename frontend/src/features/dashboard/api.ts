@@ -190,6 +190,24 @@ export function useSetInvitationPaid() {
   )
 }
 
+/** نجمة «نماذج»: بتنوّر فوراً، ولو السيرفر رفض بترجع زي ما كانت. */
+export function useStarSample() {
+  const qc = useQueryClient()
+  const set = (id: number, favorite: boolean) =>
+    qc.setQueryData<{ results: SampleRow[] }>(dashKeys.samples, (data) =>
+      data && { results: data.results.map((row) => (row.id === id ? { ...row, favorite } : row)) },
+    )
+  return useMutation({
+    mutationFn: ({ id, favorite }: { id: number; favorite: boolean }) =>
+      api<{ id: number; favorite: boolean }>(`/dashboard/invitations/${id}/`, { method: 'PATCH', body: { favorite } }),
+    onMutate: async ({ id, favorite }) => {
+      await qc.cancelQueries({ queryKey: dashKeys.samples })
+      set(id, favorite)
+    },
+    onError: (_error, { id, favorite }) => set(id, !favorite),
+  })
+}
+
 /** «تم التصفية»: اللي لسه متصفاش بين الشريكين يتسجّل ويرجع صفر. */
 export function useSettle() {
   return useInvalidatingMutation(() =>

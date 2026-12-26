@@ -133,6 +133,8 @@ def invitation_detail(request, pk):
             return _update_status(inv, data)
         if "paymentStatus" in data:
             return _update_payment_status(inv, data)
+        if "favorite" in data:
+            return _update_favorite(inv, data)
         return _update_paid_amount(inv, data)
     return _move_to_trash(inv)
 
@@ -159,6 +161,16 @@ def _update_paid_amount(inv, data) -> dict:
     inv.paid_amount = amount.quantize(Decimal("1"), rounding=ROUND_HALF_UP)  # جنيه صحيح زي العرض
     inv.save(update_fields=["paid_amount", "updated_at"])
     return {"id": inv.pk, "paidAmount": money(inv.paid_amount)}
+
+
+def _update_favorite(inv, data) -> dict:
+    """نجمة صفحة «نماذج». ‎update()‎ مش ‎save()‎: مجرد علامة، فمابتغيّرش ‎updated_at‎ للدعوة."""
+    value = data.get("favorite")
+    if not isinstance(value, bool):
+        message = "قيمة المفضلة لازم تكون true أو false."
+        raise ApiError(400, "validation_error", message, fields={"favorite": message})
+    Invitation.objects.filter(pk=inv.pk).update(is_favorite=value)
+    return {"id": inv.pk, "favorite": value}
 
 
 def _update_status(inv, data) -> dict:
@@ -268,6 +280,7 @@ def _sample_row(inv) -> dict:
         "eventType": inv.event_type,
         "status": inv.status,
         "isLive": inv.is_live,
+        "favorite": inv.is_favorite,
         "url": inv.get_absolute_url(),
     }
 

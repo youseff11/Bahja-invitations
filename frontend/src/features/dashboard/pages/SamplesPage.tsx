@@ -4,42 +4,56 @@ import { useTranslation } from 'react-i18next'
 import { copyText } from '@/features/editor/panels/slug'
 import { matches } from '@/features/guests/client/search'
 
-import { useSamples } from '../api'
+import { useSamples, useStarSample } from '../api'
 import type { SampleRow } from '../types'
 import { PageHead, Pill, usePageTitle } from '../ui/page'
 import { QueryState } from '../ui/table'
+import { TemplatePicker, type TemplateChoice } from '../ui/TemplatePicker'
 import { useToast } from '../ui/Toast'
 import { useLongPress } from '../ui/useLongPress'
 
 /**
  * «نماذج»: كل الدعوات باسم قالبها وغلافه. ضغطة بتفتح الدعوة، وضغطة مطوّلة (أو زرار النسخ)
- * بتنسخ رابطها عشان يتبعت لعميل طلب عيّنة. الدعوة المقفولة مابتتنسخش: رابطها مش هيفتح عنده.
+ * بتنسخ رابطها عشان يتبعت لعميل طلب عيّنة. النجمة بتحطها في المفضلة، و«المفضلة» بتشتغل مع
+ * القالب المختار: مفضلة كل القوالب، أو مفضلة قالب واحد. الدعوة المقفولة مابتتنسخش: رابطها مش هيفتح عنده.
  */
 export function SamplesPage() {
   const { t } = useTranslation()
   const samples = useSamples()
   const [query, setQuery] = useState('')
-  const [template, setTemplate] = useState('')
+  const [template, setTemplate] = useState<number | null>(null)
+  const [favoritesOnly, setFavoritesOnly] = useState(false)
   usePageTitle(t('dashboard.samples.title'))
 
   const rows = useMemo(() => samples.data?.results ?? [], [samples.data])
   const templates = useMemo(() => {
-    const byId = new Map<number, { id: number; name: string; count: number }>()
+    const byId = new Map<number, TemplateChoice>()
     for (const row of rows) {
-      const entry = byId.get(row.templateId) ?? { id: row.templateId, name: row.templateName, count: 0 }
-      entry.count += 1
+      const entry = byId.get(row.templateId) ?? { id: row.templateId, name: row.templateName, cover: row.cover, count: 0 }
+      if (!favoritesOnly || row.favorite) entry.count += 1
       byId.set(row.templateId, entry)
     }
-    return [...byId.values()].sort((a, b) => a.name.localeCompare(b.name))
-  }, [rows])
-  const visible = rows.filter(
-    (row) => (!template || String(row.templateId) === template) && matches(query, row.templateName, row.names, row.eventType),
-  )
+    // في المفضلة: القوالب اللي فيها نجوم بس، والمختار بيفضل ظاهر حتى لو فاضي
+    return [...byId.values()]
+      .filter((entry) => entry.count > 0 || entry.id === template)
+      .sort((a, b) => a.name.localeCompare(b.name))
+  }, [rows, favoritesOnly, template])
+  const inTemplate = rows.filter((row) => template === null || row.templateId === template)
+  const favorites = inTemplate.filter((row) => row.favorite)
+  const pool = favoritesOnly ? favorites : inTemplate
+  const visible = pool.filter((row) => matches(query, row.templateName, row.names, row.eventType))
+
+  function emptyText() {
+    if (rows.length === 0) return t('dashboard.samples.none')
+    if (pool.length > 0 || !favoritesOnly) return t('dashboard.samples.noMatch')
+    const name = templates.find((entry) => entry.id === template)?.name
+    return name ? t('dashboard.samples.noFavoritesOf', { name }) : t('dashboard.samples.noFavorites')
+  }
 
   return (
     <>
       <PageHead title={t('dashboard.samples.title')} subtitle={t('dashboard.samples.hint')} />
-      <div className="toolbar inv-toolbar">
+      <div className="toolbar inv-toolbar sample-toolbar">
         <label className="inv-search">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="11" cy="11" r="6.5" />
@@ -53,23 +67,21 @@ export function SamplesPage() {
             onChange={(event) => setQuery(event.target.value)}
           />
         </label>
-        <select
-          value={template}
-          aria-label={t('dashboard.samples.template')}
-          onChange={(event) => setTemplate(event.target.value)}
-        >
-          <option value="">{t('dashboard.samples.allTemplates')}</option>
-          {templates.map(({ id, name, count }) => (
-            <option key={id} value={id}>
-              {name} ({count})
-            </option>
-          ))}
-        </select>
+        <div className="sample-seg" role="group" aria-label={t('dashboard.samples.filterLabel')}>
+          <button type="button" aria-pressed={!favoritesOnly} onClick={() => setFavoritesOnly(false)}>
+            {t('dashboard.samples.all')} <small>{inTemplate.length}</small>
+          </button>
+          <button type="button" aria-pressed={favoritesOnly} onClick={() => setFavoritesOnly(true)}>
+            <Star />
+            {t('dashboard.samples.favorites')} <small>{favorites.length}</small>
+          </button>
+        </div>
+        <TemplatePicker choices={templates} value={template} onChange={setTemplate} />
       </div>
 
       <QueryState loading={samples.isPending} error={samples.isError} />
       {samples.data && visible.length === 0 && (
-        <p className="empty">{rows.length === 0 ? t('dashboard.samples.none') : t('dashboard.samples.noMatch')}</p>
+        <p className="empty">{emptyText()}</p>
       )}
       {visible.length > 0 && (
         <ul className="sample-grid">
@@ -82,9 +94,19 @@ export function SamplesPage() {
   )
 }
 
+function Star() {
+  return (
+    <svg className="sample-star-ico" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8Z" />
+    </svg>
+  )
+}
+
 function SampleCard({ row }: { row: SampleRow }) {
   const { t } = useTranslation()
   const toast = useToast()
+  const star = useStarSample()
+  const label = { name: row.templateName, names: row.names }
   const url = new URL(row.url, window.location.origin).href
 
   async function copy(lastTry: boolean): Promise<boolean> {
@@ -126,12 +148,21 @@ function SampleCard({ row }: { row: SampleRow }) {
           )}
         </span>
       </a>
+      <button
+        className={row.favorite ? 'sample-ico sample-star is-on' : 'sample-ico sample-star'}
+        type="button"
+        aria-pressed={row.favorite}
+        aria-label={row.favorite ? t('dashboard.samples.unstar', label) : t('dashboard.samples.star', label)}
+        onClick={() => star.mutate({ id: row.id, favorite: !row.favorite }, { onError: toast.fail })}
+      >
+        <Star />
+      </button>
       {row.isLive && (
         <button
-          className="sample-copy"
+          className="sample-ico sample-copy"
           type="button"
           title={t('dashboard.samples.copy')}
-          aria-label={t('dashboard.samples.copyOf', { name: row.templateName, names: row.names })}
+          aria-label={t('dashboard.samples.copyOf', label)}
           onClick={() => void copy(true)}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">

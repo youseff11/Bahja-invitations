@@ -294,9 +294,21 @@ class InvitationTests(DashboardApiCase):
             "id": self.invitation.pk, "templateId": self.template.pk,
             "templateName": "ذهبي كلاسيكي", "cover": "https://example.com/cover.jpg",
             "names": "ليلى & أحمد", "eventType": self.invitation.event_type,
-            "status": "published", "isLive": True, "url": f"/i/{self.invitation.slug}/",
+            "status": "published", "isLive": True, "favorite": False, "url": f"/i/{self.invitation.slug}/",
         })
         self.assertEqual((rows[1]["isLive"], rows[1]["cover"]), (False, None))
+
+    def test_star_a_sample(self):
+        url = f"{BASE}/invitations/{self.invitation.pk}/"
+        before = Invitation.objects.get(pk=self.invitation.pk)
+        self.assertEqual(self.send("PATCH", url, {"favorite": True}).json(),
+                         {"id": self.invitation.pk, "favorite": True})
+        self.assertTrue(self.get(f"{BASE}/invitations/samples/").json()["results"][0]["favorite"])
+        after = Invitation.objects.get(pk=self.invitation.pk)
+        self.assertEqual((after.updated_at, after.status), (before.updated_at, "published"))
+        self.send("PATCH", url, {"favorite": False})
+        self.assertFalse(self.get(f"{BASE}/invitations/samples/").json()["results"][0]["favorite"])
+        self.assertError(self.send("PATCH", url, {"favorite": "yes"}), 400, "validation_error")
 
     def test_samples_mark_an_expired_invitation_as_closed(self):
         self.invitation.expires_at = timezone.now() - timedelta(days=1)

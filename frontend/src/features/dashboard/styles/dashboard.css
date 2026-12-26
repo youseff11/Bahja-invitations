@@ -1393,6 +1393,22 @@ html[lang='en'] .dash-root .tpl-meta {
   }
 }
 
+/* رئيسية اللوحة: كارت من سطرين — العنوان والحالة، وتحتهم خانتين وآخرهم الزرار أو التاريخ */
+@media (max-width: 920px) {
+  .dash-root .table-cards.home-cards tbody { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+  .dash-root .table-cards.home-cards tr { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-content: start; align-items: start; gap: 11px 12px; }
+  .dash-root .table-cards.home-cards .cell--status,
+  .dash-root .table-cards.home-cards .cell--actions { align-self: center; }
+  .dash-root .table-cards.home-cards td { font-size: 13.5px; overflow-wrap: anywhere; }
+  .dash-root .table-cards.home-cards .cell--title {
+    grid-column: 1 / 3; padding: 0; border: 0; font-size: 15.5px; font-weight: 600; line-height: 1.45;
+  }
+  .dash-root .table-cards.home-cards .cell--status { grid-column: 3; order: -1; align-items: flex-end; }
+  .dash-root .table-cards.home-cards .cell--status::before { content: none; }
+  .dash-root .table-cards.home-cards .cell--actions { grid-column: 3; padding: 0; border: 0; align-items: flex-end; }
+  .dash-root .table-cards.home-cards tr.is-empty { grid-column: 1 / -1; }
+}
+
 /* ---------------------------------------------------------- جدول الدعوات
    تسع أعمدة + تلات أزرار: الشاشة الكبيرة بحشوة أصغر والنصوص الطويلة تلف على سطرين،
    وتحت ‎1180px‎ الجدول بيبقى كروت بدري عن باقي الجداول. */
@@ -3405,10 +3421,9 @@ html[lang='en'] .dash-root .tpl-meta {
 .dash-root .sample-body strong { font-size: 15.5px; }
 .dash-root .sample-names { font-size: 12.5px; }
 .dash-root .sample-card.is-closed .sample-cover { opacity: 0.45; filter: grayscale(0.5); }
-.dash-root .sample-copy {
+.dash-root .sample-ico {
   position: absolute;
   top: 9px;
-  inset-inline-end: 9px;
   display: grid;
   place-items: center;
   width: 38px;
@@ -3421,10 +3436,81 @@ html[lang='en'] .dash-root .tpl-meta {
   cursor: pointer;
   box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.35);
 }
-.dash-root .sample-copy:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.dash-root .sample-copy svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.dash-root .sample-copy { inset-inline-end: 9px; }
+.dash-root .sample-star { inset-inline-start: 9px; }
+.dash-root .sample-ico:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.dash-root .sample-ico svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 @media (max-width: 560px) {
   .dash-root .sample-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .dash-root .sample-body { padding: 9px 10px 11px; }
   .dash-root .sample-body strong { font-size: 14px; }
+}
+.dash-root .sample-star.is-on svg,
+.dash-root .sample-seg [aria-pressed="true"] .sample-star-ico { fill: var(--lux-gold); stroke: var(--lux-gold); }
+.dash-root .sample-star:active svg { transform: scale(1.25); }
+.dash-root .sample-star svg { transition: transform 0.15s ease, fill 0.15s ease; }
+
+/* الكل / المفضلة */
+.dash-root .sample-seg { display: flex; padding: 3px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+.dash-root .sample-seg button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 34px; padding: 0 14px;
+  border: 0; border-radius: 9px; background: none; color: var(--muted); font: inherit; font-size: 14px; white-space: nowrap; cursor: pointer;
+}
+.dash-root .sample-seg button[aria-pressed="true"] {
+  background: var(--surface); color: var(--text); font-weight: 600; box-shadow: 0 2px 8px -3px rgba(40, 12, 22, 0.35);
+}
+.dash-root .sample-seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.dash-root .sample-seg small { font-size: 12px; opacity: 0.7; }
+.dash-root .sample-star-ico { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
+
+/* اختيار القالب بصورته */
+.dash-root .tpick { position: relative; }
+.dash-root .tpick-btn {
+  display: flex; align-items: center; gap: 10px; width: 250px; height: 42px; padding: 0 12px 0 5px;
+  border: 1px solid var(--line); border-radius: 11px; background: var(--bg); color: var(--text); font: inherit; font-size: 14.5px; cursor: pointer;
+}
+[dir="rtl"] .dash-root .tpick-btn { padding: 0 5px 0 12px; }
+.dash-root .tpick-btn:hover, .dash-root .tpick.is-open .tpick-btn { border-color: color-mix(in srgb, var(--lux-gold) 70%, var(--accent)); }
+.dash-root .tpick-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.dash-root .tpick-name { flex: 1; min-width: 0; overflow: hidden; text-align: start; text-overflow: ellipsis; white-space: nowrap; }
+.dash-root .tpick-btn .tpick-img { width: 42px; height: 32px; flex: none; border-radius: 7px; }
+.dash-root .tpick-caret { width: 13px; height: 13px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.2s ease; }
+.dash-root .tpick.is-open .tpick-caret { transform: rotate(180deg); }
+.dash-root .tpick-img {
+  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; place-items: center; overflow: hidden; background: var(--line); color: var(--muted);
+}
+.dash-root .tpick-img img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; }
+.dash-root .tpick-pop {
+  position: absolute; z-index: 30; top: calc(100% + 10px); inset-inline-end: 0; width: min(620px, calc(100vw - 48px)); max-height: min(520px, 62vh);
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 12px; overflow-y: auto; overscroll-behavior: contain;
+  border: 1px solid color-mix(in srgb, var(--lux-gold) 35%, var(--line)); border-radius: 18px; background: var(--surface);
+  box-shadow: 0 30px 60px -24px rgba(40, 12, 22, 0.5); animation: tpick-in 0.18s ease;
+}
+@keyframes tpick-in { from { opacity: 0; transform: translateY(-6px); } }
+.dash-root .tpick-opt {
+  position: relative; display: block; min-width: 0; padding: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 13px;
+  background: var(--bg); color: var(--text); font: inherit; text-align: start; cursor: pointer; transition: border-color 0.18s ease, transform 0.18s ease;
+}
+.dash-root .tpick-opt:hover { border-color: var(--lux-gold); transform: translateY(-2px); }
+.dash-root .tpick-opt:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.dash-root .tpick-opt[aria-selected="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.dash-root .tpick-opt .tpick-img { aspect-ratio: 4 / 3; }
+.dash-root .tpick-cap { display: flex; align-items: center; gap: 6px; padding: 8px 10px; font-size: 13.5px; }
+.dash-root .tpick-cap small { padding: 1px 7px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 11.5px; }
+.dash-root .tpick-check {
+  position: absolute; top: 7px; inset-inline-end: 7px; width: 22px; height: 22px; padding: 4px; box-sizing: border-box; border-radius: 50%;
+  background: var(--accent); fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round;
+}
+@media (max-width: 980px) {
+  .dash-root .sample-toolbar .inv-search, .dash-root .tpick { flex: 1 1 100%; }
+  .dash-root .sample-seg { flex: 1 1 100%; }
+  .dash-root .sample-seg button { flex: 1; }
+  .dash-root .tpick-btn { width: 100%; }
+  .dash-root .tpick-pop { inset-inline: 0; width: auto; }
+}
+@media (max-width: 620px) {
+  .dash-root .tpick-pop { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dash-root .tpick-pop { animation: none; }
 }

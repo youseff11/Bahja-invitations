@@ -509,6 +509,9 @@ class Invitation(TimeStampedModel):
     # مقفول = الصفحة للقراءة بس زي ما كانت، والأسامي اللي اتضافت بتفضل محفوظة.
     client_guests_enabled = models.BooleanField("العميل يدير المعازيم", default=False)
 
+    # نجمة صفحة «نماذج»: الدعوات اللي فريق العمل بيبعتها عيّنات للعملاء.
+    is_favorite = models.BooleanField("مفضلة في النماذج", default=False)
+
     objects = LiveInvitationManager()
     all_objects = models.Manager()
 
