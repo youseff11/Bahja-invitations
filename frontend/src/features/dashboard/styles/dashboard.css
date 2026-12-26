@@ -1407,6 +1407,31 @@ html[lang='en'] .dash-root .tpl-meta {
   .dash-root .table-cards.home-cards .cell--status::before { content: none; }
   .dash-root .table-cards.home-cards .cell--actions { grid-column: 3; padding: 0; border: 0; align-items: flex-end; }
   .dash-root .table-cards.home-cards tr.is-empty { grid-column: 1 / -1; }
+  .dash-root .table-cards.home-cards--even tr { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* الإحصائيات: التلات أرقام في صف واحد، وشريط المشاهدات */
+@media (max-width: 920px) {
+  .dash-root .stats--three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .dash-root .stats--three { gap: 8px; }
+  .dash-root .stats--three .stat { padding: 13px 8px; text-align: center; }
+  .dash-root .stats--three .stat b { font-size: 25px; }
+  .dash-root .stats--three .stat span { display: block; margin-top: 3px; font-size: 11.5px; line-height: 1.4; }
+}
+.dash-root .views-chart { display: grid; gap: 12px; font-size: 13.5px; }
+.dash-root .views-row {
+  display: grid; grid-template-columns: minmax(150px, 260px) minmax(0, 1fr) 170px; grid-template-areas: "name bar nums"; gap: 6px 14px; align-items: center;
+}
+.dash-root .views-name { grid-area: name; min-width: 0; overflow-wrap: anywhere; line-height: 1.5; }
+.dash-root .views-nums { grid-area: nums; color: var(--muted); font-size: 12.5px; white-space: nowrap; }
+.dash-root .views-nums b { color: var(--accent); font-size: 14px; }
+.dash-root .views-bar { grid-area: bar; height: 9px; overflow: hidden; border-radius: 99px; background: var(--surface-2); }
+.dash-root .views-bar > div { height: 100%; border-radius: 99px; background: var(--accent); }
+@media (max-width: 700px) {
+  .dash-root .views-chart { gap: 16px; }
+  .dash-root .views-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name nums" "bar bar"; align-items: baseline; }
 }
 
 /* ---------------------------------------------------------- جدول الدعوات
