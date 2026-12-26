@@ -380,3 +380,15 @@ export interface ComposeSettings {
   layouts: TemplatesLayout[]
   templates: { id: number; name: string; isActive: boolean; parts: string[]; intro: string; cover: string; variantOf: number | null }[]
 }
+
+/** فيديو الدعوة (‎system/api/videos.py‎). */
+export interface InvitationVideoInfo {
+  /** مفتاح GitHub محطوط على السيرفر. */
+  configured: boolean
+  state: 'none' | 'queued' | 'running' | 'ready' | 'failed'
+  progress: number
+  error: string
+  file: { url: string; name: string; size: number; duration: number; madeAt: string | null } | null
+  outdated: boolean
+  clientEnabled: boolean
+}

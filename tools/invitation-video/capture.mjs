@@ -103,7 +103,7 @@ function prepare() {
   const text = (el) => (el.textContent || '').replace(/\s+/g, ' ').trim()
 
   // «اضغط» و«اسحب»: تعليمات للي ماسك التلفون. بتختفي بس بتفضل بتستقبل الضغطة
-  const HINT = /^(اضغط|المس|دوس|انقر|اسحب|حرّك|حرك|افتح|لمسة|tap|touch|click|press|swipe|slide|scroll|open)(?=$|[\s:!.])/i
+  const HINT = /^(اضغط|المس|دوس|انقر|اسحب|حرّك|حرك|افتح|لمسة|tap|touch|click|press|swipe|slide|scroll|open|add to|أضف|أضيف|إضافة)(?=$|[\s:!.])/i
   for (const el of document.querySelectorAll('.lb-intro *, section *')) {
     if (el.closest('style,script,svg') || el.classList.contains('v-hush')) continue
     const s = text(el)
@@ -193,8 +193,8 @@ async function tour({ limit }) {
     const pages = (counter && digits(counter[1])) || dots || deck?.children.length || (next ? 5 : 0)
     if (pages > 1 && (next || deck)) return { target: next ?? deck, times: Math.min(pages, 12) - 1, view: deck ?? next.closest('[class]').parentElement }
     // حاجة بتتفتح بالضغط: زرار، أو جملة «اضغط» جوّه الكارت نفسه
-    const reveal = buttons.find((b) => !/^(prev|السابق|close|إغلاق)|sound|mute|صوت/i.test(label(b)))
-      ?? [...section.querySelectorAll('.v-hush')].find((el) => visible(el) && !el.closest('a,.lb-btn,form'))
+    const reveal = buttons.find((b) => !/^(prev|السابق|close|إغلاق)|sound|mute|صوت|calendar|تقويم|التقويم/i.test(label(b)))
+      ?? [...section.querySelectorAll('.v-hush')].find((el) => visible(el) && !el.closest('a,.lb-btn,form') && !/calendar|تقويم/i.test(label(el)))
     return reveal ? { target: reveal, times: 1, view: reveal, reveal: true } : null
   }
   /** شريط بيتسحب بالجنب: كل عنصر ييجي في النص. */

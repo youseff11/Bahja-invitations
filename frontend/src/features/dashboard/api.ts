@@ -15,6 +15,7 @@ import type {
   InvitationFilters,
   InvitationOptions,
   InvitationsResponse,
+  InvitationVideoInfo,
   OrdersResponse,
   OverviewResponse,
   PaymentStatus,
@@ -45,6 +46,7 @@ export const dashKeys = {
   invitationOptions: [...ROOT, 'invitation-options'] as const,
   invitationsTrash: [...ROOT, 'invitations-trash'] as const,
   samples: [...ROOT, 'samples'] as const,
+  invitationVideo: (id: number) => [...ROOT, 'invitation-video', id] as const,
   templates: [...ROOT, 'templates'] as const,
   library: (kind: LibraryKind) => [...ROOT, 'library', kind] as const,
   videos: [...ROOT, 'videos'] as const,
@@ -188,6 +190,33 @@ export function useSetInvitationPaid() {
       body: { paidAmount },
     }),
   )
+}
+
+/** حالة فيديو الدعوة؛ وهو بيتعمل بتتحدّث لوحدها. */
+export function useInvitationVideo(id: number) {
+  return useQuery({
+    queryKey: dashKeys.invitationVideo(id),
+    queryFn: () => api<InvitationVideoInfo>(`/dashboard/invitations/${id}/video/`),
+    refetchInterval: ({ state: { data } }) => (data?.state === 'queued' || data?.state === 'running' ? 5000 : false),
+  })
+}
+
+export function useCreateInvitationVideo(id: number) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: () => api<InvitationVideoInfo>(`/dashboard/invitations/${id}/video/`, { method: 'POST' }),
+    onSuccess: (data) => qc.setQueryData(dashKeys.invitationVideo(id), data),
+    onError: () => qc.invalidateQueries({ queryKey: dashKeys.invitationVideo(id) }),
+  })
+}
+
+export function useShareInvitationVideo(id: number) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (clientEnabled: boolean) =>
+      api<InvitationVideoInfo>(`/dashboard/invitations/${id}/video/`, { method: 'PATCH', body: { clientEnabled } }),
+    onSuccess: (data) => qc.setQueryData(dashKeys.invitationVideo(id), data),
+  })
 }
 
 /** نجمة «نماذج»: بتنوّر فوراً، ولو السيرفر رفض بترجع زي ما كانت. */

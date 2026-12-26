@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import dashboard, dataadmin, editor, editor_assets, guests, invite, public, views
+from . import dashboard, dataadmin, editor, editor_assets, guests, invite, public, videos, views
 
 # الأساس المشترك (الجلسة، اللغة، الموقع) هنا؛ كل ميزة في ملفها وبتتجمّع تحت.
 # مفيش حد بيعدّل الملف ده غير لما ميزة جديدة بتتضاف — راجع docs/react-migration.md.
@@ -20,3 +20,4 @@ urlpatterns += invite.urlpatterns
 urlpatterns += editor.urlpatterns
 urlpatterns += editor_assets.urlpatterns
 urlpatterns += dataadmin.urlpatterns
+urlpatterns += videos.urlpatterns

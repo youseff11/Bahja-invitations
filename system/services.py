@@ -24,7 +24,7 @@ from django.urls import reverse
 from django.utils import timezone
 from . import blocks as blocks_engine
 from .models import (
-    Asset, CustomFont, FavoriteBlock, FavoriteCategory, Invitation, MusicTrack, SiteSetting, Template,
+    Asset, CustomFont, FavoriteBlock, FavoriteCategory, Invitation, InvitationVideo, MusicTrack, SiteSetting, Template,
 )
 from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
@@ -356,8 +356,11 @@ def _delete_invitation(inv):
     بيشاور عليه (زي نسخة من نفس الدعوة).
     """
     assets = list(inv.assets.all())
+    video = InvitationVideo.objects.filter(invitation=inv).first()
     with transaction.atomic():
         inv.delete()
+    if video and video.file:
+        video.file.delete(save=False)
     if assets:
         usage = _asset_usage_map(assets)
         for asset in assets:

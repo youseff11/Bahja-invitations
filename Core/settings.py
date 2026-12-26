@@ -265,6 +265,15 @@ PROTECT_ALLOWED_HOSTS = env_list("PROTECT_ALLOWED_HOSTS", "")
 # رمز اختياري: هيدر ‎X-Bahja-Bypass: <الرمز>‎ بيعدّي الحماية (لفحص الموقع الحي بـPlaywright/curl).
 PROTECT_BYPASS_TOKEN = env("PROTECT_BYPASS_TOKEN", "")
 
+# ---------------------------------------------------------------- فيديو الدعوة
+# التصوير على GitHub Actions (‎system/api/videos.py‎). المفتاح fine-grained على الـrepo ده بس بصلاحية
+# ‎Actions: Read and write‎، ومكانه ‎.env‎ على السيرفر. من غيره زرار الفيديو بيقول إنه مش متظبط.
+GITHUB_VIDEO_TOKEN = env("GITHUB_VIDEO_TOKEN", "")
+GITHUB_VIDEO_REPO = env("GITHUB_VIDEO_REPO", "youseff11/Bahja-invitations")
+GITHUB_VIDEO_REF = env("GITHUB_VIDEO_REF", "main")
+if sys.argv[1:2] == ["test"]:
+    GITHUB_VIDEO_TOKEN = ""
+
 # ---------------------------------------------------------------- caching
 # يُستخدم لتحديد معدّل إرسال RSVP ومنع إغراق النموذج.
 CACHES = {

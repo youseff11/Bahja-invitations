@@ -19,11 +19,12 @@ from django.views.decorators.cache import never_cache
 
 from .. import qrcodes
 from ..forms import GuestForm
-from ..models import Guest, Invitation
+from ..models import Guest, Invitation, InvitationVideo
 from .guests_common import (
     fmt_datetime, form_errors, guest_form_data, latest_rsvp_map, scan_response, token_guest_or_404,
 )
 from .http import ApiError, api_view, json_body, json_response
+from .videos import file_payload
 
 NO_INDEX = "noindex, nofollow"
 
@@ -284,6 +285,7 @@ def client_followup(request, slug, token):
         "rsvpRows": rsvp_rows,
         "messageRows": message_rows,
         "guestManager": _client_guests_payload(invitation),
+        "video": _client_video(invitation),
         "qrRows": qr_rows,
         "stats": {
             "rsvpTotal": len(rsvps) if has_rsvp else 0,
@@ -313,6 +315,13 @@ def _client_guest_row(guest, rsvp=None) -> dict:
         "sent": guest.invite_sent_at is not None,
         "rsvpStatus": rsvp.status if rsvp else "",
     }
+
+
+def _client_video(invitation) -> dict | None:
+    """فيديو الدعوة للتنزيل، لو الأدمن فتحه للعميل وفيه فيديو جاهز."""
+    if not invitation.client_video_enabled:
+        return None
+    return file_payload(InvitationVideo.objects.filter(invitation=invitation).select_related("invitation").first())
 
 
 def _client_guests(invitation):

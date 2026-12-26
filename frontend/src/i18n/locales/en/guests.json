@@ -250,7 +250,10 @@
     "failed": "The page didn't load. Check your connection and try again.",
     "retry": "Try again",
     "stale": "We couldn't get the latest update. This is the last data we received.",
-    "invalidHelp": "Check the link you received, or ask us for it again."
+    "invalidHelp": "Check the link you received, or ask us for it again.",
+    "videoTitle": "Invitation video",
+    "videoNote": "Your whole invitation as a video with its song, to send on WhatsApp or post to your story.",
+    "videoDownload": "Download video"
   },
   "pass": {
     "docTitle": "Entry pass — {{name}}",

@@ -175,6 +175,7 @@
       "openVenue": "Open venue gate",
       "copyVenue": "Copy venue link",
       "itself": "The invitation itself",
+      "video": "Invitation video",
       "duplicate": "Duplicate invitation",
       "delete": "Delete invitation"
     },
@@ -214,6 +215,31 @@
       "guests": "Guests",
       "rsvps": "Replies",
       "views": "Views"
+    },
+    "video": {
+      "title": "Invitation video",
+      "intro": "A portrait video of the whole invitation with its song, ready for WhatsApp and stories. RSVP, countdown and map are left out.",
+      "meta": "{{seconds}} seconds · {{size}} MB",
+      "queued": "Request sent, the server is getting ready…",
+      "running": "Recording the invitation…",
+      "progress": "Video progress",
+      "canClose": "This takes a few minutes. You can close this and come back later.",
+      "errors": {
+        "timeout": "The video took too long and stopped. Try again.",
+        "github_denied": "GitHub refused the request. Check the key and its permission.",
+        "music": "The invitation's song could not be loaded. Check that it plays in the invitation, then try again.",
+        "github_error": "GitHub is not responding. Try again in a moment.",
+        "other": "The video did not finish. Try again."
+      },
+      "notConfigured": "The GitHub key is not on the server yet, so new videos can't be made.",
+      "outdated": "The invitation was edited after this video. Make it again to include the changes.",
+      "share": "Client can download the video",
+      "shareOn": "On: the video shows on the client page",
+      "shareOff": "Off: only you can see the video",
+      "make": "Make the video",
+      "remake": "Make it again",
+      "download": "Download video",
+      "loadFailed": "Couldn't load the video status. Try again."
     }
   },
   "invitationNew": {

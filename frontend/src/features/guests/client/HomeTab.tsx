@@ -7,6 +7,7 @@ import type { ClientFollowup } from '../types'
 import { Icon, type IconName } from './icons'
 import { ReplyRow } from './ReplyRow'
 import { expectedPeople, STATUSES, viewSearch, type ClientView } from './tabs'
+import { VideoCard } from './VideoCard'
 import { WishCard } from './WishesTab'
 
 const RECENT_REPLIES = 4
@@ -84,10 +85,13 @@ export function HomeTab({ data, views }: { data: ClientFollowup; views: ClientVi
 
   if (views.length === 1) {
     return (
-      <section className="cf-empty cf-card">
-        <h2>{t('guests.client.emptyTitle')}</h2>
-        <p>{t('guests.client.emptyText')}</p>
-      </section>
+      <div className="cf-home">
+        {data.video && <VideoCard video={data.video} />}
+        <section className="cf-empty cf-card">
+          <h2>{t('guests.client.emptyTitle')}</h2>
+          <p>{t('guests.client.emptyText')}</p>
+        </section>
+      </div>
     )
   }
 
@@ -171,6 +175,7 @@ export function HomeTab({ data, views }: { data: ClientFollowup; views: ClientVi
           </ul>
         </Panel>
       )}
+      {data.video && <VideoCard video={data.video} />}
       {messageRows.length > 0 && (
         <Panel title={t('guests.client.latestWishes')} to={go('wishes')} linkLabel={t('guests.client.seeAll')}>
           <ul className="cf-list cf-list--wishes">

@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -13,7 +13,7 @@ const reply = (id: number, name: string, over: Partial<ClientFollowup['rsvpRows'
 const basic: ClientFollowup = {
   invitation: { slug: 'demo', nameOne: 'ديفيد', nameTwo: 'ميرنا', venueToken: 'gate' },
   hasRsvp: true, hasQr: false, passByHost: false, canSendPasses: true, hasGuestbook: false, hasAnswers: false,
-  hasCompanions: false, rsvpRows: [], messageRows: [], guestManager: null, qrRows: [],
+  hasCompanions: false, rsvpRows: [], messageRows: [], guestManager: null, video: null, qrRows: [],
   stats: { rsvpTotal: 0, attending: 0, declined: 0, maybe: 0, companions: 0, guests: 0, checkedIn: 0, messages: 0 },
 }
 const full: ClientFollowup = {
@@ -61,6 +61,14 @@ describe('ClientFollowupPage', () => {
   const tabs = () => within(screen.getByRole('navigation')).getAllByRole('link').slice(1).map((link) => link.textContent)
   const tab = (name: string) => within(screen.getByRole('navigation')).getByRole('link', { name })
   const title = () => screen.getByRole('heading', { level: 1 }).textContent
+
+  it('offers the video only when it is open for the client', async () => {
+    await open(basic)
+    expect(screen.queryByRole('link', { name: 'تنزيل الفيديو' })).toBeNull()
+    cleanup()
+    await open({ ...basic, video: { url: '/media/v.mp4', name: 'demo.mp4', size: 1, duration: 40 } })
+    expect(screen.getByRole('link', { name: 'تنزيل الفيديو' }).getAttribute('download')).toBe('demo.mp4')
+  })
 
   it('shows only the tabs the invitation has', async () => {
     await open(basic)

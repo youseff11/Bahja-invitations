@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 import secrets
 import uuid
 from datetime import timedelta
@@ -508,6 +510,9 @@ class Invitation(TimeStampedModel):
     # اختياري لكل دعوة: صاحبها يضيف معازيمه ويبعت لكل واحد رابطه من صفحة المتابعة.
     # مقفول = الصفحة للقراءة بس زي ما كانت، والأسامي اللي اتضافت بتفضل محفوظة.
     client_guests_enabled = models.BooleanField("العميل يدير المعازيم", default=False)
+
+    # فيديو الدعوة (‎InvitationVideo‎): مفتوح = العميل يقدر ينزّله من صفحة المتابعة بتاعته.
+    client_video_enabled = models.BooleanField("العميل ينزّل الفيديو", default=False)
 
     # نجمة صفحة «نماذج»: الدعوات اللي فريق العمل بيبعتها عيّنات للعملاء.
     is_favorite = models.BooleanField("مفضلة في النماذج", default=False)
@@ -1336,3 +1341,94 @@ class HomeHero(models.Model):
             if replaced:
                 old.storage.delete(old.name)               # الصورة القديمة مالهاش لازمة
         super().save(*args, **kwargs)
+
+
+def _invitation_video_path(video, filename: str) -> str:
+    """اسم عشوائي: الرابط يوصل للي معاه الصفحة بس، ومايتخزّنش مكانه فيديو قديم في الكاش."""
+    return f"invitation_videos/{uuid.uuid4().hex}.mp4"
+
+
+class InvitationVideo(models.Model):
+    """فيديو MP4 للدعوة، بيتصوّر بره الموقع (‎tools/invitation-video‎ على GitHub Actions).
+
+    صف واحد لكل دعوة: طلب جديد بيستخدم نفس الصف، والفيديو القديم بيفضل شغال لحد ما الجديد يوصل.
+    """
+
+    QUEUED, RUNNING, READY, FAILED = "queued", "running", "ready", "failed"
+    STATUS_CHOICES = [(QUEUED, "في الطابور"), (RUNNING, "بيتصوّر"), (READY, "جاهز"), (FAILED, "فشل")]
+    ACTIVE = (QUEUED, RUNNING)
+    # أطول من مهلة الشغلانة على GitHub (45 دقيقة) + وقت الطابور
+    TIMEOUT = timedelta(minutes=60)
+
+    invitation = models.OneToOneField(Invitation, on_delete=models.CASCADE, related_name="video",
+                                      verbose_name="الدعوة")
+    status = models.CharField("الحالة", max_length=10, choices=STATUS_CHOICES, default=QUEUED)
+    # بصمة رمز المهمة، مش الرمز نفسه: بيفتح الدعوة للتصوير ويرفع الملف، وبيموت مع نهاية المهمة
+    token_hash = models.CharField("بصمة الرمز", max_length=64, blank=True, db_index=True)
+    progress = models.PositiveSmallIntegerField("التقدم", default=0)
+    error = models.CharField("سبب الفشل", max_length=200, blank=True)
+    file = models.FileField("الفيديو", upload_to=_invitation_video_path, blank=True)
+    size = models.PositiveIntegerField("الحجم", default=0)
+    duration = models.FloatField("المدة بالثواني", default=0)
+    requested_at = models.DateTimeField("اتطلب في", default=timezone.now)
+    # بصمة اللي بيبان في الدعوة وقت الطلب، عشان نعرف إن الفيديو بقى قديم
+    content_hash = models.CharField("بصمة المحتوى", max_length=64, blank=True)
+    made_hash = models.CharField("بصمة محتوى الفيديو الحالي", max_length=64, blank=True)
+    made_at = models.DateTimeField("اتعمل في", null=True, blank=True)
+
+    class Meta:
+        verbose_name = "فيديو دعوة"
+        verbose_name_plural = "فيديوهات الدعوات"
+
+    def __str__(self) -> str:
+        return f"فيديو {self.invitation}"
+
+    @property
+    def is_active(self) -> bool:
+        return self.status in self.ACTIVE and timezone.now() - self.requested_at < self.TIMEOUT
+
+    @property
+    def state(self) -> str:
+        """الحالة زي ما بتتعرض: مهمة عدّت مهلتها من غير رد = فشلت."""
+        return self.FAILED if self.status in self.ACTIVE and not self.is_active else self.status
+
+    @staticmethod
+    def hash_token(token: str) -> str:
+        return hashlib.sha256(token.encode()).hexdigest()
+
+    @staticmethod
+    def content_of(invitation) -> str:
+        seen = [invitation.document, invitation.name_one, invitation.name_two, invitation.venue,
+                invitation.address, str(invitation.event_date), invitation.event_type]
+        return hashlib.sha256(json.dumps(seen, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+
+    def start(self) -> str:
+        """مهمة جديدة: بيرجّع الرمز (المرة الوحيدة اللي بيتشاف فيها)."""
+        token = secrets.token_urlsafe(32)
+        self.status, self.progress, self.error = self.QUEUED, 0, ""
+        self.token_hash, self.requested_at = self.hash_token(token), timezone.now()
+        self.content_hash = self.content_of(self.invitation)
+        self.save()
+        return token
+
+    def fail(self, reason: str) -> None:
+        self.status, self.error, self.token_hash = self.FAILED, reason[:200], ""
+        self.save(update_fields=["status", "error", "token_hash"])
+
+    def finish(self, upload, duration: float) -> None:
+        old = self.file.name
+        self.file.save("video.mp4", upload, save=False)
+        self.status, self.progress, self.error, self.token_hash = self.READY, 100, "", ""
+        self.size, self.duration, self.made_at = upload.size, duration, timezone.now()
+        self.made_hash = self.content_hash
+        self.save()
+        if old:
+            self.file.storage.delete(old)
+
+    @classmethod
+    def by_token(cls, token: str) -> "InvitationVideo | None":
+        """المهمة الشغالة صاحبة الرمز ده، أو ‎None‎."""
+        if not token or len(token) > 100:
+            return None
+        video = cls.objects.select_related("invitation").filter(token_hash=cls.hash_token(token)).first()
+        return video if video and video.is_active else None

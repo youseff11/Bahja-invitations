@@ -184,6 +184,8 @@ export interface ClientFollowup {
   messageRows: { id: number; name: string; message: string; status: RsvpStatus; createdAt: string }[]
   /** ‎null‎ = الخاصية مقفولة للدعوة دي. */
   guestManager: { canSend: boolean; rows: ClientGuestRow[] } | null
+  /** ‎null‎ = مقفول للعميل أو لسه متعملش. */
+  video: { url: string; name: string; size: number; duration: number } | null
   qrRows: {
     id: number
     name: string

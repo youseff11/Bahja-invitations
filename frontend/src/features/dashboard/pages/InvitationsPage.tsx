@@ -18,6 +18,7 @@ import {
 } from '../api'
 import type { InvitationFilters, InvitationRow, PaymentStatus, SettlementInfo, TrashRow } from '../types'
 import { useConfirm } from '../ui/ConfirmDialog'
+import { InvitationVideoDialog } from '../ui/InvitationVideoDialog'
 import { useLabels } from '../ui/labels'
 import { usePageTitle } from '../ui/page'
 import { RowMenu, RowMenuButton, RowMenuCopy, RowMenuLink, RowMenuTitle } from '../ui/RowMenu'
@@ -39,6 +40,7 @@ function InvitationsList() {
   const [params, setParams] = useSearchParams()
   const duplicate = useDuplicateInvitation()
   const remove = useDeleteInvitation()
+  const [videoOf, setVideoOf] = useState<InvitationRow | null>(null)
   usePageTitle(t('dashboard.invitations.pageTitle'))
 
   const filters: InvitationFilters = {
@@ -247,6 +249,9 @@ function InvitationsList() {
                     <RowMenuCopy text={host + invitation.venueUrl}>{t('dashboard.invitations.menu.copyVenue')}</RowMenuCopy>
 
                     <RowMenuTitle>{t('dashboard.invitations.menu.itself')}</RowMenuTitle>
+                    <RowMenuButton icon="▶" onClick={() => setVideoOf(invitation)}>
+                      {t('dashboard.invitations.menu.video')}
+                    </RowMenuButton>
                     <RowMenuButton icon="⎘" onClick={() => onDuplicate(invitation)}>
                       {t('dashboard.invitations.menu.duplicate')}
                     </RowMenuButton>
@@ -260,6 +265,7 @@ function InvitationsList() {
           ))}
         </Table>
       )}
+      {videoOf && <InvitationVideoDialog id={videoOf.id} title={videoOf.title} onClose={() => setVideoOf(null)} />}
     </>
   )
 }

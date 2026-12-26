@@ -19,7 +19,7 @@ from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_safe
 
 from .. import protection, services
-from ..models import Invitation, Template
+from ..models import Invitation, InvitationVideo, Template
 from . import invite
 
 
@@ -37,7 +37,7 @@ def _pixel_mode(payload: dict) -> str:
     return "" if payload.get("guest") else "beacon"
 
 
-def _response(request, payload: dict, *, lite: bool = False) -> "HttpResponse":
+def _response(request, payload: dict, *, lite: bool = False, pixel: bool = True) -> "HttpResponse":
     """‎lite‎: طلب مش شبه متصفح (أداة نسخ/زاحف) — الميتا بس، من غير محتوى ولا أكواد ولا وسائط."""
     head = payload["head"]
     context = {
@@ -53,7 +53,7 @@ def _response(request, payload: dict, *, lite: bool = False) -> "HttpResponse":
         "body_style": payload["bodyStyle"],
         "font_preloads": payload["fontPreloads"],
         "runtime_scripts": payload["runtimeScripts"],
-        "pixel": _pixel_mode(payload),
+        "pixel": _pixel_mode(payload) if pixel else "",
         "boot": _boot(payload),
         "domain_lock": protection.domain_lock(request),
     }
@@ -112,6 +112,13 @@ def _allow_framing(response, slug):
 @never_cache
 def invitation_page(request, slug, token=None, name=None):
     """‎name‎ (في ‎/to/<name>/<token>/‎) للعرض في الرابط بس — الاسم الحقيقي من الرمز."""
+    video = InvitationVideo.by_token(request.GET.get("video", "")) if token is None else None
+    if video is not None and video.invitation.slug == slug:
+        # سيرفر تصوير الفيديو: يفتح المسودة والمقفولة بكلمة سر، ومن غير ما يتعدّ مشاهدة.
+        # ومن غير بكسل: الرابط فيه رمز المهمة
+        payload = invite.invitation_response(request, video.invitation)
+        return _response(request, payload, pixel=False)
+
     invitation = invite.get_live_invitation(slug)
 
     guest = None

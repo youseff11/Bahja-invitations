@@ -3540,3 +3540,25 @@ html[lang='en'] .dash-root .tpl-meta {
 @media (prefers-reduced-motion: reduce) {
   .dash-root .tpick-pop { animation: none; }
 }
+
+/* ---------------------------------------------------------- فيديو الدعوة */
+.dash-dialog.inv-video { width: min(440px, 100%); max-height: calc(100dvh - 36px); overflow-y: auto; display: grid; gap: 14px; }
+.inv-video p { margin: 0; }
+.inv-video header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.inv-video header h3 { margin: 0 0 2px; }
+.inv-video header span { font-size: 13px; overflow-wrap: anywhere; }
+.inv-video-player { display: block; height: min(46dvh, 420px); aspect-ratio: 9 / 16; margin-inline: auto; border-radius: 12px; background: #000; }
+.inv-video .inv-video-meta { margin-top: -6px; text-align: center; font-size: 13px; }
+.inv-video-work { display: grid; gap: 8px; }
+.inv-video-work progress { width: 100%; height: 8px; accent-color: var(--accent); }
+.inv-video .inv-video-note { padding: 10px 12px; border-radius: 10px; background: color-mix(in srgb, var(--accent) 14%, transparent); font-size: 14px; }
+.inv-video .inv-video-note.is-error { background: color-mix(in srgb, var(--danger) 14%, transparent); }
+.inv-video-share {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; padding: 12px 14px;
+  border: 1px solid var(--line); border-radius: 12px; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer;
+}
+.inv-video-share strong, .inv-video-share small { display: block; }
+.inv-video-share i { flex: none; width: 44px; height: 26px; padding: 3px; border-radius: 99px; background: var(--line); transition: background-color .2s; }
+.inv-video-share i::before { content: ''; display: block; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); transition: margin .2s; }
+.inv-video-share[aria-checked='true'] i { background: var(--accent); }
+.inv-video-share[aria-checked='true'] i::before { margin-inline-start: 18px; }
