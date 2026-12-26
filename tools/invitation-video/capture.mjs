@@ -93,7 +93,7 @@ function slowClock(K) {
 /** تجهيز الدعوة للفيديو: يشيل اللي مالوش معنى في فيديو (أزرار، خريطة، تأكيد حضور، عدّاد). */
 function prepare() {
   const style = document.createElement('style')
-  style.textContent = `.lb-autoscroll,.lb-music,.lb-map,section iframe,section .lb-btn,.v-off,
+  style.textContent = `.lb-autoscroll,.lb-music,.lb-lang,.lb-back,.lb-share-fab,.lb-cta,.lb-map,section iframe,section .lb-btn,.v-off,
     section[data-block-type="rsvp"],section[data-block-type="wishes"],section[data-block-type="qr"],section[data-block-type="buttons"]{display:none!important}
     .v-hush{opacity:0!important;transition:none!important;animation:none!important}
     html{scroll-behavior:auto!important;scrollbar-width:none} ::-webkit-scrollbar{display:none}`

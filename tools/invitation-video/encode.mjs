@@ -6,7 +6,9 @@ import path from 'node:path'
 const FPS = 30, MAX_BYTES = 15.4e6 // واتساب بيقبل الفيديو لحد 16 ميجا من غير ما يحوّله ملف
 
 export function encode({ frames, stamps, slow, music, out, ffmpeg = 'ffmpeg' }) {
-  const at = stamps.map((t) => (t - stamps[0]) / slow)
+  // الفريمات بتوصل أحيانًا بترتيب مختلف عن وقتها
+  const order = stamps.map((_, i) => i).sort((a, b) => stamps[a] - stamps[b])
+  const at = order.map((i) => (stamps[i] - stamps[order[0]]) / slow)
   const count = Math.floor(at.at(-1) * FPS)
   const list = ['ffconcat version 1.0']
   let k = 0, worst = 0
@@ -14,7 +16,7 @@ export function encode({ frames, stamps, slow, music, out, ffmpeg = 'ffmpeg' }) 
     const t = i / FPS
     while (k + 1 < at.length && Math.abs(at[k + 1] - t) <= Math.abs(at[k] - t)) k++
     if (t > 1.5) worst = Math.max(worst, Math.abs(at[k] - t))
-    list.push(`file 'f${String(k).padStart(6, '0')}.jpg'`, `duration ${(1 / FPS).toFixed(6)}`)
+    list.push(`file 'f${String(order[k]).padStart(6, '0')}.jpg'`, `duration ${(1 / FPS).toFixed(6)}`)
   }
   const listFile = path.join(frames, 'list.txt')
   fs.writeFileSync(listFile, list.join('\n'))
