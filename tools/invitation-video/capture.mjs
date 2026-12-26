@@ -178,6 +178,9 @@ async function tour({ limit }) {
   const label = (el) => (el.getAttribute('aria-label') || el.textContent || '').trim()
   /** القسم اللي بيتفتح أو بيتقلّب بالضغط: كام ضغطة وعلى إيه. */
   const taps = (section) => {
+    const strip = [...section.querySelectorAll('*')].find((el) =>
+      el.children.length > 1 && el.scrollWidth > el.clientWidth * 1.3 && /auto|scroll/.test(getComputedStyle(el).overflowX))
+    if (strip) return { strip, times: Math.min(strip.children.length, 12) - 1, view: strip }
     const buttons = [...section.querySelectorAll('button,[role="button"]')].filter((b) => visible(b) && !b.closest('.lb-btn,a,form'))
     const next = buttons.find((b) => /^(next|التالي|التالى|اللي بعد)/i.test(label(b)))
     const dots = buttons.filter((b) => /^\D{0,12}\s[\d٠-٩]+$/.test(label(b))).length
@@ -188,9 +191,30 @@ async function tour({ limit }) {
     const reveal = buttons.find((b) => !/^(prev|السابق|close|إغلاق)|sound|mute|صوت/i.test(label(b)))
     return reveal ? { target: reveal, times: 1, view: reveal } : null
   }
+  /** شريط بيتسحب بالجنب: كل عنصر ييجي في النص. */
+  const slide = async ({ strip }, pace) => {
+    strip.style.scrollSnapType = 'none'
+    const middle = (el) => { const b = el.getBoundingClientRect(); return b.left + b.width / 2 }
+    for (const item of [...strip.children].slice(1, 12)) {
+      const from = strip.scrollLeft, by = middle(item) - middle(strip), t0 = performance.now()
+      if (Math.abs(by) < 8) continue
+      await new Promise((done) => {
+        const step = (t) => {
+          const k = Math.min(1, Math.max(0, (t - t0) / 600))
+          strip.scrollLeft = from + by * smooth(k)
+          if (k < 1) requestAnimationFrame(step)
+          else done()
+        }
+        requestAnimationFrame(step)
+      })
+      if (Math.abs(strip.scrollLeft - from) < 4) continue
+      await wait(1000 * Math.max(0.75, pace))
+    }
+  }
   const tap = async (section, plan, pace) => {
     const b = plan.view.getBoundingClientRect()
     if (b.top < 0 || b.bottom > innerHeight) await go(scrollY + b.top - (innerHeight - Math.min(b.height, innerHeight)) / 2, 600, smooth)
+    if (plan.strip) return slide(plan, pace)
     for (let i = 0; i < plan.times; i++) {
       const at = plan.target.getBoundingClientRect()
       await window.__tap(at.left + at.width / 2, at.top + at.height / 2)
