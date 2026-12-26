@@ -1,4 +1,13 @@
 {
+  "D:/Progects/Bahga-invitations/frontend/node_modules/jsqr/dist/jsQR.js": {
+    "file": "assets/jsQR-DMfxOdIb.js",
+    "name": "jsQR",
+    "src": "D:/Progects/Bahga-invitations/frontend/node_modules/jsqr/dist/jsQR.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-XKyaHtl9.js"
+    ]
+  },
   "_CopyButton-BSrv3uew.js": {
     "file": "assets/CopyButton-BSrv3uew.js",
     "name": "CopyButton",
@@ -8,8 +17,8 @@
       "_useTranslation-j1w8Anvq.js"
     ]
   },
-  "_Fields-SP4tMtWq.js": {
-    "file": "assets/Fields-SP4tMtWq.js",
+  "_Fields-Cn_ok84R.js": {
+    "file": "assets/Fields-Cn_ok84R.js",
     "name": "Fields",
     "imports": [
       "_rolldown-runtime-XKyaHtl9.js",
@@ -43,8 +52,8 @@
       "src/features/invite/runtime/imported.ts"
     ]
   },
-  "_LibraryActions-XhfX87rt.js": {
-    "file": "assets/LibraryActions-XhfX87rt.js",
+  "_LibraryActions-DicxObDC.js": {
+    "file": "assets/LibraryActions-DicxObDC.js",
     "name": "LibraryActions",
     "imports": [
       "_jsx-runtime-C3cWAN_r.js",
@@ -75,7 +84,7 @@
       "_useTranslation-j1w8Anvq.js"
     ],
     "dynamicImports": [
-      "node_modules/jsqr/dist/jsQR.js"
+      "D:/Progects/Bahga-invitations/frontend/node_modules/jsqr/dist/jsQR.js"
     ],
     "css": [
       "assets/ScannerPanel-BqJmFuVV.css"
@@ -183,8 +192,8 @@
       "_client-Dsk9EHAb.js"
     ]
   },
-  "_hooks-Bjys7vKl.js": {
-    "file": "assets/hooks-Bjys7vKl.js",
+  "_hooks-CDQctzbP.js": {
+    "file": "assets/hooks-CDQctzbP.js",
     "name": "hooks",
     "imports": [
       "_rolldown-runtime-XKyaHtl9.js",
@@ -205,8 +214,8 @@
       "_boot-pRFWAJ4o.js"
     ]
   },
-  "_interactions-Ch1kyzYT.js": {
-    "file": "assets/interactions-Ch1kyzYT.js",
+  "_interactions-B9hVEyKo.js": {
+    "file": "assets/interactions-B9hVEyKo.js",
     "name": "interactions",
     "imports": [
       "_doc-qSPZgivQ.js"
@@ -331,17 +340,8 @@
     "file": "assets/variantOrder-Ba-BpE28.js",
     "name": "variantOrder"
   },
-  "node_modules/jsqr/dist/jsQR.js": {
-    "file": "assets/jsQR-DMfxOdIb.js",
-    "name": "jsQR",
-    "src": "node_modules/jsqr/dist/jsQR.js",
-    "isDynamicEntry": true,
-    "imports": [
-      "_rolldown-runtime-XKyaHtl9.js"
-    ]
-  },
   "src/editor-frame-main.tsx": {
-    "file": "assets/editorFrame-DjHc36rw.js",
+    "file": "assets/editorFrame-CS8CSqOC.js",
     "name": "editorFrame",
     "src": "src/editor-frame-main.tsx",
     "isEntry": true,
@@ -352,7 +352,7 @@
       "_context-Ce2w94VR.js",
       "_strings-DGP9DOg6.js",
       "_doc-qSPZgivQ.js",
-      "_interactions-Ch1kyzYT.js"
+      "_interactions-B9hVEyKo.js"
     ],
     "dynamicImports": [
       "src/features/invite/runtime/imported.ts"
@@ -377,7 +377,7 @@
     ]
   },
   "src/features/dashboard/pages/FavoritesPage.tsx": {
-    "file": "assets/FavoritesPage-D7YkPvwi.js",
+    "file": "assets/FavoritesPage-C_EdfOFv.js",
     "name": "FavoritesPage",
     "src": "src/features/dashboard/pages/FavoritesPage.tsx",
     "isDynamicEntry": true,
@@ -390,12 +390,12 @@
       "_page-DbNmvtnc.js",
       "_table-2dnv_r_t.js",
       "src/main.tsx",
-      "_hooks-Bjys7vKl.js",
+      "_hooks-CDQctzbP.js",
       "_InlineEdit-DJGNbDCL.js"
     ]
   },
   "src/features/dashboard/pages/FontsPage.tsx": {
-    "file": "assets/FontsPage-CZonvYZl.js",
+    "file": "assets/FontsPage-CmukFPir.js",
     "name": "FontsPage",
     "src": "src/features/dashboard/pages/FontsPage.tsx",
     "isDynamicEntry": true,
@@ -410,11 +410,11 @@
       "_table-2dnv_r_t.js",
       "src/main.tsx",
       "_forms-Czh_ya7g.js",
-      "_LibraryActions-XhfX87rt.js"
+      "_LibraryActions-DicxObDC.js"
     ]
   },
   "src/features/dashboard/pages/ImagesPage.tsx": {
-    "file": "assets/ImagesPage-80Zv-u_h.js",
+    "file": "assets/ImagesPage-BpwXsHLR.js",
     "name": "ImagesPage",
     "src": "src/features/dashboard/pages/ImagesPage.tsx",
     "isDynamicEntry": true,
@@ -433,7 +433,7 @@
     ]
   },
   "src/features/dashboard/pages/IntrosPage.tsx": {
-    "file": "assets/IntrosPage-BBYovoZM.js",
+    "file": "assets/IntrosPage-CJoHaLqk.js",
     "name": "IntrosPage",
     "src": "src/features/dashboard/pages/IntrosPage.tsx",
     "isDynamicEntry": true,
@@ -449,12 +449,12 @@
       "src/main.tsx",
       "_InlineEdit-DJGNbDCL.js",
       "_forms-Czh_ya7g.js",
-      "_LibraryActions-XhfX87rt.js",
+      "_LibraryActions-DicxObDC.js",
       "_VideoPreview-B6yaQV6h.js"
     ]
   },
   "src/features/dashboard/pages/InvitationNewPage.tsx": {
-    "file": "assets/InvitationNewPage-ChelQA0f.js",
+    "file": "assets/InvitationNewPage-BF6iyIik.js",
     "name": "InvitationNewPage",
     "src": "src/features/dashboard/pages/InvitationNewPage.tsx",
     "isDynamicEntry": true,
@@ -474,7 +474,7 @@
     ]
   },
   "src/features/dashboard/pages/InvitationsPage.tsx": {
-    "file": "assets/InvitationsPage-CBx4KycW.js",
+    "file": "assets/InvitationsPage-CvARm88e.js",
     "name": "InvitationsPage",
     "src": "src/features/dashboard/pages/InvitationsPage.tsx",
     "isDynamicEntry": true,
@@ -492,7 +492,7 @@
     ]
   },
   "src/features/dashboard/pages/MusicPage.tsx": {
-    "file": "assets/MusicPage-vYwklI4a.js",
+    "file": "assets/MusicPage-COfvPc6N.js",
     "name": "MusicPage",
     "src": "src/features/dashboard/pages/MusicPage.tsx",
     "isDynamicEntry": true,
@@ -506,7 +506,7 @@
       "_table-2dnv_r_t.js",
       "src/main.tsx",
       "_forms-Czh_ya7g.js",
-      "_LibraryActions-XhfX87rt.js"
+      "_LibraryActions-DicxObDC.js"
     ]
   },
   "src/features/dashboard/pages/OrdersPage.tsx": {
@@ -526,7 +526,7 @@
     ]
   },
   "src/features/dashboard/pages/PlansPage.tsx": {
-    "file": "assets/PlansPage-C7QDOHr0.js",
+    "file": "assets/PlansPage-C-Oo3TPn.js",
     "name": "PlansPage",
     "src": "src/features/dashboard/pages/PlansPage.tsx",
     "isDynamicEntry": true,
@@ -545,7 +545,7 @@
     ]
   },
   "src/features/dashboard/pages/SamplesPage.tsx": {
-    "file": "assets/SamplesPage-BBTd1yMG.js",
+    "file": "assets/SamplesPage-ChrYo-x1.js",
     "name": "SamplesPage",
     "src": "src/features/dashboard/pages/SamplesPage.tsx",
     "isDynamicEntry": true,
@@ -561,7 +561,7 @@
     ]
   },
   "src/features/dashboard/pages/SitePage.tsx": {
-    "file": "assets/SitePage-BbaKxNSc.js",
+    "file": "assets/SitePage-7oEJx2l0.js",
     "name": "SitePage",
     "src": "src/features/dashboard/pages/SitePage.tsx",
     "isDynamicEntry": true,
@@ -580,7 +580,7 @@
     ]
   },
   "src/features/dashboard/pages/TemplateNewPage.tsx": {
-    "file": "assets/TemplateNewPage-BKz6GiBm.js",
+    "file": "assets/TemplateNewPage-0bh9ZJU-.js",
     "name": "TemplateNewPage",
     "src": "src/features/dashboard/pages/TemplateNewPage.tsx",
     "isDynamicEntry": true,
@@ -598,7 +598,7 @@
     ]
   },
   "src/features/dashboard/pages/TemplatesPage.tsx": {
-    "file": "assets/TemplatesPage-CtlOdVAw.js",
+    "file": "assets/TemplatesPage-CuhYEnv5.js",
     "name": "TemplatesPage",
     "src": "src/features/dashboard/pages/TemplatesPage.tsx",
     "isDynamicEntry": true,
@@ -620,7 +620,7 @@
     ]
   },
   "src/features/dashboard/pages/VideosPage.tsx": {
-    "file": "assets/VideosPage-DbalPwJV.js",
+    "file": "assets/VideosPage-sJZiH4Xf.js",
     "name": "VideosPage",
     "src": "src/features/dashboard/pages/VideosPage.tsx",
     "isDynamicEntry": true,
@@ -640,7 +640,7 @@
     ]
   },
   "src/features/dataadmin/DataFormPage.tsx": {
-    "file": "assets/DataFormPage-CxVXdhJ5.js",
+    "file": "assets/DataFormPage-jGUwELkf.js",
     "name": "DataFormPage",
     "src": "src/features/dataadmin/DataFormPage.tsx",
     "isDynamicEntry": true,
@@ -653,14 +653,14 @@
       "_page-DbNmvtnc.js",
       "_table-2dnv_r_t.js",
       "src/main.tsx",
-      "_Fields-SP4tMtWq.js"
+      "_Fields-Cn_ok84R.js"
     ],
     "css": [
       "assets/dataadmin-Dk_K2Jg2.css"
     ]
   },
   "src/features/dataadmin/DataHomePage.tsx": {
-    "file": "assets/DataHomePage-CRofZpEt.js",
+    "file": "assets/DataHomePage-B9EeCQWK.js",
     "name": "DataHomePage",
     "src": "src/features/dataadmin/DataHomePage.tsx",
     "isDynamicEntry": true,
@@ -680,7 +680,7 @@
     ]
   },
   "src/features/dataadmin/DataListPage.tsx": {
-    "file": "assets/DataListPage-CxlmxjHM.js",
+    "file": "assets/DataListPage-C2mE84AO.js",
     "name": "DataListPage",
     "src": "src/features/dataadmin/DataListPage.tsx",
     "isDynamicEntry": true,
@@ -692,14 +692,14 @@
       "_page-DbNmvtnc.js",
       "_table-2dnv_r_t.js",
       "src/main.tsx",
-      "_Fields-SP4tMtWq.js"
+      "_Fields-Cn_ok84R.js"
     ],
     "css": [
       "assets/dataadmin-Dk_K2Jg2.css"
     ]
   },
   "src/features/editor/EditorPage.tsx": {
-    "file": "assets/EditorPage-tPDbIYyu.js",
+    "file": "assets/EditorPage-CjsDGivM.js",
     "name": "EditorPage",
     "src": "src/features/editor/EditorPage.tsx",
     "isDynamicEntry": true,
@@ -714,8 +714,8 @@
       "_react-C50BjkIE.js",
       "src/main.tsx",
       "_doc-qSPZgivQ.js",
-      "_interactions-Ch1kyzYT.js",
-      "_hooks-Bjys7vKl.js"
+      "_interactions-B9hVEyKo.js",
+      "_hooks-CDQctzbP.js"
     ],
     "css": [
       "assets/EditorPage-BGtKA6Oe.css"
@@ -741,7 +741,7 @@
     ]
   },
   "src/features/guests/components/ClientFollowupPage.tsx": {
-    "file": "assets/ClientFollowupPage-01-8OaCM.js",
+    "file": "assets/ClientFollowupPage-Dpq-1Zf4.js",
     "name": "ClientFollowupPage",
     "src": "src/features/guests/components/ClientFollowupPage.tsx",
     "isDynamicEntry": true,
@@ -785,7 +785,7 @@
     ]
   },
   "src/features/guests/components/GuestsPage.tsx": {
-    "file": "assets/GuestsPage-SLbytBId.js",
+    "file": "assets/GuestsPage-DMiKhAzU.js",
     "name": "GuestsPage",
     "src": "src/features/guests/components/GuestsPage.tsx",
     "isDynamicEntry": true,
@@ -871,7 +871,7 @@
     ]
   },
   "src/features/invite/SpaTemplatePreview.tsx": {
-    "file": "assets/SpaTemplatePreview-D9ETxu5L.js",
+    "file": "assets/SpaTemplatePreview-B67P5_FN.js",
     "name": "SpaTemplatePreview",
     "src": "src/features/invite/SpaTemplatePreview.tsx",
     "isDynamicEntry": true,
@@ -970,7 +970,7 @@
     ]
   },
   "src/main.tsx": {
-    "file": "assets/main-BLY9TM6q.js",
+    "file": "assets/main-jG-xnBx3.js",
     "name": "main",
     "src": "src/main.tsx",
     "isEntry": true,

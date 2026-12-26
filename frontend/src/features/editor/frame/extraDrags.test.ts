@@ -163,6 +163,29 @@ describe('intro-code element drag (interactions)', () => {
     expect(sent).toContainEqual({ type: 'lb-editor:layout', id: '__intro', slot: 'ce-1', dx: 50, dy: 4 })
     stopInteractions()
   })
+
+  it('does not move a layer that fills the intro screen, but still moves the elements inside it', () => {
+    const payload = { lang: 'ar', baseLang: 'ar', blocks: [] } as unknown as PreviewPayload
+    document.body.innerHTML =
+      '<div class="lb-stage"></div><div class="lb-intro"><div class="lb-intro-extra"><div data-move="ce-1"><p data-move="ce-2">c</p></div></div></div>'
+    const root = document.querySelector<HTMLElement>('[data-move="ce-1"]')!
+    const inner = document.querySelector<HTMLElement>('[data-move="ce-2"]')!
+    document.querySelector('.lb-intro')!.getBoundingClientRect = rect(390, 800)
+    root.getBoundingClientRect = rect(390, 800, -33) // متزحزحة من قبل: برضه مقفولة
+    inner.getBoundingClientRect = rect(200, 40)
+    const stopInteractions = installInteractions({ payload: () => payload, send: (m) => sent.push(m) })
+    const dragBy40 = (node: HTMLElement) => {
+      node.dispatchEvent(mouse('pointerdown', { clientX: 0, clientY: 0 }))
+      node.dispatchEvent(mouse('pointermove', { clientX: 40, clientY: 0 }))
+      node.dispatchEvent(mouse('pointerup'))
+    }
+    dragBy40(root)
+    expect(root.style.getPropertyValue('--dx')).toBe('')
+    expect(sent).toEqual([])
+    dragBy40(inner)
+    expect(sent).toContainEqual({ type: 'lb-editor:layout', id: '__intro', slot: 'ce-2', dx: 40, dy: 0 })
+    stopInteractions()
+  })
 })
 
 describe('store', () => {

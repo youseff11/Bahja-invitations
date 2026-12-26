@@ -28,6 +28,19 @@ export const MAX_OFFSET = 1000
 const PX_SLOT = /^(?:el|ce)-\d{1,4}$/
 export const isPxSlot = (slot: string | null | undefined) => slot === 'code' || PX_SLOT.test(slot ?? '')
 
+/**
+ * طبقة مغطية شاشة الافتتاحية كلها (جذر الكود غالباً). سحبها بالغلط كان بيزحزح الافتتاحية ويسيب شريط فاضي عند الضيف.
+ * بالمقاس مش بالموضع: لو متزحزحة أصلاً تفضل مقفولة. الصورة/الفيديو لوحدهم مسموح (ظبط الخلفية مقصود).
+ */
+const COVER_RATIO = 0.9
+function isIntroCover(node: HTMLElement): boolean {
+  const intro = node.closest('.lb-intro-extra') && node.closest('.lb-intro')
+  if (!intro || /^(img|video)$/i.test(node.tagName)) return false
+  const screen = intro.getBoundingClientRect()
+  const box = node.getBoundingClientRect()
+  return screen.width > 0 && screen.height > 0 && box.width >= screen.width * COVER_RATIO && box.height >= screen.height * COVER_RATIO
+}
+
 const NON_TEXT = /^(img|video|audio|iframe|input|textarea|select|canvas|svg|picture|source)$/i
 
 // ---------------------------------------------------------------- رياضيات السحب (نقية)
@@ -295,6 +308,7 @@ export function installInteractions({ payload, send }: Options): () => void {
     const node = movableAt(pointTarget(e))
     if (!node) return
     // كود الافتتاحية مش جوّه قسم: بلوكه الوهمي ‎__intro‎ وإزاحاته (بكسل) بتتقرا من الـCSS المحسوب لأنها مش في حمولة الأقسام
+    if (isIntroCover(node)) return
     const intro = !!node.closest('.lb-intro-extra')
     const id = intro ? INTRO_ID : blockOf(node)?.getAttribute('data-block')
     const slot = node.getAttribute('data-move')
