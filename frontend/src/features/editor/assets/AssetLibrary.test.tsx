@@ -312,6 +312,36 @@ describe('AssetLibrary — shared libraries', () => {
     expect(onPick).not.toHaveBeenCalled()
   })
 
+  it('audio: searches by name and filters by date, across the library and the uploads', () => {
+    useEditor.setState((s) => ({
+      lib: { ...s.lib, music: [
+        { id: 1, name: 'نغمة الفرح', url: '/f.mp3', note: '', createdAt: '2026-01-05T10:00:00Z' },
+        { id: 2, name: 'أول رقصة', url: '/r.mp3', note: '', createdAt: new Date().toISOString() },
+      ] },
+    }))
+    mount(<AssetLibrary kind="audio" onClose={() => {}} />)
+    const song = (name: string) => screen.queryByRole('button', { name })
+    expect(tiles()).toEqual([6])
+
+    fireEvent.change(screen.getByLabelText('ابحث باسم الأغنية'), { target: { value: 'اول' } })
+    expect(song('أول رقصة')).not.toBeNull()
+    expect(song('نغمة الفرح')).toBeNull()
+    expect(tiles()).toEqual([])
+    expect(screen.getByRole('status')).toHaveTextContent('النتايج: 1')
+
+    fireEvent.change(screen.getByLabelText('ابحث باسم الأغنية'), { target: { value: 'مش موجودة' } })
+    expect(screen.getByText('مفيش أغاني بالبحث أو التاريخ ده.')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'مسح الفلتر' }))
+    expect(song('نغمة الفرح')).not.toBeNull()
+
+    fireEvent.change(screen.getByLabelText('تاريخ الإضافة'), { target: { value: 'custom' } })
+    fireEvent.change(screen.getByLabelText('من'), { target: { value: '2026-01-01' } })
+    fireEvent.change(screen.getByLabelText('إلى'), { target: { value: '2026-01-31' } })
+    expect(song('نغمة الفرح')).not.toBeNull()
+    expect(song('أول رقصة')).toBeNull()
+  })
+
   it('video: asks for the source first, without listing anything yet', () => {
     mount(<AssetLibrary kind="video" onClose={() => {}} />)
     expect(screen.getByText('تختار الفيديو منين؟')).toBeInTheDocument()

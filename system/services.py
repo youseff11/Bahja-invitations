@@ -566,13 +566,15 @@ def _upload_asset_for_editor(request, *, invitation=None, template=None):
         "asset": {"id": asset.pk, "url": asset.url, "thumb": asset.thumb_url,
                   "source": asset.source_url,
                   "name": asset.original_name, "kind": asset.kind,
-                  "width": width, "height": height, "seconds": seconds},
+                  "width": width, "height": height, "seconds": seconds,
+                  "createdAt": asset.created_at.isoformat()},
     }
     if kind == "audio":
         track = _add_upload_to_music_library(asset, invitation=invitation, template=template)
         if track is not None:
             payload["musicTrack"] = {"id": track.pk, "name": track.name,
-                                     "url": track.url, "note": track.note}
+                                     "url": track.url, "note": track.note,
+                                     "createdAt": track.created_at.isoformat()}
     return JsonResponse(payload)
 
 

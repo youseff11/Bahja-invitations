@@ -50,7 +50,22 @@
     "shared": "Music library — available to every invitation",
     "rename": "Rename",
     "renameOne": "Rename “{{name}}”",
-    "name": "Track name"
+    "name": "Track name",
+    "addedOn": "Date added",
+    "search": "Search by song name",
+    "period": {
+      "label": "Date added",
+      "all": "Any date",
+      "today": "Added today",
+      "week": "Last 7 days",
+      "month": "Last 30 days",
+      "custom": "Date range"
+    },
+    "from": "From",
+    "to": "To",
+    "found": "Results: {{n}}",
+    "clear": "Clear filter",
+    "noMatch": "No songs match this search or date."
   },
   "filter": {
     "label": "Filter images",

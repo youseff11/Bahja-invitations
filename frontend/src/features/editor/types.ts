@@ -167,6 +167,8 @@ export interface AssetRow {
   name: string
   kind: AssetKind
   used: boolean
+  /** تاريخ الإضافة (ISO) */
+  createdAt?: string
   /** بيجوا مع رد الرفع/القص بس، مش مع القايمة */
   width?: number
   height?: number
@@ -205,6 +207,8 @@ export interface MusicRow {
   name: string
   url: string
   note: string
+  /** تاريخ الإضافة للمكتبة (ISO) */
+  createdAt?: string
 }
 
 export interface FontRow {

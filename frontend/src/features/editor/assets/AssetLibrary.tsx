@@ -7,8 +7,10 @@ import { useEditor } from '../store'
 import type { AssetKind, AssetRow, IntroRow, MusicRow } from '../types'
 import { useEditorUi } from '../ui'
 import { bulkDeleteAssets, deleteAsset, fetchAssets, renameTrack, uploadAsset, type DeletableKind } from './api'
+import { ALL_MUSIC, filterMusic, isFiltering, type MusicFilter } from './musicFilter'
 import { errorText } from './errors'
 import { Modal } from './Modal'
+import { MusicFilterBar } from './MusicFilterBar'
 import { cssUrl, realThumb } from './util'
 import { makeClientVideoThumbnail, waitForFrame } from './video'
 
@@ -35,7 +37,7 @@ interface Upload {
 }
 
 // ---------------------------------------------------------------- مكتبة مشتركة (موسيقى / افتتاحيات)
-type LibraryItem = (MusicRow | IntroRow) & { poster?: string; seconds?: number }
+type LibraryItem = (MusicRow | IntroRow) & { poster?: string; seconds?: number; createdAt?: string }
 
 /** خانة تعديل اسم الأغنية مكان صفها: Enter أو «حفظ» بيحفظ، وEsc بيلغي من غير ما يقفل النافذة. */
 function TrackNameForm({ track, onDone }: { track: LibraryItem; onDone: () => void }) {
@@ -91,7 +93,7 @@ function TrackNameForm({ track, onDone }: { track: LibraryItem; onDone: () => vo
 }
 
 function LibraryRow({ item, kind, onPick }: { item: LibraryItem; kind: 'audio' | 'video'; onPick: PickHandler }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const video = useRef<HTMLVideoElement>(null)
   const [busy, setBusy] = useState(false)
   const [editing, setEditing] = useState(false)
@@ -108,10 +110,17 @@ function LibraryRow({ item, kind, onPick }: { item: LibraryItem; kind: 'audio' |
   if (editing) return <TrackNameForm track={item} onDone={() => setEditing(false)} />
   return (
     <div className="ed-track">
-      <button type="button" className="ed-track-pick" title={item.note || item.name} disabled={busy} onClick={() => void choose()}>
-        {item.name}
-        {item.seconds ? ` · ${Math.round(item.seconds)}s` : ''}
-      </button>
+      <div className="ed-track-main">
+        <button type="button" className="ed-track-pick" title={item.note || item.name} disabled={busy} onClick={() => void choose()}>
+          {item.name}
+          {item.seconds ? ` · ${Math.round(item.seconds)}s` : ''}
+        </button>
+        {item.createdAt && (
+          <time className="ed-track-date" dateTime={item.createdAt} title={t('editorAssets.audio.addedOn')}>
+            {new Date(item.createdAt).toLocaleDateString(i18n.language === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
+          </time>
+        )}
+      </div>
       {kind === 'audio' ? (
         <>
           <button
@@ -142,10 +151,11 @@ function LibraryRow({ item, kind, onPick }: { item: LibraryItem; kind: 'audio' |
 }
 
 /** ‎ownOnly‎: سطر «أو ارفع ملفاً لهذه الدعوة» اللي تحت المكتبة المشتركة (الموسيقى بس — الفيديو ليه تبويب لوحده). */
-function SharedLibrary({ kind, onPick, ownOnly = true }: { kind: 'audio' | 'video'; onPick: PickHandler; ownOnly?: boolean }) {
+function SharedLibrary({ kind, onPick, ownOnly = true, filter = ALL_MUSIC }: { kind: 'audio' | 'video'; onPick: PickHandler; ownOnly?: boolean; filter?: MusicFilter }) {
   const { t } = useTranslation()
-  const items = useEditor((s) => (kind === 'audio' ? s.lib.music : s.lib.intros)) as LibraryItem[]
-  if (!items.length) return ownOnly ? null : <p className="ed-empty">{t('editorAssets.video.introsEmpty')}</p>
+  const all = useEditor((s) => (kind === 'audio' ? s.lib.music : s.lib.intros)) as LibraryItem[]
+  const items = filterMusic(all, filter)
+  if (!items.length) return kind === 'audio' ? null : <p className="ed-empty">{t('editorAssets.video.introsEmpty')}</p>
   return (
     <div className="ed-lib">
       <p className="ed-lib-label">{t(`editorAssets.${kind}.shared`)}</p>
@@ -279,6 +289,8 @@ export function AssetLibrary({ kind, onPick, onClose }: Props) {
   // فيديو: الخطوة الأولى اختيار المصدر (مكتبة الفيديوهات / الافتتاحيات)؛ باقي الأنواع على المكتبة مباشرة
   const [source, setSource] = useState<VideoSource | null>(kind === 'video' ? null : 'library')
   const introsCount = useEditor((s) => s.lib.intros.length)
+  const music = useEditor((s) => s.lib.music)
+  const [musicFilter, setMusicFilter] = useState<MusicFilter>(ALL_MUSIC)
   const [usage, setUsage] = useState<UsageFilter>('all')
   const [selected, setSelected] = useState<Set<number>>(new Set())
   const [uploads, setUploads] = useState<Upload[]>([])
@@ -289,6 +301,11 @@ export function AssetLibrary({ kind, onPick, onClose }: Props) {
 
   let rows = all.filter((a) => a.kind === kind)
   if (kind === 'image' && usage !== 'all') rows = rows.filter((a) => (usage === 'used' ? a.used : !a.used))
+  // البحث والتاريخ بيمشوا على المكتبة المشتركة وعلى الملفات المرفوعة للدعوة مع بعض
+  const filtering = kind === 'audio' && isFiltering(musicFilter)
+  const hasSongs = kind === 'audio' && (music.length > 0 || rows.length > 0)
+  if (filtering) rows = filterMusic(rows, musicFilter)
+  const found = filtering ? filterMusic(music, musicFilter).length + rows.length : 0
   const canDelete = kind !== 'audio'
   const allSelected = rows.length > 0 && rows.every((a) => selected.has(a.id))
   // «تحديد الكل» للفيديو أو الصور غير المستخدمة بس — عشان ماحدش يحدد كل المكتبة بالغلط
@@ -420,6 +437,8 @@ export function AssetLibrary({ kind, onPick, onClose }: Props) {
         </ul>
       )}
 
+      {hasSongs && <MusicFilterBar value={musicFilter} found={found} onChange={setMusicFilter} />}
+
       <div
         className="ed-asset-scroll"
         onDragOver={(e) => e.preventDefault()}
@@ -444,9 +463,9 @@ export function AssetLibrary({ kind, onPick, onClose }: Props) {
             ))}
           </div>
         )}
-        {kind === 'audio' && <SharedLibrary kind="audio" onPick={finish} />}
+        {kind === 'audio' && <SharedLibrary kind="audio" onPick={finish} filter={musicFilter} ownOnly={!filtering || rows.length > 0} />}
         {kind === 'video' && source === 'intros' && <SharedLibrary kind="video" onPick={finish} ownOnly={false} />}
-        {source === 'library' && (
+        {source === 'library' && !(filtering && rows.length === 0 && found > 0) && (
           <div className="ed-assets">
             {kind === 'image' && (
               <select
@@ -479,7 +498,7 @@ export function AssetLibrary({ kind, onPick, onClose }: Props) {
               </div>
             )}
             {rows.length === 0 ? (
-              <p className="ed-empty">{t(`editorAssets.${kind}.empty`)}</p>
+              <p className="ed-empty">{t(filtering ? 'editorAssets.audio.noMatch' : `editorAssets.${kind}.empty`)}</p>
             ) : (
               rows.map((asset) => (
                 <AssetTile

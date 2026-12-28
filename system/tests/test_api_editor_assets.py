@@ -185,7 +185,8 @@ class ListingTests(AssetsApiCase):
         self.assertIn(shared.pk, ids)
         self.assertNotIn(foreign.pk, ids)
         row = next(a for a in data["assets"] if a["id"] == own.pk)
-        self.assertEqual(set(row), {"id", "url", "thumb", "source", "name", "kind", "used"})
+        self.assertEqual(set(row), {"id", "url", "thumb", "source", "name", "kind", "used",
+                                    "createdAt"})
         self.assertFalse(row["used"])
 
     def test_template_library_is_shared_assets_only(self):
@@ -259,6 +260,10 @@ class UploadTests(AssetsApiCase):
         self.assertTrue(track.is_active)
         self.assertIn(self.inv.title, track.note)
         self.assertEqual(row["url"], track.url)
+        self.assertEqual(row["createdAt"], track.created_at.isoformat())
+        boot = self.client.get(f"/api/v1/editor/invitations/{self.inv.pk}/").json()
+        listed = next(m for m in boot["music"] if m["id"] == track.pk)
+        self.assertEqual(listed["createdAt"], track.created_at.isoformat())
         # نسخة مستقلة: ملف المقطوعة غير ملف الأصل، وبنفس المحتوى
         asset = Asset.objects.get(pk=response.json()["asset"]["id"])
         self.assertNotEqual(track.file.name, asset.file.name)

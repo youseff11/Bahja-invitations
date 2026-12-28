@@ -91,7 +91,8 @@ def _assets(invitation: Invitation | None) -> list[dict]:
     usage = services._asset_usage_map(assets)  # noqa: SLF001
     return [
         {"id": a.pk, "url": a.url, "thumb": a.thumb_url, "source": a.source_url,
-         "name": a.original_name, "kind": a.kind, "used": usage.get(a.pk, False)}
+         "name": a.original_name, "kind": a.kind, "used": usage.get(a.pk, False),
+         "createdAt": a.created_at.isoformat()}
         for a in assets
     ]
 
@@ -105,7 +106,8 @@ def _libraries() -> dict:
             for v in IntroVideo.objects.filter(is_active=True) if v.url
         ],
         "music": [
-            {"id": m.pk, "name": m.name, "url": m.url, "note": m.note}
+            {"id": m.pk, "name": m.name, "url": m.url, "note": m.note,
+             "createdAt": m.created_at.isoformat()}
             for m in MusicTrack.objects.filter(is_active=True) if m.url
         ],
         "categories": [{"value": v, "label": str(label)}
