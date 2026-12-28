@@ -1,4 +1,4 @@
-/* صفحة صاحب الدعوة (‎.cf-*‎): موبايل الأول — ترويسة قطيفة برجاندي بعرض الشاشة، محتوى على
+/* صفحة صاحب الدعوة (‎.cf-*‎): موبايل الأول — ترويسة بيج بعرض الشاشة (لوجو بهجة برجاندي وبيضيع على الغامق)، محتوى على
    كروت هادية، وبار تنقل تحت. من ‎1000px‎ البار بيبقى عمود جانبي.
    الدهبي والبرجاندي هنا ثابتين في الثيمين؛ الباقي من التوكنز. ممنوع letter-spacing على العربي. */
 .cf-page {
@@ -8,6 +8,16 @@
   --lux-velvet:
     radial-gradient(120% 130% at 50% 0%, #541629 0%, transparent 70%),
     linear-gradient(170deg, #35101e 0%, #1a0b12 100%);
+  /* الترويسة والعمود الجانبي: بيج ثابت في الثيمين عشان اللوجو */
+  --head-bg:
+    radial-gradient(120% 130% at 50% 0%, #fbf4e8 0%, transparent 70%),
+    linear-gradient(170deg, #f5ead8 0%, #ecdcc3 100%);
+  --head-ink: #3d1f29;
+  --head-strong: #6d2238;
+  --head-muted: #6b5148;
+  --head-line: rgba(150, 108, 44, 0.38);
+  --head-maybe: #fffaf0;
+  --head-attending: #a87c33;
   --cf-line: color-mix(in srgb, var(--lux-gold) 26%, var(--line));
   --cf-pad: 16px;
   --cf-nav-h: 64px;
@@ -57,44 +67,43 @@
   justify-items: center;
   gap: 8px;
   padding: calc(env(safe-area-inset-top, 0px) + 14px) var(--cf-pad) 20px;
-  color: var(--lux-cream);
+  color: var(--head-ink);
   text-align: center;
-  background: var(--lux-velvet);
+  background: var(--head-bg);
   border-radius: 0 0 26px 26px;
 }
 .cf-head::after {   /* خط دهبي رفيع ماشي مع الحافة */
   content: ''; position: absolute; inset: 0 8px 8px; pointer-events: none;
-  border: 1px solid color-mix(in srgb, var(--lux-gold) 45%, transparent);
+  border: 1px solid var(--head-line);
   border-top: 0; border-radius: 0 0 19px 19px;
   mask: linear-gradient(transparent calc(100% - 44px), #000 calc(100% - 12px));
 }
 .cf-head-top { position: relative; display: grid; place-items: center; width: 100%; min-height: 44px; }
 .cf-logo {
-  position: relative; display: block; width: 210px; max-width: 60%; aspect-ratio: 7 / 1;
-  background: var(--site-logo-dark, url('/site-logo/dark.png')) center / contain no-repeat;
+  position: relative; display: block; width: 210px; max-width: 60%; height: 56px;
+  background: var(--site-logo-light, url('/site-logo/light.png')) center / contain no-repeat;
 }
-.cf-logo::after { content: ''; position: absolute; inset: -9px 0; }   /* مساحة لمس أكبر من الصورة */
 .cf-refresh {
-  position: absolute; inset-inline-end: 0; top: 0; z-index: 1;
+  position: absolute; inset-inline-end: 0; top: 6px; z-index: 1;
   display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
-  color: var(--lux-gold-hi); background: none; border: 0; border-radius: 50%; cursor: pointer;
+  color: var(--head-strong); background: none; border: 0; border-radius: 50%; cursor: pointer;
 }
 .cf-refresh[aria-busy='true'] .cf-icon { animation: cf-spin 0.9s linear infinite; }
 @keyframes cf-spin { to { transform: rotate(1turn); } }
 .cf-page .cf-head h1 {
   margin: 0; font-family: 'Amiri', serif; font-size: clamp(25px, 7vw, 32px); font-weight: 700;
-  line-height: 1.45; letter-spacing: normal; color: var(--lux-gold-hi); text-wrap: balance;
+  line-height: 1.45; letter-spacing: normal; color: var(--head-strong); text-wrap: balance;
 }
 html[lang='en'] .cf-page .cf-head h1 { font-family: 'Playfair Display', 'Amiri', serif; font-weight: 600; }
 .cf-heart { display: inline-block; width: 0.72em; height: 0.72em; margin-inline-start: 0.35em; fill: var(--lux-gold); vertical-align: -0.06em; }
-.cf-head-note { margin: -4px 0 0; font-size: 14px; line-height: 1.7; color: color-mix(in srgb, var(--lux-cream) 78%, transparent); }
+.cf-head-note { margin: -4px 0 0; font-size: 14px; line-height: 1.7; color: var(--head-muted); }
 
 /* ملخص الحضور */
 .cf-summary {
   position: relative; z-index: 1;
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 8px 18px;
   width: min(100%, 560px); margin-top: 8px; padding: 14px 8px 2px;
-  border-top: 1px solid color-mix(in srgb, var(--lux-gold) 30%, transparent);
+  border-top: 1px solid var(--head-line);
   text-align: start;
 }
 .cf-summary a { color: inherit; text-decoration: none; }
@@ -103,17 +112,17 @@ html[lang='en'] .cf-page .cf-head h1 { font-family: 'Playfair Display', 'Amiri',
   font-variant-numeric: lining-nums tabular-nums;
 }
 .cf-summary-main { display: flex; align-items: center; gap: 12px; min-height: 64px; }
-.cf-summary-main strong { font-size: 62px; color: #fff6e2; }
+.cf-summary-main strong { font-size: 62px; color: var(--head-strong); }
 .cf-summary-main span { font-size: 16px; font-weight: 500; }
-.cf-summary-side { display: grid; padding-inline-start: 18px; border-inline-start: 1px solid color-mix(in srgb, var(--lux-gold) 30%, transparent); }
+.cf-summary-side { display: grid; padding-inline-start: 18px; border-inline-start: 1px solid var(--head-line); }
 .cf-summary-side > * { display: flex; align-items: center; gap: 9px; min-height: 44px; margin: 0; }
-.cf-summary-side strong { min-width: 1.6em; font-size: 25px; color: var(--lux-gold-hi); }
-.cf-summary-side span { font-size: 13.5px; line-height: 1.4; color: color-mix(in srgb, var(--lux-cream) 82%, transparent); }
+.cf-summary-side strong { min-width: 1.6em; font-size: 25px; color: var(--head-strong); }
+.cf-summary-side span { font-size: 13.5px; line-height: 1.4; color: var(--head-muted); }
 .cf-split { grid-column: 1 / -1; }
 .cf-split-bar { display: flex; gap: 2px; height: 6px; border-radius: 3px; overflow: hidden; }
 .cf-split-bar i { min-width: 5px; }
-.cf-split--attending { background: var(--lux-gold); }
-.cf-split--maybe { background: #f1e4cc; }
+.cf-split--attending { background: var(--head-attending); }
+.cf-split--maybe { background: var(--head-maybe); box-shadow: inset 0 0 0 1px var(--head-line); }
 .cf-split--declined { background: #a25468; }
 .cf-split ul { display: flex; flex-wrap: wrap; gap: 0 18px; margin: 0; padding: 0; list-style: none; }
 .cf-split li a { display: flex; align-items: center; gap: 7px; min-height: 44px; font-size: 13.5px; }
@@ -346,19 +355,19 @@ html[lang='en'] .cf-page h2 { font-family: 'Playfair Display', 'Amiri', serif; f
 
   .cf-nav {
     position: sticky; inset: 0 auto auto; height: 100vh; padding: 30px 16px; overflow-y: auto;
-    color: var(--lux-cream); background: var(--lux-velvet); border: 0; box-shadow: none;
+    color: var(--head-ink); background: var(--head-bg); border: 0; border-inline-end: 1px solid var(--head-line); box-shadow: none;
   }
-  .cf-nav-brand { display: grid; justify-items: center; gap: 14px; padding: 0 8px 22px; margin-bottom: 18px; border-bottom: 1px solid color-mix(in srgb, var(--lux-gold) 35%, transparent); }
-  .cf-nav-brand .cf-logo { max-width: none; width: 200px; }
-  .cf-nav-brand p { margin: 0; font-family: 'Amiri', serif; font-size: 22px; line-height: 1.5; text-align: center; color: var(--lux-gold-hi); text-wrap: balance; }
+  .cf-nav-brand { display: grid; justify-items: center; gap: 14px; padding: 0 8px 22px; margin-bottom: 18px; border-bottom: 1px solid var(--head-line); }
+  .cf-nav-brand .cf-logo { max-width: none; width: 216px; height: 62px; }
+  .cf-nav-brand p { margin: 0; font-family: 'Amiri', serif; font-size: 22px; line-height: 1.5; text-align: center; color: var(--head-strong); text-wrap: balance; }
   .cf-nav ul { display: grid; gap: 4px; }
   .cf-nav li a {
     display: flex; align-items: center; justify-content: flex-start; gap: 13px; height: 50px; padding-inline: 16px; border-radius: 12px;
-    font-size: 15.5px; color: color-mix(in srgb, var(--lux-cream) 82%, transparent); transition: background-color 0.2s;
+    font-size: 15.5px; color: var(--head-muted); transition: background-color 0.2s;
   }
   .cf-nav li a::before { top: 13px; inset-inline-start: 0; width: 3px; height: 24px; border-radius: 3px; }
-  .cf-nav li a:hover { background: rgba(243, 220, 166, 0.07); }
-  .cf-nav li a[aria-current] { color: var(--lux-gold-hi); background: rgba(243, 220, 166, 0.12); }
+  .cf-nav li a:hover { background: rgba(109, 34, 56, 0.05); }
+  .cf-nav li a[aria-current] { color: var(--head-strong); background: rgba(109, 34, 56, 0.09); }
 
   .cf-page:not(.cf-page--bare) .cf-head { display: grid; justify-items: start; padding: 0; color: var(--text); text-align: start; background: none; border-radius: 0; }
   .cf-page:not(.cf-page--bare) .cf-head::after { content: none; }
@@ -369,7 +378,12 @@ html[lang='en'] .cf-page h2 { font-family: 'Playfair Display', 'Amiri', serif; f
   .cf-page--bare .cf-head { padding-block: 24px; border-radius: 22px; }
   .cf-page:not(.cf-page--bare) .cf-head-note { font-size: 15.5px; color: var(--muted); }
 
-  .cf-summary {
+  .cf-summary {   /* كارت لوحده من غير لوجو، ففضل برجاندي */
+    --head-strong: var(--lux-gold-hi);
+    --head-muted: color-mix(in srgb, var(--lux-cream) 82%, transparent);
+    --head-line: color-mix(in srgb, var(--lux-gold) 30%, transparent);
+    --head-attending: var(--lux-gold);
+    --head-maybe: #f1e4cc;
     grid-template-columns: auto auto minmax(0, 1fr); gap: 0 34px; width: 100%; margin-top: 14px; padding: 20px 30px;
     color: var(--lux-cream); background: var(--lux-velvet); border: 0; border-radius: 22px;
   }
