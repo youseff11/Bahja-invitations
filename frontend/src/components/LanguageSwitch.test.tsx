@@ -41,7 +41,7 @@ describe('LanguageSwitch', () => {
     expect(document.documentElement.lang).toBe('en')
     expect(document.documentElement.dir).toBe('ltr')
     expect(localStorage.getItem('farha-lang')).toBe('en')
-    expect(screen.getByRole('button', { name: 'التبديل إلى العربية' })).toHaveTextContent('ع')
+    expect(screen.getByRole('button', { name: 'التبديل إلى العربية' })).toHaveTextContent('عربي')
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalled())
     const [url, init] = fetchMock.mock.calls[0]

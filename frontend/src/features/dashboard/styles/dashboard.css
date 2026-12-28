@@ -325,8 +325,12 @@
 .dash-root .lang-btn span {
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0;
+  white-space: nowrap;
   line-height: 1;
+}
+html[lang='en'] .dash-root .lang-btn span {
+  font-size: 14px; /* «عربي» */
 }
 .dash-root .lang-btn.is-busy {
   opacity: 0.55;
@@ -445,7 +449,7 @@
   .dash-root .nav-tools {
     gap: 6px;
   }
-  .dash-root .lang-btn span {
+  .dash-root .lang-btn svg {
     display: none;
   }
   .dash-root .brand {
@@ -582,7 +586,7 @@
   .dash-root .nav.is-stuck .brand {
     height: 16px;
   }
-  .dash-root .lang-btn span {
+  .dash-root .lang-btn svg {
     display: none;
   }
   .dash-root .lang-btn {

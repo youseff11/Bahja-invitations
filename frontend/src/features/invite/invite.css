@@ -2045,12 +2045,13 @@ a.lb-social:hover { transform: translateY(-2px); opacity: .85; }
      من أول لحظة، قبل ما يفتح الدعوة أصلاً. */
   position: fixed; z-index: 95;
   inset-block-start: 16px; inset-inline-start: 16px;
-  min-inline-size: 42px; block-size: 42px;
+  min-inline-size: 54px; block-size: 42px;
   padding-inline: 12px;
   display: inline-flex; align-items: center; justify-content: center;
   border: 1px solid var(--border); border-radius: 999px;
   background: var(--surface); color: var(--text);
-  font: 600 13px/1 var(--font-body, inherit); letter-spacing: .5px;
+  /* من غير letter-spacing: بيفصل حروف «عربي» عن بعض */
+  font: 600 13px/1 var(--font-body, inherit); letter-spacing: 0; white-space: nowrap;
   text-decoration: none;
   box-shadow: 0 8px 22px -12px rgba(0, 0, 0, .45);
   transition: transform .18s ease, background .18s ease;
@@ -2096,10 +2097,10 @@ a.lb-social:hover { transform: translateY(-2px); opacity: .85; }
 .lb-back:hover { transform: translateY(-1px); background: var(--accent-10); }
 .lb-back:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 [dir="ltr"] .lb-back-arrow { transform: scaleX(-1); }
-.lb-doc:has(.lb-lang) .lb-back { inset-inline-start: 70px; }
+.lb-doc:has(.lb-lang) .lb-back { inset-inline-start: 80px; }
 @media (max-width: 480px) {
   .lb-back { inset-block-start: 12px; inset-inline-start: 12px; block-size: 38px; padding: 0 13px 0 11px; font-size: 13px; }
-  .lb-doc:has(.lb-lang) .lb-back { inset-inline-start: 62px; }
+  .lb-doc:has(.lb-lang) .lb-back { inset-inline-start: 74px; }
 }
 @media print { .lb-back { display: none !important; } }
 

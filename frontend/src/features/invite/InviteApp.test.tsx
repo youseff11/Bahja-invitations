@@ -118,7 +118,7 @@ describe('InviteApp', () => {
     expect(location.search).toBe('?lang=en')
     expect(document.head.querySelector('style[data-lb-layout-css]')!.textContent).toContain('font-family:A')
     // زرار اللغة بقى بيشاور على العربي
-    expect(screen.getByRole('link', { name: 'اعرض بالعربية' }).textContent).toBe('ع')
+    expect(screen.getByRole('link', { name: 'اعرض بالعربية' }).textContent).toBe('عربي')
     const urls = fetchMock.mock.calls.map((c) => String(c[0]))
     expect(urls.filter((u) => u.includes('lang=en')).length).toBeGreaterThanOrEqual(1)
   })
