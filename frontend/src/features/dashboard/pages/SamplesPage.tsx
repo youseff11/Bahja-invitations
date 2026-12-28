@@ -18,6 +18,7 @@ import { useLongPress } from '../ui/useLongPress'
  * «نماذج»: كل الدعوات باسم قالبها وبغلافها هي. ضغطة بتفتح الدعوة، وضغطة مطوّلة (أو زرار النسخ)
  * بتنسخ رابطها عشان يتبعت لعميل طلب عيّنة. النجمة بتحطها في المفضلة، و«المفضلة» بتشتغل مع
  * القالب المختار: مفضلة كل القوالب، أو مفضلة قالب واحد. وفوقهم نوع المناسبة (فرح / خطوبة / كتب كتاب).
+ * «آخر الدعوات» بترتّب المختار بتاريخ عمل الدعوة، الأحدث الأول، بدل تجميع القوالب، وبتكتب التاريخ على الكارت.
  * العدد على كل اختيار بيحسب باقي الاختيارات. الدعوة المقفولة مابتتنسخش: رابطها مش هيفتح عنده.
  */
 export function SamplesPage() {
@@ -26,6 +27,7 @@ export function SamplesPage() {
   const [query, setQuery] = useState('')
   const [template, setTemplate] = useState<number | null>(null)
   const [favoritesOnly, setFavoritesOnly] = useState(false)
+  const [latest, setLatest] = useState(false)
   const [occasion, setOccasion] = useState<string | null>(null)
   const labels = useLabels()
   usePageTitle(t('dashboard.samples.title'))
@@ -65,6 +67,7 @@ export function SamplesPage() {
   const favorites = inTemplate.filter((row) => row.favorite)
   const pool = favoritesOnly ? favorites : inTemplate
   const visible = pool.filter((row) => matches(query, row.templateName, row.names, row.eventType, ...row.occasions.map(occasionName)))
+  if (latest) visible.sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt) || b.id - a.id)
 
   function emptyText() {
     if (allRows.length === 0) return t('dashboard.samples.none')
@@ -99,6 +102,13 @@ export function SamplesPage() {
             {t('dashboard.samples.favorites')} <small>{favorites.length}</small>
           </button>
         </div>
+        <button className="sample-latest" type="button" aria-pressed={latest} title={t('dashboard.samples.latestHint')} onClick={() => setLatest((on) => !on)}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="8" />
+            <path d="M12 7.5V12l3 2" />
+          </svg>
+          {t('dashboard.samples.latest')}
+        </button>
         <TemplatePicker choices={templates} value={template} onChange={setTemplate} />
       </div>
       {allRows.length > 0 && (
@@ -121,7 +131,7 @@ export function SamplesPage() {
       {visible.length > 0 && (
         <ul className="sample-grid">
           {visible.map((row) => (
-            <SampleCard key={row.id} row={row} />
+            <SampleCard key={row.id} row={row} showDate={latest} />
           ))}
         </ul>
       )}
@@ -137,8 +147,8 @@ function Star() {
   )
 }
 
-function SampleCard({ row }: { row: SampleRow }) {
-  const { t } = useTranslation()
+function SampleCard({ row, showDate }: { row: SampleRow; showDate: boolean }) {
+  const { t, i18n } = useTranslation()
   const toast = useToast()
   const star = useStarSample()
   const label = { name: row.templateName, names: row.names }
@@ -176,6 +186,11 @@ function SampleCard({ row }: { row: SampleRow }) {
           <span className="muted sample-names" dir="auto">
             {row.names}
           </span>
+          {showDate && (
+            <time className="muted sample-date" dateTime={row.createdAt}>
+              {new Date(row.createdAt).toLocaleDateString(i18n.language === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
+            </time>
+          )}
           {!row.isLive && (
             <Pill kind={row.status === 'published' ? 'archived' : row.status}>
               {row.status === 'published' ? t('dashboard.samples.expired') : t(`dashboard.status.${row.status}`)}

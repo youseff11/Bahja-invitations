@@ -20,6 +20,7 @@ const row = (id: number, over: Partial<SampleRow> = {}): SampleRow => ({
   status: 'published',
   isLive: true,
   favorite: false,
+  createdAt: '2026-12-01T10:00:00+02:00',
   url: `/i/demo-${id}/`,
   ...over,
 })
@@ -246,6 +247,28 @@ describe('SamplesPage', () => {
     fireEvent.click(kind(/خطوبة/))
     fireEvent.click(screen.getByRole('button', { name: /^المفضلة/ }))
     expect(screen.getAllByRole('link')).toHaveLength(1)
+  })
+
+  it('lists the latest invitations first, together with the other filters', async () => {
+    rows = [
+      row(1, { createdAt: '2026-12-05T10:00:00+02:00' }),
+      row(2, { templateId: 2, templateName: 'First Dance', createdAt: '2026-12-20T10:00:00+02:00', favorite: true }),
+      row(3, { templateId: 2, templateName: 'First Dance', createdAt: '2026-11-02T10:00:00+02:00', favorite: true }),
+      row(4, { createdAt: '2026-12-27T10:00:00+02:00', status: 'draft', isLive: false }),
+    ]
+    await setup()
+    const order = () => screen.getAllByRole('link').map((a) => a.getAttribute('href'))
+    const latest = screen.getByRole('button', { name: 'آخر الدعوات' })
+    expect(document.querySelector('.sample-date')).toBeNull()
+    fireEvent.click(latest)
+    expect(latest).toHaveAttribute('aria-pressed', 'true')
+    expect(order()).toEqual(['/i/demo-4/', '/i/demo-2/', '/i/demo-1/', '/i/demo-3/'])
+    expect(document.querySelector('.sample-date')).toHaveTextContent('٢٧ ديسمبر ٢٠٢٦')
+    fireEvent.click(screen.getByRole('button', { name: /^المفضلة/ }))
+    expect(order()).toEqual(['/i/demo-2/', '/i/demo-3/'])
+    fireEvent.click(screen.getByRole('button', { name: /^الكل/ }))
+    fireEvent.click(latest)
+    expect(order()).toEqual(['/i/demo-1/', '/i/demo-2/', '/i/demo-3/', '/i/demo-4/'])
   })
 
   it('stars an invitation right away and saves it', async () => {

@@ -293,6 +293,7 @@ def _sample_row(inv, thumbs) -> dict:
         "status": inv.status,
         "isLive": inv.is_live,
         "favorite": inv.is_favorite,
+        "createdAt": inv.created_at.isoformat(),
         "url": inv.get_absolute_url(),
     }
 

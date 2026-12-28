@@ -99,6 +99,8 @@ export interface SampleRow {
   status: string
   isLive: boolean
   favorite: boolean
+  /** وقت عمل الدعوة (ISO) */
+  createdAt: string
   url: string
 }
 

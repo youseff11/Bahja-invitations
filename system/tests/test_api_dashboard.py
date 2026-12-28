@@ -295,7 +295,8 @@ class InvitationTests(DashboardApiCase):
             "templateName": "ذهبي كلاسيكي", "templateCover": "https://example.com/cover.jpg",
             "cover": "https://example.com/cover.jpg",
             "names": "ليلى & أحمد", "eventType": self.invitation.event_type,
-            "status": "published", "isLive": True, "favorite": False, "url": f"/i/{self.invitation.slug}/",
+            "status": "published", "isLive": True, "favorite": False,
+            "createdAt": self.invitation.created_at.isoformat(), "url": f"/i/{self.invitation.slug}/",
         })
         self.assertEqual((rows[1]["isLive"], rows[1]["cover"]), (False, None))
 

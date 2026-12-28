@@ -420,6 +420,8 @@
     "search": "Search by template or couple…",
     "template": "Template",
     "allTemplates": "All templates",
+    "latest": "Latest",
+    "latestHint": "Sort by when the invitation was made, newest first",
     "occasion": "Occasion",
     "allOccasions": "All occasions",
     "occasions": {
