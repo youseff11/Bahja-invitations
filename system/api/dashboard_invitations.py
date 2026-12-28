@@ -126,6 +126,37 @@ def invitations_settle(request):
     return {"settled": money(amount), "settlement": _settlement_info()}
 
 
+@staff_api("GET")
+def invitations_income(request):
+    """كل المبالغ بأيامها (لكل الدعوات اللي مش في السلة، من غير الفلتر): الواجهة بتجمع منها
+    أي فترة وتحسب الأسابيع. ‎estimated‎ = اتدفع قبل سجل الدفعات فتاريخه يوم عمل الدعوة."""
+    entries = []
+    paid = (Invitation.objects.filter(paid_amount__gt=0)
+            .only("title", "paid_amount", "created_at").prefetch_related("payments"))
+    for inv in paid:
+        left = inv.paid_amount
+        # من الأحدث: لو «المدفوع» اتقلّل من إدارة البيانات، المجموع يفضل مساوي ليه
+        for payment in inv.payments.all():
+            amount = min(payment.amount, left)
+            if amount > 0:
+                entries.append(_income_entry(inv, amount, payment.created_at, False))
+            left -= max(amount, 0)
+        if left > 0:
+            entries.append(_income_entry(inv, left, inv.created_at, True))
+    entries.sort(key=lambda entry: entry["date"], reverse=True)
+    return {"today": timezone.localdate().isoformat(), "entries": entries}
+
+
+def _income_entry(inv, amount, when, estimated) -> dict:
+    return {
+        "invitationId": inv.pk,
+        "title": inv.title,
+        "amount": money(amount),
+        "date": timezone.localtime(when).date().isoformat(),
+        "estimated": estimated,
+    }
+
+
 @staff_api("PATCH", "DELETE")
 def invitation_detail(request, pk):
     inv = _get_or_404(pk)
@@ -160,8 +191,7 @@ def _update_paid_amount(inv, data) -> dict:
     if amount is None or not amount.is_finite() or amount < 0 or amount >= Decimal("1e8"):
         message = "اكتب مبلغ صحيح."
         raise ApiError(400, "validation_error", message, fields={"paidAmount": message})
-    inv.paid_amount = amount.quantize(Decimal("1"), rounding=ROUND_HALF_UP)  # جنيه صحيح زي العرض
-    inv.save(update_fields=["paid_amount", "updated_at"])
+    inv.set_paid_amount(amount.quantize(Decimal("1"), rounding=ROUND_HALF_UP))  # جنيه صحيح زي العرض
     return {"id": inv.pk, "paidAmount": money(inv.paid_amount)}
 
 
@@ -402,6 +432,8 @@ urlpatterns = [
     path("dashboard/invitations/", invitations, name="api_dashboard_invitations"),
     path("dashboard/invitations/settle/", invitations_settle,
          name="api_dashboard_invitations_settle"),
+    path("dashboard/invitations/income/", invitations_income,
+         name="api_dashboard_invitations_income"),
     path("dashboard/invitations/options/", invitation_options,
          name="api_dashboard_invitation_options"),
     path("dashboard/invitations/<int:pk>/", invitation_detail,

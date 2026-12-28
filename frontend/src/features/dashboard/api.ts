@@ -11,6 +11,7 @@ import type {
   FontRow,
   ImageRow,
   ImagesResponse,
+  IncomeResponse,
   InvitationCreateBody,
   InvitationFilters,
   InvitationOptions,
@@ -44,6 +45,7 @@ export const dashKeys = {
   invitations: (filters: InvitationFilters) => [...ROOT, 'invitations', filters] as const,
   invitationOptions: [...ROOT, 'invitation-options'] as const,
   invitationsTrash: [...ROOT, 'invitations-trash'] as const,
+  income: [...ROOT, 'income'] as const,
   samples: [...ROOT, 'samples'] as const,
   templates: [...ROOT, 'templates'] as const,
   library: (kind: LibraryKind) => [...ROOT, 'library', kind] as const,
@@ -118,6 +120,13 @@ export function useOrders(status: string) {
 
 export function useInvitations(filters: InvitationFilters) {
   return useQuery({ ...dashQueries.invitations(filters), placeholderData: keepPreviousData })
+}
+
+export function useIncome() {
+  return useQuery({
+    queryKey: dashKeys.income,
+    queryFn: () => api<IncomeResponse>('/dashboard/invitations/income/'),
+  })
 }
 
 export function useSamples() {

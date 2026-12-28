@@ -411,6 +411,46 @@ class InvitationTests(DashboardApiCase):
         self.assertEqual(self.invitation.payment_status, "unpaid")
         self.assertEqual(self.send("PATCH", url, {"paymentStatus": "bogus"}).status_code, 400)
 
+    def income(self):
+        entries = self.get(f"{BASE}/invitations/income/").json()["entries"]
+        return [(e["date"], e["amount"], e["estimated"]) for e in entries]
+
+    def test_income_dates_each_payment(self):
+        url = f"{BASE}/invitations/{self.invitation.pk}/"
+        today = timezone.localdate().isoformat()
+        self.assertEqual(self.income(), [])
+        # اللي اتدفع قبل سجل الدفعات: بيوم عمل الدعوة
+        made = timezone.now() - timedelta(days=20)
+        Invitation.objects.filter(pk=self.invitation.pk).update(paid_amount=300, created_at=made)
+        old = timezone.localtime(made).date().isoformat()
+        self.assertEqual(self.income(), [(old, "300", True)])
+        # الباقي اتدفع النهارده: الفرق بس بتاريخ النهارده
+        self.send("PATCH", url, {"paidAmount": "850"})
+        self.assertEqual(self.income(), [(today, "550", False), (old, "300", True)])
+        # نفس القيمة تاني = مفيش دفعة جديدة
+        self.send("PATCH", url, {"paidAmount": "850"})
+        self.assertEqual(self.invitation.payments.count(), 1)
+        # تصحيح لتحت: بيتشال من الأحدث ومفيش سالب
+        self.send("PATCH", url, {"paidAmount": "500"})
+        self.assertEqual(self.income(), [(today, "200", False), (old, "300", True)])
+        self.send("PATCH", url, {"paidAmount": "100"})
+        self.assertEqual(self.income(), [(old, "100", True)])
+        self.assertEqual(self.invitation.payments.count(), 0)
+
+    def test_income_matches_total_and_skips_trash(self):
+        url = f"{BASE}/invitations/{self.invitation.pk}/"
+        self.send("PATCH", url, {"paidAmount": "600"})
+        # تعديل من إدارة البيانات من غير دفعة: المجموع يفضل زي «المدفوع»
+        Invitation.objects.filter(pk=self.invitation.pk).update(paid_amount=400)
+        self.assertEqual([row[1] for row in self.income()], ["400"])
+        self.assertEqual(self.get(f"{BASE}/invitations/").json()["totalPaid"], "400")
+        self.send("DELETE", url)
+        self.assertEqual(self.income(), [])
+
+    def test_income_needs_staff(self):
+        self.client.logout()
+        self.assertIn(self.client.get(f"{BASE}/invitations/income/").status_code, (401, 403))
+
     def test_delete_moves_to_trash_as_draft(self):
         Guest.objects.create(invitation=self.invitation, name="ضيف")
         RSVPResponse.objects.create(invitation=self.invitation, name="ضيف")

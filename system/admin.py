@@ -3,7 +3,7 @@ from django.utils.html import format_html
 
 from .models import (
         Asset, CustomFont, Customer, FavoriteBlock, FavoriteCategory, Guest, Invitation, IntroVideo, MusicTrack, Order,
-    HomeHero, OrderAddon, Plan, PlanAddon, RSVPResponse, Settlement, SiteSetting, Template, TemplateCategory, FAQ,
+    HomeHero, OrderAddon, Payment, Plan, PlanAddon, RSVPResponse, Settlement, SiteSetting, Template, TemplateCategory, FAQ,
     NO_CATEGORY,
 )
 
@@ -106,6 +106,12 @@ class InvitationAdmin(admin.ModelAdmin):
     @admin.display(description="الرابط")
     def link(self, obj):
         return format_html('<a href="{}" target="_blank">فتح</a>', obj.get_absolute_url())
+
+
+@admin.register(Payment)
+class PaymentAdmin(admin.ModelAdmin):
+    list_display = ("created_at", "invitation", "amount")
+    raw_id_fields = ("invitation",)
 
 
 @admin.register(Settlement)

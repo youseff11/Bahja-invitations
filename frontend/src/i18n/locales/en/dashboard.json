@@ -199,6 +199,27 @@
       "purged": "Deleted “{{title}}” forever."
     },
     "totalPaidFrom": "{{n}} of {{total}} invitations paid",
+    "income": {
+      "open": "By date",
+      "close": "Hide details",
+      "title": "How much came in?",
+      "from": "From",
+      "to": "To",
+      "presets": {
+        "thisWeek": "This week",
+        "lastWeek": "Last week",
+        "thisMonth": "This month",
+        "lastMonth": "Last month",
+        "all": "All time"
+      },
+      "fromInvitations": "Invitations: {{n}}",
+      "details": "Who paid",
+      "estimated": "Older amounts count on the day the invitation was made. New ones count on the day you enter them.",
+      "best": "Best week",
+      "span": "{{from}} – {{to}}",
+      "weekHint": "Weeks run Saturday to Friday. Select a week to see its details.",
+      "empty": "No payments yet."
+    },
     "settle": {
       "title": "To settle",
       "button": "Settled",

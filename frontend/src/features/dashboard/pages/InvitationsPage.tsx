@@ -18,6 +18,7 @@ import {
 } from '../api'
 import type { InvitationFilters, InvitationRow, PaymentStatus, SettlementInfo, TrashRow } from '../types'
 import { useConfirm } from '../ui/ConfirmDialog'
+import { IncomePanel } from '../ui/IncomePanel'
 import { useLabels } from '../ui/labels'
 import { usePageTitle } from '../ui/page'
 import { RowMenu, RowMenuButton, RowMenuCopy, RowMenuLink, RowMenuTitle } from '../ui/RowMenu'
@@ -40,6 +41,8 @@ function InvitationsList() {
   const duplicate = useDuplicateInvitation()
   const remove = useDeleteInvitation()
   usePageTitle(t('dashboard.invitations.pageTitle'))
+
+  const [incomeOpen, setIncomeOpen] = useState(false)
 
   const filters: InvitationFilters = {
     q: params.get('q') ?? '',
@@ -114,6 +117,17 @@ function InvitationsList() {
               <small>{t('dashboard.invitations.currency')}</small>
             </strong>
             {data && <em>{t('dashboard.invitations.totalPaidFrom', { n: paidCount, total: data.results.length })}</em>}
+            <button
+              type="button"
+              className="inv-settle-btn"
+              aria-expanded={incomeOpen}
+              onClick={() => setIncomeOpen((open) => !open)}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 20v-7M12 20V5M19 20v-10" />
+              </svg>
+              {t(`dashboard.invitations.income.${incomeOpen ? 'close' : 'open'}`)}
+            </button>
           </div>
           <SettlementBox info={data?.settlement} />
         </div>
@@ -127,6 +141,8 @@ function InvitationsList() {
           </div>
         ))}
       </div>
+
+      {incomeOpen && <IncomePanel />}
 
       <form
         className="toolbar inv-toolbar"

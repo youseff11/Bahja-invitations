@@ -10,7 +10,7 @@ from urllib.parse import quote
 
 from django.conf import settings
 from django.core.validators import MinValueValidator, RegexValidator
-from django.db import DatabaseError, models
+from django.db import DatabaseError, models, transaction
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.text import slugify
@@ -579,6 +579,30 @@ class Invitation(TimeStampedModel):
             live_since__lte=timezone.now() - cls.UNPAID_GRACE,
         ).update(status="draft", updated_at=timezone.now())
 
+    def set_paid_amount(self, amount) -> None:
+        """يغيّر «المدفوع» ويسجّل الفرق في ‎Payment‎ بتاريخ دلوقتي.
+
+        الزيادة = دفعة جديدة. النقصان = تصحيح: بيتشال من آخر دفعة (وبعدها اللي قبلها)
+        بدل ما يتسجّل بالسالب، فأسبوع التصحيح مايطلعش خسران.
+        """
+        with transaction.atomic():
+            diff = amount - self.paid_amount
+            if diff > 0:
+                self.payments.create(amount=diff)
+            elif diff < 0:
+                for payment in self.payments.order_by("-created_at", "-id"):
+                    cut = min(payment.amount, -diff)
+                    diff += cut
+                    if cut == payment.amount:
+                        payment.delete()
+                    else:
+                        payment.amount -= cut
+                        payment.save(update_fields=["amount"])
+                    if not diff:
+                        break
+            self.paid_amount = amount
+            self.save(update_fields=["paid_amount", "updated_at"])
+
     def get_absolute_url(self) -> str:
         return reverse("invitation_public", kwargs={"slug": self.slug})
 
@@ -661,6 +685,28 @@ class Invitation(TimeStampedModel):
             total=models.Sum("companions")
         )
         return self.attending_count + (agg["total"] or 0)
+
+
+# --------------------------------------------------------------------------
+class Payment(models.Model):
+    """دفعة من «المدفوع» بتاريخها — منها حساب «جمعت كام من يوم ليوم» وأكسب أسبوع.
+
+    ‎Invitation.paid_amount‎ هو الأصل؛ اللي فيه من غير دفعة مسجّلة (كل اللي اتدفع قبل
+    السجل ده) بيتحسب بيوم عمل الدعوة، فالمجموع دايماً مساوي لـ«إجمالي المدفوع».
+    """
+
+    invitation = models.ForeignKey(Invitation, on_delete=models.CASCADE,
+                                   related_name="payments", verbose_name="الدعوة")
+    amount = models.DecimalField("المبلغ", max_digits=10, decimal_places=2)
+    created_at = models.DateTimeField("وقت الدفع", default=timezone.now)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+        verbose_name = "دفعة"
+        verbose_name_plural = "الدفعات"
+
+    def __str__(self):
+        return f"{self.amount} — {self.created_at:%Y-%m-%d}"
 
 
 # --------------------------------------------------------------------------

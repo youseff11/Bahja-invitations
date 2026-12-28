@@ -146,6 +146,21 @@ export interface SettlementInfo {
   lastLabel: string | null
 }
 
+/** مبلغ اتدفع في يوم. ‎estimated‎ = قبل سجل الدفعات، فتاريخه يوم عمل الدعوة. */
+export interface IncomeEntry {
+  invitationId: number
+  title: string
+  amount: string
+  date: string
+  estimated: boolean
+}
+
+export interface IncomeResponse {
+  /** النهارده بتوقيت القاهرة */
+  today: string
+  entries: IncomeEntry[]
+}
+
 export interface InvitationOptions {
   templates: { id: number; name: string; cover: string | null; isActive: boolean; variantOf: number | null }[]
   plans: { id: number; name: string; price: string }[]
