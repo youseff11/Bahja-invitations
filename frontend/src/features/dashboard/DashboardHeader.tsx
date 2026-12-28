@@ -263,7 +263,7 @@ export function DashboardHeader() {
                   <path d="M3.5 9.2h17M3.5 14.8h17" />
                   <path d="M12 3c2.6 2.5 4 5.5 4 9s-1.4 6.5-4 9c-2.6-2.5-4-5.5-4-9s1.4-6.5 4-9Z" />
                 </svg>
-                <span>{lang === 'ar' ? 'EN' : 'عربي'}</span>
+                <span>{lang === 'ar' ? 'EN' : 'ع'}</span>
               </button>
             </form>
 

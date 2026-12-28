@@ -116,10 +116,8 @@
 .lang-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .lang-btn svg { width: 17px; height: 17px; flex: none; }
 .lang-btn span {
-  font-size: 12px; font-weight: 700; letter-spacing: 0; line-height: 1; white-space: nowrap;
+  font-size: 12px; font-weight: 700; letter-spacing: .06em; line-height: 1;
 }
-
-html[lang="en"] .lang-btn span { font-size: 14px; } /* «عربي» */
 
 .nav-tools { display: flex; align-items: center; gap: 8px; margin-inline-start: 6px; }
 
@@ -474,8 +472,7 @@ html[lang="en"] .plan-badge { letter-spacing: .1em; }
 
 /* شاشات صغيرة جداً */
 @media (max-width: 380px) {
-  /* الكلمة أوضح من الكرة الأرضية، ومفيش مكان للاتنين */
-  .lang-btn svg { display: none; }
+  .lang-btn span { display: none; }
   .lang-btn { padding: 0 9px; }
 }
 
@@ -546,8 +543,7 @@ html[lang="en"] .plan-badge { letter-spacing: .1em; }
   .nav-links a { padding: 8px 9px; font-size: 13.5px; }
   .nav-shell { gap: 8px; }
   .nav-tools { gap: 6px; }
-  .lang-btn svg { display: none; }
-  .lang-btn { padding: 0 11px; }
+  .lang-btn span { display: none; }
   .nav .brand { height: 22px; }
   .nav.is-stuck .brand { height: 20px; }
 }
@@ -2359,7 +2355,8 @@ html[lang="en"] .nav--site .nav-cta { letter-spacing: .08em; font-size: 12.5px; 
   }
 }
 @media (max-width: 380px) {
-  .nav--site .lang-btn { padding: 0; width: 40px; justify-content: center; }
+  .nav--site .lang-btn span { display: none; }
+  .nav--site .lang-btn { padding: 0; width: 36px; justify-content: center; }
 }
 
 
